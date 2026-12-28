@@ -1,17 +1,7 @@
-// ═══════════════════════════════════════════════════════════════════════
-//  Téléphone de la page des apps : une maquette de l'app iPhone à toucher
-//  (accueil, un live et son chat, la page d'une chaîne, Découvrir,
-//  Recherche, Mes VODs, Réglages), dessinée en HTML et CSS
-//  (assets/apps-tour.css) sur le modèle des vrais écrans de l'app.
-//  Libellés de l'app dans tour-app.js (repris de ses textes) ; textes du
-//  tour, chaînes, titres et messages inventés dans tour-texts.js.
-//  Rien ici ne touche au DOM avant mountTour() : tools/apps-check.mjs
-//  importe ce fichier sous Node.
-// ═══════════════════════════════════════════════════════════════════════
+// nothing here may touch the dom before mountTour(): tools/apps-check.mjs imports it in Node
 import { TOUR } from './tour-texts.js'
 import { APP } from './tour-app.js'
 
-/** Chaînes inventées : teinte des images, spectateurs, minutes de live, titre et catégorie (index dans les textes). */
 const CH = [
   { name: 'LunaPixel', hue: 258, viewers: 12400, up: 95, t: 0, c: 0, art: 0 },
   { name: 'kaori_draws', hue: 18, viewers: 3180, up: 46, t: 1, c: 1, art: 1 },
@@ -19,19 +9,31 @@ const CH = [
   { name: 'cafe_lofi', hue: 160, viewers: 1530, up: 410, t: 3, c: 3, art: 3 },
   { name: 'Quentix', hue: 320, viewers: 640, up: 22, t: 4, c: 5, art: 4 },
 ]
-const OFF = [{ name: 'nordwind', hue: 95, c: 4 }, { name: 'tiny_tactics', hue: 40, c: 5 }]
+const OFF = [
+  { name: 'nordwind', hue: 95, c: 4 },
+  { name: 'tiny_tactics', hue: 40, c: 5 },
+]
 const TOP = [0, 2, 1, 3, 4]
-/** Top des lives : langue de la page, Monde, Tag. */
-const SCOPES = [[0, 2, 1], [0, 2, 1, 3, 4], [3, 1]]
+const SCOPES = [
+  [0, 2, 1],
+  [0, 2, 1, 3, 4],
+  [3, 1],
+]
 const QUALITIES = ['1440p60', '1080p60', '720p60', '480p', '360p']
-const ACCENTS = [['9146ff', 'bf94ff'], ['2f7cf6', '8ab8ff'], ['10b981', '6ee7b7'], ['ec4899', 'f9a8d4'], ['f97316', 'fdba74'], ['e5484d', 'ff9c9f'], ['06b6d4', '67e8f9']]
+const ACCENTS = [
+  ['9146ff', 'bf94ff'],
+  ['2f7cf6', '8ab8ff'],
+  ['10b981', '6ee7b7'],
+  ['ec4899', 'f9a8d4'],
+  ['f97316', 'fdba74'],
+  ['e5484d', 'ff9c9f'],
+  ['06b6d4', '67e8f9'],
+]
 const ACCENT_KEYS = ['accent_twitch', 'accent_blue', 'accent_green', 'accent_pink', 'accent_orange', 'accent_red', 'accent_teal']
 const TABS = ['home', 'discover', 'search', 'vods']
 const TAB_KEYS = ['tab_home', 'tab_discover', 'tab_search', 'tab_library']
-/** Durée (minutes) et vues des trois VODs inventées. */
 const VOD_LEN = [220, 132, 304]
 const VOD_VIEWS = [21100, 9200, 49100]
-/** Les rubriques des réglages : page, titre, sous-titre, icône, couleurs du carré. */
 const SET_ROWS = [
   ['account', 'twitch_account', 'sec_account_sub', 'user', 262],
   ['general', 'sec_general', 'sec_general_sub', 'gear', 268],
@@ -45,9 +47,7 @@ const SET_ROWS = [
   ['changelog', 'changelog', 'changelog_sub', 'sparkle', 30],
 ]
 
-/** Les étapes du tour, dans l'ordre de `stops` des textes. */
 export const STOPS = ['home', 'live', 'chat', 'channel', 'discover', 'search', 'vods', 'settings']
-/** Ce que chaque étape allume (data-spot), dans l'ordre de `spots` des textes. */
 export const STOP_SPOTS = {
   home: ['resume', 'followed', 'top', 'avatar'],
   live: ['quality', 'source', 'pip', 'follow'],
@@ -58,41 +58,153 @@ export const STOP_SPOTS = {
   vods: ['downloads', 'history'],
   settings: ['order', 'accent', 'notif', 'account'],
 }
-/** L'écran d'une étape, avec ce qu'il y a dessous pour « Retour ». */
-const STOP_SCREENS = { home: ['home'], live: ['home', 'player'], chat: ['home', 'player'], channel: ['home', 'channel'], discover: ['discover'], search: ['search'], vods: ['vods'], settings: ['home', 'settings'] }
-const SCREEN_STOP = { home: 'home', category: 'home', player: 'live', channel: 'channel', discover: 'discover', search: 'search', vods: 'vods', settings: 'settings' }
-const HISTORY = [[2, 0, 62], [1, 2, 30], [0, 1, 85], [3, 2, 100]]
+const STOP_SCREENS = {
+  home: ['home'],
+  live: ['home', 'player'],
+  chat: ['home', 'player'],
+  channel: ['home', 'channel'],
+  discover: ['discover'],
+  search: ['search'],
+  vods: ['vods'],
+  settings: ['home', 'settings'],
+}
+const SCREEN_STOP = {
+  home: 'home',
+  category: 'home',
+  player: 'live',
+  channel: 'channel',
+  discover: 'discover',
+  search: 'search',
+  vods: 'vods',
+  settings: 'settings',
+}
+const HISTORY = [
+  [2, 0, 62],
+  [1, 2, 30],
+  [0, 1, 85],
+  [3, 2, 100],
+]
 
 const S = {
-  stack: [{ s: 'home' }], stop: 'home', lit: null, sheet: null,
-  homeTab: 0, feed: 1, scope: 0, list: false, recentOn: true, setPage: null,
-  q: 0, src: 0, order: [0, 1, 2], acc: 0, notif: true, bell: true,
-  opt: { imm: true, ll: true, sync: true, share: false, chatOff: false, input: true, recent: true, deleted: false, bots: false, gifts: false, pinned: true, follow: true, streak: true, events: true, raids: true, ts: false, dprog: true, dauto: true, dnotif: true, upal: true },
-  fs: 11.5, es: 1, claimed: false, upChecked: false,
-  muted: true, pip: null, followed: new Set([0, 1, 3]), vote: null, mine: [], points: 2450,
-  dls: new Map([['0-1', 100], ['3-2', 62]]), hist: HISTORY.map((h) => [...h]), recent: [1, 3, 4],
-  disc: 0, discTab: 0, chanTab: 0, query: '',
+  stack: [{ s: 'home' }],
+  stop: 'home',
+  lit: null,
+  sheet: null,
+  homeTab: 0,
+  feed: 1,
+  scope: 0,
+  list: false,
+  recentOn: true,
+  setPage: null,
+  q: 0,
+  src: 0,
+  order: [0, 1, 2],
+  acc: 0,
+  notif: true,
+  bell: true,
+  opt: {
+    imm: true,
+    ll: true,
+    sync: true,
+    share: false,
+    chatOff: false,
+    input: true,
+    recent: true,
+    deleted: false,
+    bots: false,
+    gifts: false,
+    pinned: true,
+    follow: true,
+    streak: true,
+    events: true,
+    raids: true,
+    ts: false,
+    dprog: true,
+    dauto: true,
+    dnotif: true,
+    upal: true,
+  },
+  fs: 11.5,
+  es: 1,
+  claimed: false,
+  upChecked: false,
+  muted: true,
+  pip: null,
+  followed: new Set([0, 1, 3]),
+  vote: null,
+  mine: [],
+  points: 2450,
+  dls: new Map([
+    ['0-1', 100],
+    ['3-2', 62],
+  ]),
+  hist: HISTORY.map((h) => [...h]),
+  recent: [1, 3, 4],
+  disc: 0,
+  discTab: 0,
+  chanTab: 0,
+  query: '',
 }
-/** Ce qu'il faut afficher pour qu'un endroit allumé soit à l'écran. */
 const PREP = {
-  resume: () => { S.homeTab = 0; if (!S.hist.some((h) => h[2] < 100)) S.hist = HISTORY.map((h) => [...h]) },
-  followed: () => { S.homeTab = 0; S.feed = 0 },
-  top: () => { S.homeTab = 0; S.feed = 1 },
-  quality: () => { S.sheet = 'menu' },
-  source: () => { S.sheet = 'menu' },
-  pip: () => { S.sheet = null },
-  follow: () => { S.sheet = null },
-  results: () => { if (!S.query.trim()) S.query = 'pix' },
-  recent: () => { S.query = ''; S.recentOn = true; if (!S.recent.length) S.recent = [1, 3, 4] },
-  vodlist: () => { S.chanTab = 0 },
-  dl: () => { S.chanTab = 0 },
-  card: () => { if (S.discTab === 1 && !S.followed.size) S.discTab = 0 },
-  downloads: () => { if (!S.dls.size) S.dls.set('0-1', 100) },
-  history: () => { if (!S.hist.length) S.hist = HISTORY.map((h) => [...h]) },
-  order: () => { S.setPage = 'player' },
-  accent: () => { S.setPage = 'general' },
-  notif: () => { S.setPage = 'labs' },
-  account: () => { S.setPage = null },
+  resume: () => {
+    S.homeTab = 0
+    if (!S.hist.some((h) => h[2] < 100)) S.hist = HISTORY.map((h) => [...h])
+  },
+  followed: () => {
+    S.homeTab = 0
+    S.feed = 0
+  },
+  top: () => {
+    S.homeTab = 0
+    S.feed = 1
+  },
+  quality: () => {
+    S.sheet = 'menu'
+  },
+  source: () => {
+    S.sheet = 'menu'
+  },
+  pip: () => {
+    S.sheet = null
+  },
+  follow: () => {
+    S.sheet = null
+  },
+  results: () => {
+    if (!S.query.trim()) S.query = 'pix'
+  },
+  recent: () => {
+    S.query = ''
+    S.recentOn = true
+    if (!S.recent.length) S.recent = [1, 3, 4]
+  },
+  vodlist: () => {
+    S.chanTab = 0
+  },
+  dl: () => {
+    S.chanTab = 0
+  },
+  card: () => {
+    if (S.discTab === 1 && !S.followed.size) S.discTab = 0
+  },
+  downloads: () => {
+    if (!S.dls.size) S.dls.set('0-1', 100)
+  },
+  history: () => {
+    if (!S.hist.length) S.hist = HISTORY.map((h) => [...h])
+  },
+  order: () => {
+    S.setPage = 'player'
+  },
+  accent: () => {
+    S.setPage = 'general'
+  },
+  notif: () => {
+    S.setPage = 'labs'
+  },
+  account: () => {
+    S.setPage = null
+  },
 }
 
 let P = TOUR.en
@@ -101,7 +213,6 @@ let lang = 'en'
 let langName = ''
 let bound = false
 
-// Images des chaînes (viewBox 160 × 90), posées sur un dégradé de leur teinte.
 const ART = [
   '<circle cx="122" cy="24" r="10" fill="#fff" opacity=".85"/><path d="M0 90 36 50l22 20 30-34 38 40 34-26v40z" fill="#000" opacity=".3"/><path d="M0 90l30-18 28 12 38-22 64 26v2z" fill="#000" opacity=".45"/>',
   '<path d="M6 90V54h18v36zm22 0V38h22v52zm26 0V60h16v30zm20 0V30h24v60zm28 0V48h18v42zm22 0V64h18v26z" fill="#000" opacity=".45"/><g fill="#ffd98a" opacity=".85"><rect x="34" y="46" width="3" height="3"/><rect x="42" y="56" width="3" height="3"/><rect x="80" y="40" width="3" height="3"/><rect x="88" y="52" width="3" height="3"/><rect x="80" y="64" width="3" height="3"/><rect x="108" y="58" width="3" height="3"/></g><circle cx="132" cy="20" r="6" fill="#fff" opacity=".7"/>',
@@ -109,7 +220,8 @@ const ART = [
   '<rect x="46" y="12" width="68" height="48" rx="4" fill="#000" opacity=".28"/><path d="M80 12v48M46 36h68" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><path d="M56 18l-3 8M72 28l-3 8M96 20l-3 8M106 40l-3 8M62 44l-3 8" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/><path d="M24 90V72h112v18z" fill="#000" opacity=".4"/><rect x="58" y="62" width="12" height="10" rx="2" fill="#fff" opacity=".65"/>',
   '<g fill="#fff"><rect x="24" y="52" width="12" height="12" opacity=".5"/><rect x="36" y="40" width="12" height="12" opacity=".35"/><rect x="36" y="64" width="12" height="12" opacity=".6"/><rect x="100" y="28" width="12" height="12" opacity=".45"/><rect x="112" y="40" width="12" height="12" opacity=".3"/><rect x="124" y="28" width="12" height="12" opacity=".55"/></g><path d="M0 76h160v14H0z" fill="#000" opacity=".35"/>',
 ]
-const EMOTE = '<svg class="ph-emote" viewBox="0 0 18 18" aria-hidden="true"><rect width="18" height="18" rx="5" fill="#f5c542"/><circle cx="6" cy="7.5" r="1.6" fill="#2b2b2b"/><circle cx="12" cy="7.5" r="1.6" fill="#2b2b2b"/><path d="M5 11.2c2 2.6 6 2.6 8 0" stroke="#2b2b2b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'
+const EMOTE =
+  '<svg class="ph-emote" viewBox="0 0 18 18" aria-hidden="true"><rect width="18" height="18" rx="5" fill="#f5c542"/><circle cx="6" cy="7.5" r="1.6" fill="#2b2b2b"/><circle cx="12" cy="7.5" r="1.6" fill="#2b2b2b"/><path d="M5 11.2c2 2.6 6 2.6 8 0" stroke="#2b2b2b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'
 const BELL = 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z'
 const HEART = 'M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z'
 const DOT = (x, y) => `<circle cx="${x}" cy="${y}" r="1.3" fill="currentColor"/>`
@@ -121,7 +233,8 @@ const PI = {
   updown: '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   home: '<rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8"/><path d="M10 8.2v5.6l4.6-2.8z" fill="currentColor"/>',
-  discover: '<rect x="7.5" y="7.5" width="13.5" height="12" rx="2.5"/><path d="M4 15.5V6.5A2.5 2.5 0 0 1 6.5 4h10"/><path d="M12.8 11v4.5l3.7-2.25z" fill="currentColor"/>',
+  discover:
+    '<rect x="7.5" y="7.5" width="13.5" height="12" rx="2.5"/><path d="M4 15.5V6.5A2.5 2.5 0 0 1 6.5 4h10"/><path d="M12.8 11v4.5l3.7-2.25z" fill="currentColor"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
   vods: '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4M12 8v4l3 2"/>',
   user: '<circle cx="12" cy="9" r="3.5"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/>',
@@ -135,7 +248,8 @@ const PI = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
   pad: `<path d="M7 7h10a4 4 0 0 1 4 4v3.5a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.3A3 3 0 0 1 3 14.5V11a4 4 0 0 1 4-4z"/><path d="M8 10v3M6.5 11.5h3"/>${DOT(16, 10.5)}${DOT(17.8, 12.8)}`,
-  share: '<path d="M12 3.5v11M8 7l4-3.5L16 7"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5"/>',
+  share:
+    '<path d="M12 3.5v11M8 7l4-3.5L16 7"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5"/>',
   dots: `${DOT(6, 12)}${DOT(12, 12)}${DOT(18, 12)}`,
   refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/>',
   rotate: '<rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M3 9.5a9 9 0 0 1 2.5-4M21 14.5a9 9 0 0 1-2.5 4"/>',
@@ -161,11 +275,14 @@ const PI = {
   flask: '<path d="M9.5 3.5h5M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 2h11.8a1.3 1.3 0 0 0 1.1-2l-5.5-9.5v-6"/><path d="M7.5 15h9"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor"/>',
   sparkle: '<path d="M12 3c.8 4.6 2.4 6.2 7 7-4.6.8-6.2 2.4-7 7-.8-4.6-2.4-6.2-7-7 4.6-.8 6.2-2.4 7-7z"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.3 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.3-3.5-8.5s1-6 3.5-8.5z"/>',
+  globe:
+    '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.3 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.3-3.5-8.5s1-6 3.5-8.5z"/>',
   grid: '<rect x="4" y="5" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="5" width="4.5" height="4.5" rx="1"/><rect x="15.5" y="5" width="4.5" height="4.5" rx="1"/><rect x="4" y="13" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="13" width="4.5" height="4.5" rx="1"/><rect x="15.5" y="13" width="4.5" height="4.5" rx="1"/>',
-  eyeoff: '<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.7 3.4M6.3 7.6A16 16 0 0 0 2.5 12s3.5 6 9.5 6c1.6 0 3-.4 4.2-1"/>',
+  eyeoff:
+    '<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.7 3.4M6.3 7.6A16 16 0 0 0 2.5 12s3.5 6 9.5 6c1.6 0 3-.4 4.2-1"/>',
   palette: `<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.6 0-.9.7-1.6 1.6-1.6h2.1a4 4 0 0 0 4-4c0-4-3.8-7.1-8.5-7.1z"/>${DOT(7.8, 11)}${DOT(10.5, 7.5)}${DOT(14.5, 7.8)}`,
-  antenna: '<circle cx="12" cy="11" r="1.8"/><path d="M12 13v8M8.2 7.2a5.3 5.3 0 0 0 0 7.6M15.8 7.2a5.3 5.3 0 0 1 0 7.6M5.4 4.4a9.3 9.3 0 0 0 0 13.2M18.6 4.4a9.3 9.3 0 0 1 0 13.2"/>',
+  antenna:
+    '<circle cx="12" cy="11" r="1.8"/><path d="M12 13v8M8.2 7.2a5.3 5.3 0 0 0 0 7.6M15.8 7.2a5.3 5.3 0 0 1 0 7.6M5.4 4.4a9.3 9.3 0 0 0 0 13.2M18.6 4.4a9.3 9.3 0 0 1 0 13.2"/>',
   hd: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M7 9.5v5M10 9.5v5M7 12h3M13 9.5v5h1.5a2.5 2.5 0 0 0 0-5z"/>',
   speed: '<path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13l4-4.5"/>',
   scissors: '<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.5 8 20 18M8.5 16 20 6"/>',
@@ -177,52 +294,60 @@ const PI = {
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
   textsize: '<path d="M4 7V5h10v2M9 5v14M7 19h4"/><path d="M14 12v-1.5h6V12M17 10.5V19M15.5 19h3"/>',
 }
-/** Icônes qui pointent vers un côté : retournées en arabe. */
 const FLIP = new Set(['back', 'chev', 'send'])
-const pi = (n, s = 16) => `<svg${FLIP.has(n) ? ' class="ph-flip"' : ''} width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[n]}</svg>`
+const pi = (n, s = 16) =>
+  `<svg${FLIP.has(n) ? ' class="ph-flip"' : ''} width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[n]}</svg>`
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const nf = (o) => new Intl.NumberFormat(lang, o)
-const compact = (n) => (n < 1000 ? nf().format(n) : nf({ notation: 'compact', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n))
+const compact = (n) =>
+  n < 1000 ? nf().format(n) : nf({ notation: 'compact', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n)
 const sub = (s, k, v) => s.replace(`{${k}}`, v)
 const top = () => S.stack[S.stack.length - 1]
-/** « 1 h 35 min » à la façon de l'app, dans la langue de la page. */
 function dur(min) {
   const u = (n, unit) => nf({ style: 'unit', unit, unitDisplay: 'narrow' }).format(n)
   const h = Math.floor(min / 60)
   return h ? `${u(h, 'hour')} ${u(min % 60, 'minute')}` : u(min, 'minute')
 }
-/** Le nom de la langue de la page, comme la puce du top des lives. */
 function langLabel() {
   try {
     const n = new Intl.DisplayNames([lang], { type: 'language' }).of(lang)
     return n.charAt(0).toLocaleUpperCase(lang) + n.slice(1)
-  } catch { return langName }
+  } catch {
+    return langName
+  }
 }
 
-const thumb = (i, extra = '') => `<span class="ph-art" style="--h:${CH[i].hue}"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[CH[i].art]}</svg>${extra}</span>`
-const avatarRaw = (name, hue, size) => `<span class="ph-av" style="--h:${hue};--s:${size}px" aria-hidden="true">${esc(name[0].toUpperCase())}</span>`
+const thumb = (i, extra = '') =>
+  `<span class="ph-art" style="--h:${CH[i].hue}"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[CH[i].art]}</svg>${extra}</span>`
+const avatarRaw = (name, hue, size) =>
+  `<span class="ph-av" style="--h:${hue};--s:${size}px" aria-hidden="true">${esc(name[0].toUpperCase())}</span>`
 const avatar = (i, size) => avatarRaw(CH[i].name, CH[i].hue, size)
 const livePill = (cls = '') => `<span class="ph-livepill${cls}">${esc(A.live_on)}</span>`
 const progress = (p) => `<span class="ph-prog"><i style="width:${p}%"></i></span>`
-const muteBtn = () => `<button class="ph-glass ph-mute" type="button" data-mute aria-label="${esc(A.pb_mute)}" aria-pressed="${S.muted}">${pi(S.muted ? 'muted' : 'sound', 14)}</button>`
-const head = (title) => `<div class="ph-head"><b class="ph-title">${esc(title)}</b><span class="ph-headbtns" aria-hidden="true"><i>${pi('chat', 14)}</i><i>${pi('cup', 14)}</i><i>${pi('bug', 14)}</i></span><button class="ph-me" type="button" data-go="settings" data-spot="avatar" aria-label="${esc(A.settings)}">${pi('user', 16)}</button></div>`
-const backBtn = (attr = 'data-back') => `<button class="ph-round" type="button" ${attr} aria-label="${esc(P.back)}">${pi('back', 15)}</button>`
+const muteBtn = () =>
+  `<button class="ph-glass ph-mute" type="button" data-mute aria-label="${esc(A.pb_mute)}" aria-pressed="${S.muted}">${pi(S.muted ? 'muted' : 'sound', 14)}</button>`
+const head = (title) =>
+  `<div class="ph-head"><b class="ph-title">${esc(title)}</b><span class="ph-headbtns" aria-hidden="true"><i>${pi('chat', 14)}</i><i>${pi('cup', 14)}</i><i>${pi('bug', 14)}</i></span><button class="ph-me" type="button" data-go="settings" data-spot="avatar" aria-label="${esc(A.settings)}">${pi('user', 16)}</button></div>`
+const backBtn = (attr = 'data-back') =>
+  `<button class="ph-round" type="button" ${attr} aria-label="${esc(P.back)}">${pi('back', 15)}</button>`
 const bar = (title) => `<div class="ph-bar">${backBtn()}<b>${esc(title)}</b></div>`
-const utabs = (labels, attr, cur, cls = '') => `<div class="ph-utabs${cls}" role="tablist">${labels.map((n, k) => `<button type="button" role="tab" ${attr}="${k}" aria-selected="${k === cur}">${esc(n)}</button>`).join('')}</div>`
-const toggle = (label, text, attr, on) => `<button type="button" class="ph-setrow ph-toggle" role="switch" ${attr} aria-checked="${on}"><span class="ph-meta"><b>${esc(label)}</b>${text ? `<small>${esc(text)}</small>` : ''}</span><i aria-hidden="true"></i></button>`
-/** Un interrupteur des réglages, rangé dans S.opt. */
+const utabs = (labels, attr, cur, cls = '') =>
+  `<div class="ph-utabs${cls}" role="tablist">${labels.map((n, k) => `<button type="button" role="tab" ${attr}="${k}" aria-selected="${k === cur}">${esc(n)}</button>`).join('')}</div>`
+const toggle = (label, text, attr, on) =>
+  `<button type="button" class="ph-setrow ph-toggle" role="switch" ${attr} aria-checked="${on}"><span class="ph-meta"><b>${esc(label)}</b>${text ? `<small>${esc(text)}</small>` : ''}</span><i aria-hidden="true"></i></button>`
 const opt = (key, label, text = '') => toggle(A[label], text && A[text], `data-opt="${key}"`, S.opt[key])
 
-/** Un live du top ou des suivies : vignette avec durée et spectateurs, titre, chaîne. */
 function liveCard(i) {
   const c = CH[i]
   const badges = `${livePill()}<span class="ph-tl">${pi('clock', 9)}${esc(dur(c.up))}</span><span class="ph-tr">${pi('eye', 9)}${esc(compact(c.viewers))}</span>`
   return `<div class="ph-lcard"><button class="ph-thumbbtn" type="button" data-go="player" data-ch="${i}" aria-label="${esc(c.name)}, ${esc(P.titles[c.t])}">${thumb(i, badges)}</button><span class="ph-lmeta"><b>${esc(P.titles[c.t])}</b><button type="button" class="ph-chname" data-go="channel" data-ch="${i}">${esc(c.name)}</button></span></div>`
 }
-const grid = (list) => (list.length ? `<div class="ph-grid${S.list ? ' list' : ''}">${list.map(liveCard).join('')}</div>` : `<p class="ph-empty">${esc(P.ui.noFollowed)}</p>`)
+const grid = (list) =>
+  list.length
+    ? `<div class="ph-grid${S.list ? ' list' : ''}">${list.map(liveCard).join('')}</div>`
+    : `<p class="ph-empty">${esc(P.ui.noFollowed)}</p>`
 
-/** Une VOD en ligne (page d'une chaîne, Mes VODs) : vignette, titre, chaîne, détail, et un bouton à droite. */
 const vodRow = (i, title, meta, thumbExtra, after = '') =>
   `<div class="ph-vrow"><button class="ph-vmain" type="button" data-go="player" data-ch="${i}" data-vod="1" data-title="${esc(title)}">${thumb(i, thumbExtra)}<span class="ph-vmeta"><b>${esc(title)}</b><span class="ph-chn">${esc(CH[i].name)}</span><small>${meta}</small></span></button>${after}</div>`
 
@@ -241,7 +366,6 @@ function results() {
     ${cats.length ? `<div class="ph-catgrid sm">${cats.map(catTile).join('')}</div>` : ''}</div>`
 }
 
-/** Une catégorie : jaquette dessinée, nom, spectateurs. */
 function catTile(k) {
   const views = CH.filter((c) => c.c === k).reduce((n, c) => n + c.viewers, 0) || 210
   return `<button class="ph-cattile" type="button" data-go="category" data-cat="${k}"><span class="ph-box" style="--h:${(k * 55 + 250) % 360}"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[k % ART.length]}</svg></span><b>${esc(P.cats[k])}</b><small>${pi('eye', 9)}${esc(compact(views))}</small></button>`
@@ -250,19 +374,25 @@ function catTile(k) {
 const SCREENS = {
   home() {
     const tabs = utabs([A.streams, A.categories], 'data-hometab', S.homeTab)
-    if (S.homeTab === 1) return `${head(A.tab_home)}${tabs}<div class="ph-scroll"><div class="ph-catgrid">${P.cats.map((_, k) => catTile(k)).join('')}</div></div>`
+    if (S.homeTab === 1)
+      return `${head(A.tab_home)}${tabs}<div class="ph-scroll"><div class="ph-catgrid">${P.cats.map((_, k) => catTile(k)).join('')}</div></div>`
     const resume = S.hist.filter((h) => h[2] < 100)
     const chips = `<div class="ph-chiprow"><div class="ph-chips">
       <button type="button" class="ph-chipb" data-feed="0" data-spot="followed" aria-pressed="${S.feed === 0}">${esc(A.home_followed)}</button>
       <button type="button" class="ph-chipb" data-feed="1" data-spot="top" aria-pressed="${S.feed === 1}">${esc(A.top_streams)}</button>
       <button type="button" class="ph-chipb" data-feed="2" aria-pressed="${S.feed === 2}">${pi('moon', 12)}${esc(A.offline_channels)}</button></div>
       <button type="button" class="ph-icon ph-listbtn" data-list aria-label="${esc(A.home_list)}" aria-pressed="${S.list}">${pi('list', 17)}</button></div>`
-    const scopes = S.feed === 1
-      ? `<div class="ph-chips">${[langLabel(), A.top_world, A.cat_tag].map((n, k) => `<button type="button" class="ph-chipb" data-scope="${k}" aria-pressed="${S.scope === k}">${k === 2 ? pi('tag', 12) : ''}${esc(n)}</button>`).join('')}</div>`
-      : ''
-    const feed = S.feed === 2
-      ? OFF.map((o) => `<div class="ph-offrow">${avatarRaw(o.name, o.hue, 34)}<span class="ph-meta"><b>${esc(o.name)}</b><small>${esc(P.cats[o.c])}</small></span></div>`).join('')
-      : grid(S.feed === 0 ? [...S.followed] : SCOPES[S.scope])
+    const scopes =
+      S.feed === 1
+        ? `<div class="ph-chips">${[langLabel(), A.top_world, A.cat_tag].map((n, k) => `<button type="button" class="ph-chipb" data-scope="${k}" aria-pressed="${S.scope === k}">${k === 2 ? pi('tag', 12) : ''}${esc(n)}</button>`).join('')}</div>`
+        : ''
+    const feed =
+      S.feed === 2
+        ? OFF.map(
+            (o) =>
+              `<div class="ph-offrow">${avatarRaw(o.name, o.hue, 34)}<span class="ph-meta"><b>${esc(o.name)}</b><small>${esc(P.cats[o.c])}</small></span></div>`,
+          ).join('')
+        : grid(S.feed === 0 ? [...S.followed] : SCOPES[S.scope])
     return `${head(A.tab_home)}${tabs}<div class="ph-scroll">
       ${resume.length ? `<section class="ph-sec" data-spot="resume"><h4>${pi('playc', 16)}${esc(A.continue_watching)}</h4><div class="ph-hscroll">${resume.map(([i, k, p]) => `<button class="ph-rcard" type="button" data-go="player" data-ch="${i}" data-vod="1" data-title="${esc(P.vods[k])}">${thumb(i, progress(p))}<b>${esc(P.vods[k])}</b><small>${esc(CH[i].name)}</small></button>`).join('')}</div></section>` : ''}
       ${chips}${scopes}${feed}
@@ -279,9 +409,14 @@ const SCREENS = {
     const i = t.ch ?? 0
     const c = CH[i]
     const vod = !!t.vod
-    const msgs = [...P.chat, ...S.mine.map((m) => [P.ui.you, m])].map(([u, m], k) =>
-      `<p>${S.opt.ts ? `<time>${esc(clock(k))}</time>` : ''}${k % 3 === 0 ? '<i class="ph-badge" aria-hidden="true"></i>' : ''}<b style="color:hsl(${(k * 67 + 20) % 360} 75% 72%)">${esc(u)}</b> ${esc(m).replace(/\[e\]/g, EMOTE)}</p>`).join('')
-    const pb = (key, icon, attrs = '') => `<button class="ph-glass" type="button" aria-label="${esc(A[key])}" ${attrs}>${pi(icon, 13)}</button>`
+    const msgs = [...P.chat, ...S.mine.map((m) => [P.ui.you, m])]
+      .map(
+        ([u, m], k) =>
+          `<p>${S.opt.ts ? `<time>${esc(clock(k))}</time>` : ''}${k % 3 === 0 ? '<i class="ph-badge" aria-hidden="true"></i>' : ''}<b style="color:hsl(${(k * 67 + 20) % 360} 75% 72%)">${esc(u)}</b> ${esc(m).replace(/\[e\]/g, EMOTE)}</p>`,
+      )
+      .join('')
+    const pb = (key, icon, attrs = '') =>
+      `<button class="ph-glass" type="button" aria-label="${esc(A[key])}" ${attrs}>${pi(icon, 13)}</button>`
     return `<div class="ph-video">${thumb(i)}
       <div class="ph-ovtop">
         <button class="ph-ovch" type="button" data-go="channel" data-ch="${i}" data-spot="follow">${avatar(i, 22)}<b>${esc(c.name)}</b></button>
@@ -314,10 +449,18 @@ const SCREENS = {
     const views = (k) => `${pi('eye', 9)}${esc(compact(VOD_VIEWS[k % 3]))}`
     let list
     if (S.chanTab === 0) {
-      list = P.vods.map((v, k) => {
-        const got = S.dls.has(`${i}-${k}`)
-        return vodRow(i, v, views(k), `<span class="ph-dur">${esc(dur(VOD_LEN[k]))}</span>`, `<button class="ph-round" type="button" data-dl="${k}"${k === 0 ? ' data-spot="dl"' : ''} aria-label="${esc(A.dl_download)}" aria-pressed="${got}">${pi(got ? 'check' : 'dl', 15)}</button>`)
-      }).join('')
+      list = P.vods
+        .map((v, k) => {
+          const got = S.dls.has(`${i}-${k}`)
+          return vodRow(
+            i,
+            v,
+            views(k),
+            `<span class="ph-dur">${esc(dur(VOD_LEN[k]))}</span>`,
+            `<button class="ph-round" type="button" data-dl="${k}"${k === 0 ? ' data-spot="dl"' : ''} aria-label="${esc(A.dl_download)}" aria-pressed="${got}">${pi(got ? 'check' : 'dl', 15)}</button>`,
+          )
+        })
+        .join('')
     } else if (S.chanTab === 1 || S.chanTab === 2) {
       const lens = S.chanTab === 1 ? ['12:40', '8:05'] : ['0:30', '0:45']
       list = P.clips.map((v, k) => vodRow(i, v, views(k + 1), `<span class="ph-dur">${lens[k]}</span>`)).join('')
@@ -325,10 +468,12 @@ const SCREENS = {
       const now = new Date()
       const day = new Intl.DateTimeFormat(lang, { weekday: 'long' })
       const time = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' })
-      list = [1, 2, 4].map((d, k) => {
-        const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 20)
-        return `<div class="ph-sched"><span class="ph-day"><b>${esc(day.format(at))}</b><small>${esc(time.format(at))}</small></span><span class="ph-meta"><b>${esc(P.titles[(c.t + k) % P.titles.length])}</b><small>${esc(P.cats[c.c])}</small></span></div>`
-      }).join('')
+      list = [1, 2, 4]
+        .map((d, k) => {
+          const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 20)
+          return `<div class="ph-sched"><span class="ph-day"><b>${esc(day.format(at))}</b><small>${esc(time.format(at))}</small></span><span class="ph-meta"><b>${esc(P.titles[(c.t + k) % P.titles.length])}</b><small>${esc(P.cats[c.c])}</small></span></div>`
+        })
+        .join('')
     }
     return `<div class="ph-bar">${backBtn()}</div><div class="ph-scroll">
       <div class="ph-chanhead">${avatar(i, 56)}<span class="ph-meta"><b>${esc(c.name)}</b><small>${livePill(' s')}${esc(P.cats[c.c])}</small></span></div>
@@ -368,16 +513,27 @@ const SCREENS = {
   },
 
   vods() {
-    const dls = [...S.dls].map(([key, p]) => {
-      const [i, k] = key.split('-').map(Number)
-      const meta = p >= 100
-        ? `<span class="ph-ok">${pi('check', 11)}${esc(P.ui.done)}</span>`
-        : `<span class="ph-bar2"><i style="width:${p}%"></i></span>${esc(nf({ style: 'percent' }).format(p / 100))}`
-      return vodRow(i, P.vods[k], meta, `<span class="ph-dur">${esc(dur(VOD_LEN[k]))}</span>`)
-    }).join('')
-    const hist = S.hist.map(([i, k, p], n) => vodRow(i, P.vods[k],
-      `<span class="ph-nw">${pi('clock', 9)}${esc(dur(Math.round((VOD_LEN[k] * p) / 100)))} / ${esc(dur(VOD_LEN[k]))}</span><span class="ph-nw">${pi('eye', 9)}${esc(compact(VOD_VIEWS[k]))}</span>`,
-      progress(p), `<button class="ph-round ph-trash" type="button" data-del="${n}" aria-label="${esc(A.btn_clear)} : ${esc(P.vods[k])}">${pi('trash', 14)}</button>`)).join('')
+    const dls = [...S.dls]
+      .map(([key, p]) => {
+        const [i, k] = key.split('-').map(Number)
+        const meta =
+          p >= 100
+            ? `<span class="ph-ok">${pi('check', 11)}${esc(P.ui.done)}</span>`
+            : `<span class="ph-bar2"><i style="width:${p}%"></i></span>${esc(nf({ style: 'percent' }).format(p / 100))}`
+        return vodRow(i, P.vods[k], meta, `<span class="ph-dur">${esc(dur(VOD_LEN[k]))}</span>`)
+      })
+      .join('')
+    const hist = S.hist
+      .map(([i, k, p], n) =>
+        vodRow(
+          i,
+          P.vods[k],
+          `<span class="ph-nw">${pi('clock', 9)}${esc(dur(Math.round((VOD_LEN[k] * p) / 100)))} / ${esc(dur(VOD_LEN[k]))}</span><span class="ph-nw">${pi('eye', 9)}${esc(compact(VOD_VIEWS[k]))}</span>`,
+          progress(p),
+          `<button class="ph-round ph-trash" type="button" data-del="${n}" aria-label="${esc(A.btn_clear)} : ${esc(P.vods[k])}">${pi('trash', 14)}</button>`,
+        ),
+      )
+      .join('')
     return `${head(A.tab_library)}<div class="ph-scroll">
       ${dls ? `<section class="ph-sec" data-spot="downloads"><h4>${pi('dl', 15)}${esc(A.dl_section)}</h4>${dls}</section>` : ''}
       <section class="ph-sec" data-spot="history"><h4>${pi('vods', 15)}${esc(`${nf().format(S.hist.length)} ${A.vods}`)}${S.hist.length ? `<button type="button" class="ph-clear" data-clearhist>${esc(A.btn_clear)}</button>` : ''}</h4>${hist}</section>
@@ -388,7 +544,10 @@ const SCREENS = {
     const close = `<button class="ph-round" type="button" data-back aria-label="${esc(A.close)}">${pi('close', 13)}</button>`
     const pg = S.setPage
     if (!pg) {
-      const rows = SET_ROWS.map(([id, t, s, icon, h]) => `<button type="button" class="ph-srow2" data-page="${id}"><span class="ph-sicon" style="${h == null ? '--bg:#2e2e33;--fg:#c4c4cc' : `--bg:hsl(${h} 42% 19%);--fg:hsl(${h} 88% 66%)`}">${pi(icon, 15)}</span><span class="ph-meta"><b>${esc(A[t])}</b><small>${esc(A[s])}</small></span>${pi('chev', 13)}</button>`).join('')
+      const rows = SET_ROWS.map(
+        ([id, t, s, icon, h]) =>
+          `<button type="button" class="ph-srow2" data-page="${id}"><span class="ph-sicon" style="${h == null ? '--bg:#2e2e33;--fg:#c4c4cc' : `--bg:hsl(${h} 42% 19%);--fg:hsl(${h} 88% 66%)`}">${pi(icon, 15)}</span><span class="ph-meta"><b>${esc(A[t])}</b><small>${esc(A[s])}</small></span>${pi('chev', 13)}</button>`,
+      ).join('')
       return `<div class="ph-sp"><div class="ph-sphead"><b class="ph-title">${esc(A.settings)}</b>${close}</div><div class="ph-scroll">
         <div class="ph-acct" data-spot="account"><span class="ph-acctav">${pi('user', 22)}</span><span class="ph-meta"><b>${esc(P.ui.you)}</b><small><i class="ph-dot"></i>${esc(A.connected)}</small></span></div>
         <div class="ph-card ph-rows">${rows}</div></div></div>`
@@ -399,21 +558,25 @@ const SCREENS = {
   },
 }
 
-/** L'heure d'un message du chat (inventée), et la taille choisie dans Chat. */
-const clock = (k) => new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(Date.UTC(2026, 11, 19, 20, 41 + k))
+const clock = (k) =>
+  new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(Date.UTC(2026, 11, 19, 20, 41 + k))
 const chatSize = () => `--fs:${S.fs}px;--es:${S.es}`
-const day = (y, m, d, o = { day: 'numeric', month: 'long' }) => new Intl.DateTimeFormat(lang, { ...o, timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d))
+const day = (y, m, d, o = { day: 'numeric', month: 'long' }) =>
+  new Intl.DateTimeFormat(lang, { ...o, timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d))
 const ago = (n, unit) => new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-n, unit)
 const pct = (x) => nf({ style: 'percent' }).format(x)
 const stat = (icon, label, value) => `<span class="ph-stat">${pi(icon, 13)}<b>${esc(value)}</b><small>${esc(label)}</small></span>`
 const linkRow = (icon, label) => `<div class="ph-setrow ph-link">${pi(icon, 14)}<span>${esc(label)}</span>${pi('ext', 12)}</div>`
-const btnRow = (icon, label, attr = '', cls = '') => `<${attr ? 'button type="button"' : 'div'} class="ph-setrow ph-btnrow${cls}" ${attr}>${icon ? pi(icon, 13) : ''}<span>${esc(label)}</span></${attr ? 'button' : 'div'}>`
-const slider = (key, label, min, max, step, value) => `<label class="ph-slider"><span><b>${esc(label)}</b><em data-val="${key}">${esc(pct(key === 'fs' ? value / 11.5 : value))}</em></span><input type="range" data-range="${key}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`
-/** Versions affichées dans À propos et les Nouveautés, avec leur date. */
-const VERSIONS = [['1.7.5', [2026, 12, 17]], ['1.7.4', [2026, 12, 12]]]
+const btnRow = (icon, label, attr = '', cls = '') =>
+  `<${attr ? 'button type="button"' : 'div'} class="ph-setrow ph-btnrow${cls}" ${attr}>${icon ? pi(icon, 13) : ''}<span>${esc(label)}</span></${attr ? 'button' : 'div'}>`
+const slider = (key, label, min, max, step, value) =>
+  `<label class="ph-slider"><span><b>${esc(label)}</b><em data-val="${key}">${esc(pct(key === 'fs' ? value / 11.5 : value))}</em></span><input type="range" data-range="${key}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`
+const VERSIONS = [
+  ['1.7.5', [2026, 12, 17]],
+  ['1.7.4', [2026, 12, 12]],
+]
 
 const cardHead = (icon, title) => `<h5><span class="ph-hic">${pi(icon, 13)}</span>${esc(title)}</h5>`
-/** Les pages des réglages qu'on peut ouvrir dans le téléphone. */
 const PAGES = {
   general: () => `
     <div class="ph-card">${cardHead('globe', A.language)}
@@ -459,7 +622,11 @@ const PAGES = {
   drops: () => {
     const row = (k, n, t) => {
       const done = n >= t
-      const end = done ? (S.claimed ? `<span class="ph-claimed">${pi('check', 11)}${esc(A.drops_claimed)}</span>` : `<button type="button" class="ph-claim" data-claim>${esc(A.drops_claim)}</button>`) : ''
+      const end = done
+        ? S.claimed
+          ? `<span class="ph-claimed">${pi('check', 11)}${esc(A.drops_claimed)}</span>`
+          : `<button type="button" class="ph-claim" data-claim>${esc(A.drops_claim)}</button>`
+        : ''
       return `<div class="ph-drop"><span class="ph-box" style="--h:${k ? 190 : 40}"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[k + 1]}</svg></span><span class="ph-meta"><b>${esc(P.rewards[k])}</b><small>${esc(sub(sub(A.drops_minutes, 'n', nf().format(n)), 't', nf().format(t)))}</small><span class="ph-dbar"><i style="width:${Math.round((n / t) * 100)}%"></i></span></span>${end}</div>`
     }
     return `
@@ -471,7 +638,11 @@ const PAGES = {
     <div class="ph-card">${cardHead('calendar', A.drops_available)}<p class="ph-note ph-clamp">${esc(A.drops_available_sub)}</p></div>`
   },
   points: () => {
-    const ch = [[0, 5240, 860, 12, 2, 'hour'], [2, 3180, 525, 7, 1, 'day'], [1, 1410, 230, 3, 4, 'day']]
+    const ch = [
+      [0, 5240, 860, 12, 2, 'hour'],
+      [2, 3180, 525, 7, 1, 'day'],
+      [1, 1410, 230, 3, 4, 'day'],
+    ]
     return `
     <p class="ph-note ph-clamp">${esc(A.pt_note)}</p>
     <div class="ph-card">${cardHead('points', A.pt_now)}
@@ -487,13 +658,22 @@ const PAGES = {
   recap: () => `
     <p class="ph-note ph-clamp">${esc(A.recap_intro)}</p>
     <div class="ph-card ph-recap"><span class="ph-year">${esc(nf({ useGrouping: false }).format(2026))}</span><b class="ph-big">${esc(sub(A.recap_hours_short, 'n', nf().format(312)))}</b>
-      ${[[0, 118], [2, 64], [3, 41]].map(([i, h], k) => `<div class="ph-prow"><em class="ph-rank">${esc(nf().format(k + 1))}</em>${avatar(i, 28)}<span class="ph-meta"><b>${esc(CH[i].name)}</b></span><span class="ph-pend"><b>${esc(sub(A.recap_hours_short, 'n', nf().format(h)))}</b></span></div>`).join('')}
+      ${[
+        [0, 118],
+        [2, 64],
+        [3, 41],
+      ]
+        .map(
+          ([i, h], k) =>
+            `<div class="ph-prow"><em class="ph-rank">${esc(nf().format(k + 1))}</em>${avatar(i, 28)}<span class="ph-meta"><b>${esc(CH[i].name)}</b></span><span class="ph-pend"><b>${esc(sub(A.recap_hours_short, 'n', nf().format(h)))}</b></span></div>`,
+        )
+        .join('')}
       <div class="ph-prow">${EMOTE}<span class="ph-meta"><b>${esc(sub(A.recap_times, 'n', nf().format(1204)))}</b></span></div>
     </div>
     <div class="ph-card">${linkRow('calendar', A.recap_full)}</div>`,
   about: () => `
     <div class="ph-card">${cardHead('info', A.about)}
-      <div class="ph-setrow"><b class="ph-appname">TwitchUnblock</b><span class="ph-vpill">${esc(VERSIONS[0][0])}${pi('copy', 11)}</span></div>
+      <div class="ph-setrow"><b class="ph-appname">Unblock</b><span class="ph-vpill">${esc(VERSIONS[0][0])}${pi('copy', 11)}</span></div>
       ${S.upChecked ? `<div class="ph-setrow ph-btnrow ph-good">${pi('check', 13)}<span>${esc(A.update_none)}</span></div>` : btnRow('refresh', A.update_check, 'data-upcheck')}
       ${opt('upal', 'cfg_update_alerts', 'cfg_update_alerts_sub')}
       <p class="ph-note">${esc(A.about_desc)}</p>
@@ -506,19 +686,22 @@ const PAGES = {
       <div class="ph-setrow ph-col"><span class="ph-meta"><b>${esc(A.expert_worker)}</b><small>${esc(A.expert_worker_sub)}</small></span><span class="ph-fieldmock" dir="ltr">${esc(A.expert_worker_ph)}</span></div>
       ${btnRow('check', A.expert_check)}
     </div>`,
-  changelog: () => VERSIONS.map(([v, d], k) => `
+  changelog: () =>
+    VERSIONS.map(
+      ([v, d], k) => `
     <div class="ph-card ph-change"><div class="ph-chead"><b>${esc(v)}</b>${k === 0 ? `<span class="ph-inst">${esc(A.changelog_installed)}</span>` : ''}<small>${esc(day(...d, { dateStyle: 'medium' }))}</small></div>
-      <ul class="ph-bullets">${P.changes[k].map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>`).join(''),
+      <ul class="ph-bullets">${P.changes[k].map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>`,
+    ).join(''),
 }
 
-/** Le menu ⋯ du lecteur, et la qualité ou la source à choisir. */
 function sheet() {
   if (!S.sheet) return ''
   let title = ''
   let body
   if (S.sheet === 'menu') {
     const vod = !!top().vod
-    const row = (icon, label, value, attrs) => `<button type="button" class="ph-mrow" ${attrs}>${pi(icon, 16)}<span>${esc(label)}</span>${value ? `<em>${esc(value)}</em>${pi('chev', 12)}` : ''}</button>`
+    const row = (icon, label, value, attrs) =>
+      `<button type="button" class="ph-mrow" ${attrs}>${pi(icon, 16)}<span>${esc(label)}</span>${value ? `<em>${esc(value)}</em>${pi('chev', 12)}` : ''}</button>`
     body = [
       row('hd', A.quality, QUALITIES[S.q], 'data-sheet="quality" data-spot="quality"'),
       vod ? '' : row('antenna', A.live_source, P.ui.sources[S.src], 'data-sheet="source" data-spot="source"'),
@@ -534,18 +717,23 @@ function sheet() {
     const items = q ? QUALITIES.map((n, k) => [k, k === 0 ? `${n} (${P.ui.best})` : n]) : S.order.map((k) => [k, P.ui.sources[k]])
     const cur = q ? S.q : S.src
     title = q ? A.quality : A.live_source
-    body = items.map(([k, n]) => `<button type="button" class="ph-pick" data-pick="${k}" aria-pressed="${k === cur}">${esc(n)}${k === cur ? pi('check', 16) : ''}</button>`).join('')
+    body = items
+      .map(
+        ([k, n]) =>
+          `<button type="button" class="ph-pick" data-pick="${k}" aria-pressed="${k === cur}">${esc(n)}${k === cur ? pi('check', 16) : ''}</button>`,
+      )
+      .join('')
   }
   return `<div class="ph-sheetwrap"><button class="ph-backdrop" type="button" data-close aria-label="${esc(A.close)}"></button><div class="ph-sheet" role="dialog" aria-label="${esc(title || A.quality)}"><i class="ph-grab" aria-hidden="true"></i>${title ? `<b>${esc(title)}</b>` : ''}${body}</div></div>`
 }
 
-/** Mini-lecteur : le live en image dans l'image reste en coin quand on quitte le lecteur. */
 function mini() {
   if (S.pip == null || top().s === 'player') return ''
   return `<div class="ph-mini"><button class="ph-thumbbtn" type="button" data-go="player" data-ch="${S.pip}" aria-label="${esc(CH[S.pip].name)}">${thumb(S.pip, livePill())}</button><button class="ph-glass ph-miniclose" type="button" data-unpip aria-label="${esc(A.pb_pip)}" aria-pressed="true">${pi('close', 11)}</button></div>`
 }
 
-const tabbar = () => `<nav class="ph-tabs">${TABS.map((s, k) => `<button type="button" data-tab="${s}"${S.stack[0].s === s ? ' aria-current="page"' : ''}>${pi(s, 21)}<span>${esc(A[TAB_KEYS[k]])}</span></button>`).join('')}</nav>`
+const tabbar = () =>
+  `<nav class="ph-tabs">${TABS.map((s, k) => `<button type="button" data-tab="${s}"${S.stack[0].s === s ? ' aria-current="page"' : ''}>${pi(s, 21)}<span>${esc(A[TAB_KEYS[k]])}</span></button>`).join('')}</nav>`
 
 function phoneHTML(nav) {
   const s = top().s
@@ -570,7 +758,6 @@ function captionHTML() {
     <button class="btn tour-next" type="button" data-next>${esc(next)}</button></div>`
 }
 
-/** La section entière, dans la langue de la page. */
 export function tourSection(l, name) {
   lang = l
   P = TOUR[l] ?? TOUR.en
@@ -594,7 +781,7 @@ function lightUp(root) {
 function renderPhone({ nav = false, focus = null } = {}) {
   const wrap = document.querySelector('.phone-wrap')
   if (!wrap) return
-  const keep = nav ? 0 : wrap.querySelector('.ph-scroll')?.scrollTop ?? 0
+  const keep = nav ? 0 : (wrap.querySelector('.ph-scroll')?.scrollTop ?? 0)
   wrap.innerHTML = phoneHTML(nav)
   lightUp(wrap)
   const sc = wrap.querySelector('.ph-scroll')
@@ -612,7 +799,6 @@ function renderSide() {
       b.setAttribute('aria-selected', String(on))
       b.tabIndex = on ? 0 : -1
     }
-    // Sur téléphone, la puce de l'étape reste visible dans sa rangée (sans faire défiler la page).
     const r = stops.getBoundingClientRect()
     if (stops.scrollWidth > stops.clientWidth && r.top >= 0 && r.bottom <= innerHeight) {
       stops.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
@@ -625,7 +811,6 @@ function renderSide() {
   }
 }
 
-/** L'étape suit l'écran ouvert dans le téléphone (le lecteur garde « Le chat »). */
 function syncStop() {
   const s = top().s
   if (S.stop === 'chat' && s === 'player') return false
@@ -670,8 +855,31 @@ function say() {
   renderPhone({ focus: '[data-say]' })
 }
 
-/** Où remettre le focus après avoir redessiné le téléphone. */
-const KEYS = ['data-tab', 'data-sheet', 'data-follow', 'data-bell', 'data-mute', 'data-pip', 'data-chantab', 'data-disctab', 'data-disc', 'data-vote', 'data-dl', 'data-first', 'data-acc', 'data-hometab', 'data-feed', 'data-scope', 'data-list', 'data-recenton', 'data-opt', 'data-notif', 'data-unrecent', 'data-claim', 'data-upcheck']
+const KEYS = [
+  'data-tab',
+  'data-sheet',
+  'data-follow',
+  'data-bell',
+  'data-mute',
+  'data-pip',
+  'data-chantab',
+  'data-disctab',
+  'data-disc',
+  'data-vote',
+  'data-dl',
+  'data-first',
+  'data-acc',
+  'data-hometab',
+  'data-feed',
+  'data-scope',
+  'data-list',
+  'data-recenton',
+  'data-opt',
+  'data-notif',
+  'data-unrecent',
+  'data-claim',
+  'data-upcheck',
+]
 function keyOf(el) {
   const a = KEYS.find((k) => el.hasAttribute(k))
   if (!a) return '.ph-view'
@@ -689,48 +897,83 @@ function onClick(e) {
   if (!b.closest('.phone')) return
   let focus = keyOf(b)
   let nav = false
-  if (d.tab) { S.stack = [{ s: d.tab }]; nav = true }
-  else if (d.go) {
-    S.stack.push({ s: d.go, ch: d.ch != null ? +d.ch : top().ch, vod: d.vod === '1', title: d.title, cat: d.cat != null ? +d.cat : undefined })
+  if (d.tab) {
+    S.stack = [{ s: d.tab }]
+    nav = true
+  } else if (d.go) {
+    S.stack.push({
+      s: d.go,
+      ch: d.ch != null ? +d.ch : top().ch,
+      vod: d.vod === '1',
+      title: d.title,
+      cat: d.cat != null ? +d.cat : undefined,
+    })
     if (d.go === 'channel') S.chanTab = 0
     if (d.go === 'settings') S.setPage = null
     if (d.go === 'channel' && d.ch != null) S.recent = [+d.ch, ...S.recent.filter((x) => x !== +d.ch)].slice(0, 4)
     nav = true
-  }
-  else if ('back' in d) { if (S.stack.length > 1) S.stack.pop(); nav = true }
-  else if (d.page) { S.setPage = d.page === 'main' ? null : d.page; nav = true }
-  else if (d.sheet) { S.sheet = d.sheet; focus = S.sheet === 'menu' ? '.ph-mrow' : '[data-pick][aria-pressed="true"]' }
-  else if ('close' in d || d.pick) {
+  } else if ('back' in d) {
+    if (S.stack.length > 1) S.stack.pop()
+    nav = true
+  } else if (d.page) {
+    S.setPage = d.page === 'main' ? null : d.page
+    nav = true
+  } else if (d.sheet) {
+    S.sheet = d.sheet
+    focus = S.sheet === 'menu' ? '.ph-mrow' : '[data-pick][aria-pressed="true"]'
+  } else if ('close' in d || d.pick) {
     if (d.pick) S.sheet === 'quality' ? (S.q = +d.pick) : (S.src = +d.pick)
     focus = '[data-sheet="menu"]'
     S.sheet = null
-  }
-  else if (d.hometab) S.homeTab = +d.hometab
+  } else if (d.hometab) S.homeTab = +d.hometab
   else if (d.feed) S.feed = +d.feed
   else if (d.scope) S.scope = +d.scope
   else if ('list' in d) S.list = !S.list
   else if ('recenton' in d) S.recentOn = !S.recentOn
   else if (d.opt) S.opt[d.opt] = !S.opt[d.opt]
-  else if ('claim' in d) { S.claimed = true; focus = '.ph-view' }
-  else if ('upcheck' in d) { S.upChecked = true; focus = '.ph-view' }
-  else if ('notif' in d) S.notif = !S.notif
+  else if ('claim' in d) {
+    S.claimed = true
+    focus = '.ph-view'
+  } else if ('upcheck' in d) {
+    S.upChecked = true
+    focus = '.ph-view'
+  } else if ('notif' in d) S.notif = !S.notif
   else if ('bell' in d) S.bell = !S.bell
-  else if (d.follow) { const i = +d.follow; S.followed.has(i) ? S.followed.delete(i) : S.followed.add(i) }
-  else if ('mute' in d) S.muted = !S.muted
+  else if (d.follow) {
+    const i = +d.follow
+    S.followed.has(i) ? S.followed.delete(i) : S.followed.add(i)
+  } else if ('mute' in d) S.muted = !S.muted
   else if ('pip' in d) S.pip = S.pip == null ? (top().ch ?? 0) : null
-  else if ('unpip' in d) { S.pip = null; focus = '.ph-view' }
-  else if (d.chantab) S.chanTab = +d.chantab
-  else if (d.disctab) { S.discTab = +d.disctab; S.disc = 0 }
-  else if (d.disc) S.disc += +d.disc
+  else if ('unpip' in d) {
+    S.pip = null
+    focus = '.ph-view'
+  } else if (d.chantab) S.chanTab = +d.chantab
+  else if (d.disctab) {
+    S.discTab = +d.disctab
+    S.disc = 0
+  } else if (d.disc) S.disc += +d.disc
   else if (d.vote) S.vote = S.vote === +d.vote ? null : +d.vote
-  else if (d.dl) { const key = `${top().ch ?? 0}-${d.dl}`; S.dls.has(key) ? S.dls.delete(key) : S.dls.set(key, 100) }
-  else if (d.first) { const k = +d.first; S.order = [k, ...S.order.filter((x) => x !== k)]; S.src = k }
-  else if (d.acc) S.acc = +d.acc
-  else if (d.del) { S.hist.splice(+d.del, 1); focus = '.ph-view' }
-  else if ('clearhist' in d) { S.hist = []; focus = '.ph-view' }
-  else if (d.unrecent) { S.recent = S.recent.filter((x) => x !== +d.unrecent); focus = '[data-query]' }
-  else if ('clearrecent' in d) { S.recent = []; focus = '[data-query]' }
-  else if ('dosearch' in d) focus = '[data-query]'
+  else if (d.dl) {
+    const key = `${top().ch ?? 0}-${d.dl}`
+    S.dls.has(key) ? S.dls.delete(key) : S.dls.set(key, 100)
+  } else if (d.first) {
+    const k = +d.first
+    S.order = [k, ...S.order.filter((x) => x !== k)]
+    S.src = k
+  } else if (d.acc) S.acc = +d.acc
+  else if (d.del) {
+    S.hist.splice(+d.del, 1)
+    focus = '.ph-view'
+  } else if ('clearhist' in d) {
+    S.hist = []
+    focus = '.ph-view'
+  } else if (d.unrecent) {
+    S.recent = S.recent.filter((x) => x !== +d.unrecent)
+    focus = '[data-query]'
+  } else if ('clearrecent' in d) {
+    S.recent = []
+    focus = '[data-query]'
+  } else if ('dosearch' in d) focus = '[data-query]'
   else if ('send' in d) return say()
   else return
   if (nav) {
@@ -744,7 +987,10 @@ function onClick(e) {
 function onKey(e) {
   const t = e.target
   if (!t.closest?.('.tour')) return
-  if (t.matches('[data-say]') && e.key === 'Enter') { e.preventDefault(); return say() }
+  if (t.matches('[data-say]') && e.key === 'Enter') {
+    e.preventDefault()
+    return say()
+  }
   if (e.key === 'Escape' && S.sheet) {
     S.sheet = null
     return renderPhone({ focus: '[data-sheet="menu"]' })
@@ -780,7 +1026,6 @@ function onInput(e) {
   lightUp(box)
 }
 
-/** À appeler après chaque rendu de la page : écouteurs, et Découvrir à la molette ou au doigt. */
 export function mountTour() {
   if (!bound) {
     document.addEventListener('click', onClick)
@@ -794,20 +1039,37 @@ export function mountTour() {
   if (msgs) msgs.scrollTop = msgs.scrollHeight
   let last = 0
   let y0 = null
-  wrap.addEventListener('wheel', (e) => {
-    if (!e.target.closest('.ph-disc') || !e.deltaY) return
-    e.preventDefault()
-    const now = performance.now()
-    if (now - last < 450) return
-    last = now
-    S.disc += Math.sign(e.deltaY)
-    renderPhone()
-  }, { passive: false })
-  wrap.addEventListener('touchstart', (e) => { y0 = e.target.closest('.ph-disc') ? e.touches[0].clientY : null }, { passive: true })
-  wrap.addEventListener('touchend', (e) => {
-    if (y0 == null) return
-    const dy = y0 - e.changedTouches[0].clientY
-    y0 = null
-    if (Math.abs(dy) > 36) { S.disc += Math.sign(dy); renderPhone() }
-  }, { passive: true })
+  wrap.addEventListener(
+    'wheel',
+    (e) => {
+      if (!e.target.closest('.ph-disc') || !e.deltaY) return
+      e.preventDefault()
+      const now = performance.now()
+      if (now - last < 450) return
+      last = now
+      S.disc += Math.sign(e.deltaY)
+      renderPhone()
+    },
+    { passive: false },
+  )
+  wrap.addEventListener(
+    'touchstart',
+    (e) => {
+      y0 = e.target.closest('.ph-disc') ? e.touches[0].clientY : null
+    },
+    { passive: true },
+  )
+  wrap.addEventListener(
+    'touchend',
+    (e) => {
+      if (y0 == null) return
+      const dy = y0 - e.changedTouches[0].clientY
+      y0 = null
+      if (Math.abs(dy) > 36) {
+        S.disc += Math.sign(dy)
+        renderPhone()
+      }
+    },
+    { passive: true },
+  )
 }
