@@ -24,9 +24,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://twitchunblock-web.pages.dev/*",
-        "https://twitchunblock.tech/*",
-        "https://test-17d298.twitchunblock-web.pages.dev/*"
+        "https://unblock.emilioaguirre.dev/*"
       ],
       "js": ["content.js"],
       "run_at": "document_start",
@@ -53,8 +51,6 @@
     "https://usher.ttvnw.net/*",
     "https://*.hls.ttvnw.net/*",
     "https://*.playlist.ttvnw.net/*",
-    "https://twitchunblock-web.pages.dev/*",
-    "https://twitchunblock.tech/*",
-    "https://test-17d298.twitchunblock-web.pages.dev/*"
+    "https://unblock.emilioaguirre.dev/*"
   ]
 }
