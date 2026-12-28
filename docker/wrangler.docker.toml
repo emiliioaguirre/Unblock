@@ -1,19 +1,14 @@
-# Configuration utilisée uniquement dans le conteneur Docker (pas pour le
-# déploiement Cloudflare, qui lit wrangler.toml).
-name = "twitchunblock"
-main = "worker.js"
+# only for the container: Cloudflare reads wrangler.toml
+name = "unblock"
+main = "worker.mjs"
 compatibility_date = "2024-01-01"
 
-# Le site est servi par le même serveur que le Worker : /api/* va au Worker,
-# le reste aux fichiers de public/ (/stats → stats.html). `ASSETS` permet au
-# Worker de servir la page pour les adresses façon Twitch (/xqc, /videos/…).
 [assets]
 directory = "./public"
 binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 
-# Base D1 locale (SQLite dans /data) ; la table est créée au premier appel.
 [[d1_databases]]
 binding = "DB"
-database_name = "twitchunblock"
+database_name = "unblock"
 database_id = "00000000-0000-0000-0000-000000000000"
