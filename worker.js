@@ -521,6 +521,8 @@ async function handleGetLive(url, workerOrigin, env) {
           : Object.hasOwn(customs, id)
             ? await customLiveMaster(customs[id], login)
             : null
+      // a channel that is off is off everywhere, so don't wake the other relays
+      if (!got && id === 'twitch' && seen.offline && !seen.geo) break
       if (!got) continue
       m3u8Content = got.text
       masterUrl = got.url
@@ -992,6 +994,7 @@ async function usherLiveMaster(login, seen = {}) {
     { headers: REQUEST_HEADERS, signal: AbortSignal.timeout(LIVE_SOURCE_TIMEOUT) },
   )
   if (r.ok) return { text: await r.text(), url: r.url }
+  seen.offline = r.status === 404
   if (usherGeoBlocked(await r.text().catch(() => ''))) seen.geo = seen.geo || `usher ${r.status}`
   return null
 }

@@ -313,6 +313,23 @@ test('own relays: config.js and LIVE_SOURCES replace the list, other addresses s
     ['bg', 'twitch'],
   )
 })
+test('a channel that is off does not wake the relays after Twitch', async () => {
+  const before = globalThis.fetch
+  globalThis.fetch = async (input, init) => {
+    const u = new URL(String(input?.url ?? input))
+    if (u.hostname === 'gql.twitch.tv') return Response.json({ data: { streamPlaybackAccessToken: { value: '{}', signature: 'x' } } })
+    if (u.hostname === 'usher.ttvnw.net') return new Response('[]', { status: usher })
+    return before(input, init)
+  }
+  let usher = 404
+  asked.length = 0
+  assert.equal((await call('/api/get-live?name=essai&order=twitch,bg')).status, 404)
+  assert.ok(!asked.includes('bg.twitchunblock.tech/api/get-live'))
+  usher = 500
+  await call('/api/get-live?name=essai&order=twitch,bg')
+  assert.ok(asked.includes('bg.twitchunblock.tech/api/get-live'))
+  globalThis.fetch = before
+})
 test('app TV et tableau de bord branchés dessus', () => {
   const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
   assert.match(read('webos/src/main.js'), /^refreshSources\(\)$/m)
