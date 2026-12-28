@@ -49,7 +49,7 @@ function fakeD1() {
   return { sqlite: db, prepare: (sql) => statement(sql), batch: async (list) => list.map((s) => exec(s.sql, s.args)) }
 }
 
-const env = { DB: fakeD1(), OFFICIAL_ADMIN_TWITCH_IDS: '42' }
+const env = { DB: fakeD1(), ADMIN_TWITCH_IDS: '42' }
 const pending = []
 const ctx = {
   waitUntil(p) {

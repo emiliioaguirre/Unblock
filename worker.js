@@ -5288,7 +5288,7 @@ function applyEnvConfig(env) {
       .split(',')
       .map((x) => x.trim())
       .filter(Boolean)
-  const admins = list(env?.ADMIN_TWITCH_IDS).length ? list(env.ADMIN_TWITCH_IDS) : list(env?.OFFICIAL_ADMIN_TWITCH_IDS)
+  const admins = list(env?.ADMIN_TWITCH_IDS)
   if (admins.length) ADMIN_IDS = admins.filter((x) => /^\d{1,20}$/.test(x))
   if (list(env?.SITE_ORIGINS).length) USAGE_ORIGINS = list(env.SITE_ORIGINS)
   if (list(env?.TWITCH_CLIENT_ID).length) ADMIN_CLIENT_IDS = [...new Set([...ADMIN_CLIENT_IDS, ...list(env.TWITCH_CLIENT_ID)])]

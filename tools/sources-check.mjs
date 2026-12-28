@@ -146,7 +146,7 @@ function d1() {
   return { exec, DB: { prepare: (q) => stmt(q), batch: async (l) => l.map((s) => exec(s.sql, s.args)) } }
 }
 const base = d1()
-const env = { DB: base.DB, OFFICIAL_ADMIN_TWITCH_IDS: '42' }
+const env = { DB: base.DB, ADMIN_TWITCH_IDS: '42' }
 const worker = await load()
 const call = async (path, { body, token, e = env, w = worker } = {}) => {
   const waits = []

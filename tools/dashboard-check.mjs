@@ -133,7 +133,7 @@ function fakeD1() {
   return { sqlite: db, prepare: (sql) => statement(sql), batch: async (list) => list.map((s) => exec(s.sql, s.args)) }
 }
 
-const env = { DB: fakeD1(), OFFICIAL_ADMIN_TWITCH_IDS: '42' }
+const env = { DB: fakeD1(), ADMIN_TWITCH_IDS: '42' }
 const ctx = { waitUntil() {}, passThroughOnException() {} }
 const ask = (path, init) => worker.fetch(new Request(`https://w.test${path}`, init), env, ctx)
 const as = (token) => ({ headers: { Authorization: `Bearer ${token}` } })
