@@ -9,6 +9,7 @@ import {
   mediaFixAllowed,
   noteDirectSegmentError,
   recoverMedia,
+  menuQualities,
   sortQualities,
 } from './player.js'
 import { store } from './store.js'
@@ -809,8 +810,9 @@ export function qualitiesOf(key) {
   const tile = tiles.get(key)
   const links = (tile?.entry.vod ? tile.vodLinks : tile?.live?.links) ?? {}
   const url = tile?.entry.vod ? tile.vodUrl : tile?.liveUrl
-  const keys = sortQualities(Object.keys(links), tile?.entry.vod ? tile.vodVariants : tile?.live?.variants)
-  return { keys, current: keys.find((k) => links[k] === url) ?? '' }
+  const variants = tile?.entry.vod ? tile.vodVariants : tile?.live?.variants
+  const keys = menuQualities(Object.keys(links), variants)
+  return { keys, variants, current: keys.find((k) => links[k] === url) ?? '' }
 }
 
 export function setQuality(key, quality) {
