@@ -6,18 +6,27 @@ One app, in `webos/src`, reaches every TV that can run Chromium 79 or newer.
 
 | TV | How | Years |
 |---|---|---|
-| Any TV with a browser | Open `/tv/` on the site, such as `twitchunblock-web.pages.dev/tv/` | Samsung from 2022, LG from 2021 |
-| LG | The `.ipk`, from the Homebrew Channel or Developer Mode | From 2021 (webOS 6) |
+| Any TV with a browser | Open `/tv/` on the site, such as `unblock.emilioaguirre.dev/tv/` | Samsung from 2022, LG from 2021 |
+| LG | The `.ipk`, with Developer Mode | From 2021 (webOS 6) |
 | Samsung | The `.wgt`, signed with your own certificate | From 2022 (Tizen 6.5) |
 | Android TV, Google TV, Fire TV | The [Android app](https://github.com/TwitchUnblock/TwitchUnblock-Android/releases/latest) | Android 7 or newer |
-| Apple TV | The [Apple TV app](https://twitchunblock-web.pages.dev/apps) | tvOS 16 or newer |
+| Apple TV | The [Apple TV app](https://unblock.emilioaguirre.dev/apps) | tvOS 16 or newer |
 
 A TV whose browser can't run the site is sent to `/tv/` on its own. Roku and Fire TV sticks with Vega OS can't install apps from outside their store.
 
 Kick needs Chromium 103: LG from 2024 and Samsung from 2024. Older TVs only show Twitch, and the settings say why.
 
 > [!NOTE]
-> The Samsung package and other brands' browsers are checked in Chrome with a Samsung's name and keys, not on a real TV yet. If you try one, [tell us](https://discord.gg/cEsMRdxsVq).
+> The Samsung package and other brands' browsers are checked in Chrome with a Samsung's name and keys, not on a real TV yet. If you try one, tell us from the site's profile menu.
+
+## Install on an LG TV
+
+1. On the TV, install **Developer Mode** from LG's store, sign in with a free [LG developer account](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) and turn it on.
+2. On your computer, install the tools: `npm install --global esbuild@0.28.2 @webos-tools/cli@3.2.6`.
+3. Build the package: `node tools/build-webos.mjs --package`. It lands in `build/webos/`.
+4. Add the TV with `ares-setup-device`, then install: `ares-install --device <tv> build/webos/<file>.ipk`.
+
+LG removes these apps when the Developer Mode session ends. Extend it from the same app.
 
 ## Install on a Samsung TV
 

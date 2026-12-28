@@ -55,7 +55,7 @@ Then open the page and look at it: on a phone's width, in the light theme and in
 | Work without installing Bun | `docker compose -f docker-compose.dev.yml up client`, then `http://localhost:5173` |
 | Try your own server and image | `docker compose -f docker-compose.dev.yml up --build server`, then `http://localhost:8788` |
 
-`docker-compose.yml` downloads the published image. `docker-compose.dev.yml` uses the code in this folder.
+`docker-compose.yml` builds the `main` branch from GitHub. `docker-compose.dev.yml` uses the code in this folder.
 
 ## When something fails
 

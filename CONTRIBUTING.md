@@ -4,15 +4,15 @@ Thanks for helping. Bugs, ideas and translations count as much as code.
 
 ## Report a bug or share an idea
 
-Use **Report a bug or suggest an idea** in the site's profile menu, or tell us on [Discord](https://discord.gg/cEsMRdxsVq). Say what you did, what happened, and your browser and device. Never share passwords, tokens or cookies.
+Use **Report a bug or suggest an idea** in the site's profile menu. Say what you did, what happened, and your browser and device. Never share passwords, tokens or cookies.
 
 ## Quick start
 
 You need [Bun](https://bun.sh) and [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
-git clone https://github.com/TwitchUnblock/TwitchUnblock-Web.git
-cd TwitchUnblock-Web/client
+git clone https://github.com/emiliioaguirre/Unblock.git
+cd Unblock/client
 bun install
 bun run dev
 ```

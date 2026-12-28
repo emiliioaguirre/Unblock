@@ -25,7 +25,6 @@ Write one only for a reason the code can't show: a browser's bug, an order that 
 
 - One short line, in English, in lowercase, without a final period.
 - No banners, no history, no commented-out code.
-- Files that already comment in French stay in French.
 
 ```ts
 // Before: a comment that repeats the code

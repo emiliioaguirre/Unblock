@@ -26,11 +26,11 @@ Maintainers keep these rules clear and apply them fairly. They can edit or remov
 
 ## Scope
 
-This applies in this repository, on our Discord, and anywhere someone speaks for the project.
+This applies in this repository and anywhere someone speaks for the project.
 
 ## Report a problem
 
-Write in private to a moderator on [Discord](https://discord.gg/cEsMRdxsVq), or [report it to GitHub](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam) if it happened here. We review every report and keep it private.
+Use **Report a bug or suggest an idea** in the site's profile menu, which only we can read, or [report it to GitHub](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam). We review every report and keep it private.
 
 ## Attribution
 

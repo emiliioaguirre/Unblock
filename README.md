@@ -6,13 +6,12 @@
 
 **Born from annoying ads**
 
-[![Discord](https://shieldcn.dev/discord/online-members/cEsMRdxsVq.svg?variant=secondary)](https://discord.gg/cEsMRdxsVq)
-[![GitHub stars](https://shieldcn.dev/github/stars/TwitchUnblock/TwitchUnblock-Web.svg?variant=secondary)](https://github.com/TwitchUnblock/TwitchUnblock-Web/stargazers)
-[![Contributors](https://shieldcn.dev/github/contributors/TwitchUnblock/TwitchUnblock-Web.svg?variant=secondary)](https://github.com/TwitchUnblock/TwitchUnblock-Web/graphs/contributors)
-[![Last commit](https://shieldcn.dev/github/last-commit/TwitchUnblock/TwitchUnblock-Web.svg?variant=secondary)](https://github.com/TwitchUnblock/TwitchUnblock-Web/commits)
-[![Firefox extension](https://shieldcn.dev/amo/v/twitchunblock-connect.svg?variant=secondary&label=extension)](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/)
+[![GitHub stars](https://shieldcn.dev/github/stars/emiliioaguirre/Unblock.svg?variant=secondary)](https://github.com/emiliioaguirre/Unblock/stargazers)
+[![Contributors](https://shieldcn.dev/github/contributors/emiliioaguirre/Unblock.svg?variant=secondary)](https://github.com/emiliioaguirre/Unblock/graphs/contributors)
+[![Last commit](https://shieldcn.dev/github/last-commit/emiliioaguirre/Unblock.svg?variant=secondary)](https://github.com/emiliioaguirre/Unblock/commits)
+[![Latest release](https://shieldcn.dev/github/release/emiliioaguirre/Unblock.svg?variant=secondary)](https://github.com/emiliioaguirre/Unblock/releases/latest)
 
-[iPhone and iPad](https://github.com/TwitchUnblock/TwitchUnblock) · [Android](https://github.com/TwitchUnblock/TwitchUnblock-Android) · [TV](#tv) · [Docker](#self-hosting) · [Documentation](DOCUMENTATION.md)
+[Open Unblock](https://unblock.emilioaguirre.dev) · [iPhone and iPad](https://github.com/TwitchUnblock/TwitchUnblock) · [Android](https://github.com/TwitchUnblock/TwitchUnblock-Android) · [TV](#tv) · [Docker](#self-hosting) · [Documentation](DOCUMENTATION.md)
 
 </div>
 
@@ -53,10 +52,9 @@ A website can't use your twitch.tv session. This small browser extension lets th
 </p>
 
 <p align="center">
-  <a href="https://addons.mozilla.org/firefox/addon/twitchunblock-connect/"><img src="https://shieldcn.dev/badge/Firefox-ff7139.svg?logo=firefoxbrowser" alt="Firefox"></a>
-  <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://shieldcn.dev/badge/Chrome-4285f4.svg?logo=googlechrome" alt="Chrome"></a>
-  <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://shieldcn.dev/badge/Edge-0078d7.svg?logo=ri:FaEdge" alt="Edge"></a>
-  <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://shieldcn.dev/badge/Brave-fb542b.svg?logo=brave" alt="Brave"></a>
+  <a href="https://github.com/emiliioaguirre/Unblock/releases/latest"><img src="https://shieldcn.dev/badge/Chrome-4285f4.svg?logo=googlechrome" alt="Chrome"></a>
+  <a href="https://github.com/emiliioaguirre/Unblock/releases/latest"><img src="https://shieldcn.dev/badge/Edge-0078d7.svg?logo=ri:FaEdge" alt="Edge"></a>
+  <a href="https://github.com/emiliioaguirre/Unblock/releases/latest"><img src="https://shieldcn.dev/badge/Brave-fb542b.svg?logo=brave" alt="Brave"></a>
 </p>
 
 <p align="center">
@@ -76,14 +74,10 @@ An app made for the remote: Twitch and Kick, search, categories, and a full-scre
 
 | Your TV | How to get it |
 |---|---|
-| Any TV with a recent browser | Open `twitchunblock-web.pages.dev/tv/` in it. Nothing to install |
-| LG, from 2021 | Add the source below in the Homebrew Channel, or [use Developer Mode](DOCUMENTATION.md#lg-tv-webos) |
+| Any TV with a recent browser | Open `unblock.emilioaguirre.dev/tv/` in it. Nothing to install |
+| LG, from 2021 | Use the browser, or [install the package](docs/tv.md#install-on-an-lg-tv) |
 | Samsung, from 2022 | Use the browser, or [build and sign the app](docs/tv.md#install-on-a-samsung-tv) |
 | Android TV, Google TV, Fire TV | Install the [Android app](https://github.com/TwitchUnblock/TwitchUnblock-Android/releases/latest) |
-
-```
-https://raw.githubusercontent.com/TwitchUnblock/TwitchUnblock-Web/webos-repo/apps.json
-```
 
 ## Self-hosting
 
@@ -93,16 +87,16 @@ Your own Unblock, on your computer or server. You need [Docker](https://docs.doc
 
 ```bash
 mkdir unblock && cd unblock
-curl -O https://raw.githubusercontent.com/TwitchUnblock/TwitchUnblock-Web/main/docker-compose.yml
+curl -O https://raw.githubusercontent.com/emiliioaguirre/Unblock/main/docker-compose.yml
 docker compose up -d
 ```
 
-Open `http://localhost:8787`. That's it: the site, its server and its database run together.
+The first start builds the image, which takes a few minutes. Then open `http://localhost:8787`: the site, its server and its database run together.
 
 ### Update it
 
 ```bash
-docker compose pull && docker compose up -d
+docker compose up -d --build
 ```
 
 ### Make it yours
@@ -123,12 +117,12 @@ These are optional. Change them in `docker-compose.yml`, then run `docker compos
 | For | Guides |
 |---|---|
 | **Use it** | [Features](DOCUMENTATION.md#features) · [Settings](DOCUMENTATION.md#settings) · [What we count](DOCUMENTATION.md#usage-count) |
-| **Host it** | [Self-hosting](docs/self-hosting.md) · [Video relay](docs/relay.md) · [Discord bot](docs/discord-bot.md) · [Server](docs/server.md) |
+| **Host it** | [Self-hosting](docs/self-hosting.md) · [Video relay](docs/relay.md) · [Server](docs/server.md) |
 | **Work on it** | [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Conventions](docs/conventions.md) · [TVs](docs/tv.md) |
 
 ## Contributing
 
-Found a bug or have an idea? Tell us on [Discord](https://discord.gg/cEsMRdxsVq).
+Found a bug or have an idea? Open **Report a bug or suggest an idea** in the profile menu.
 
 To send code or a translation, follow the [contributing guide](CONTRIBUTING.md). The [code of conduct](CODE_OF_CONDUCT.md) applies to everyone.
 
