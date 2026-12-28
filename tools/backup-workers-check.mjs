@@ -18,7 +18,12 @@ globalThis.localStorage = {
     return storage.size
   },
 }
-globalThis.window = { TU_CONFIG: { backupApiUrls: [BACKUP] }, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => true }
+globalThis.window = {
+  TU_CONFIG: { backupApiUrls: [BACKUP], relayUrl: 'https://relay.example.com' },
+  addEventListener() {},
+  removeEventListener() {},
+  dispatchEvent: () => true,
+}
 
 const calls = []
 let isOwnUp = true
@@ -30,7 +35,15 @@ globalThis.fetch = async (input) => {
   const links = { Auto: `${url.origin}/api/proxy?url=${encodeURIComponent(usher)}&isVod=false` }
   return Response.json({ links, variants: {}, source: 'twitch', tu: TOKEN, tuExp: Date.now() + 3600_000 })
 }
+// the relay is probed every 30 s, which would keep this process open
+const later = globalThis.setTimeout
+globalThis.setTimeout = (...args) => {
+  const timer = later(...args)
+  timer.unref()
+  return timer
+}
 const api = await import('../public/assets/js/api.js')
+api.markWorkerDown(api.RELAY_BASE)
 const workersAsked = () =>
   calls
     .splice(0)
@@ -65,4 +78,11 @@ test('should keep accounts, points and private sources on our Workers', async ()
   assert.ok(!api.WORKER_BASES.includes(BACKUP))
   await assert.rejects(api.workerJson('/api/get-live?name=megga&custom=private', { own: true }))
   assert.deepEqual(workersAsked(), [OWN])
+})
+
+test('should keep an account stream off the backup when the relay falls', () => {
+  const links = { Auto: `https://relay.example.com/api/proxy?url=${encodeURIComponent(usher)}` }
+  api.markWorkerDown(OWN)
+  assert.equal(originOf({ links: api.withoutRelay(links) }), BACKUP)
+  assert.equal(originOf({ links: api.withoutRelay(links, { own: true }) }), OWN)
 })

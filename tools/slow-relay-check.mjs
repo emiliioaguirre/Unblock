@@ -354,13 +354,13 @@ test('app TV : lenteur notée sans bascule, Sofia pour les pannes, retour au rel
     assert.doesNotMatch(src, /markRelaySlow|toSofia|moveRelay\(|relay_slow/, `${file} : plus de bascule ni d’avis`)
     assert.match(
       src,
-      /base === api\.RELAY_BASE && w\.links && api\.markWorkerDown\(base\)[\s\S]{0,500}api\.withoutRelay\(w\.links\)/,
+      /base === api\.RELAY_BASE && w\.links && api\.markWorkerDown\(base\)[\s\S]{0,500}api\.withoutRelay\(w\.links, \{ own \}\)/,
       `${file} : relais en panne → son secours`,
     )
     assert.match(src, /api\.relayFallback\(\) === api\.SOFIA_BASE \? 'le relais de Sofia' : 'le Worker'/, `${file} : le journal dit par où`)
     assert.match(
       src,
-      /base === api\.SOFIA_BASE && \(w\.kind === 'vod' \|\| !api\.isRelaySource\(w\.source\)\) && w\.links && api\.markWorkerDown\(base\)[\s\S]{0,400}api\.withoutSofia\(w\.links\)/,
+      /base === api\.SOFIA_BASE && \(w\.kind === 'vod' \|\| !api\.isRelaySource\(w\.source\)\) && w\.links && api\.markWorkerDown\(base\)[\s\S]{0,400}api\.withoutSofia\(w\.links, \{ own \}\)/,
       `${file} : Sofia en panne → Worker, sauf la source bg`,
     )
     assert.match(

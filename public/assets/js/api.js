@@ -200,7 +200,8 @@ const viaRelay = (data) => {
 }
 
 export const relayFallback = () => sofiaUp() ?? firstWorker()
-export const withoutRelay = (links) => moveLinks(links, (o) => o === RELAY_BASE, relayFallback())
+export const withoutRelay = (links, { own = false } = {}) =>
+  moveLinks(links, (o) => o === RELAY_BASE, own ? (sofiaUp() ?? firstOwnWorker()) : relayFallback())
 
 export const playbackBase = () => (RELAY_BASE && !isDown(RELAY_BASE) ? RELAY_BASE : relayFallback())
 
@@ -222,7 +223,8 @@ try {
   localStorage.removeItem('tu_relay_slow')
 } catch {}
 
-export const withoutSofia = (links) => (SOFIA_BASE ? moveLinks(links, isSofia, firstWorker()) : links)
+export const withoutSofia = (links, { own = false } = {}) =>
+  SOFIA_BASE ? moveLinks(links, isSofia, own ? firstOwnWorker() : firstWorker()) : links
 
 export const linkMoved = (url, from, to) => moveLinks({ u: url }, (o) => o === from, to).u
 

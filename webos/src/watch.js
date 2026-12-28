@@ -105,26 +105,27 @@ window.tuDebug = () => (player ? { ...session, links: undefined, info: undefined
 function switchWorker(base) {
   const w = session
   if ((w?.kind !== 'live' && w?.kind !== 'vod') || navigator.onLine === false) return false
+  const own = w.source === 'account'
   if (base === api.RELAY_BASE && w.links && api.markWorkerDown(base)) {
     const via = api.relayFallback() === api.SOFIA_BASE ? 'le relais de Sofia' : 'le Worker'
     console.info(`[Unblock] Relais vidéo injoignable, passage par ${via} :`, base)
     logError('lecteur', `TV : relais injoignable, ${w.kind === 'vod' ? 'la VOD' : 'le direct'} passe par ${via}`)
-    w.links = api.withoutRelay(w.links)
+    w.links = api.withoutRelay(w.links, { own })
     player.swapLinks(w.links, w.variants)
     return true
   }
   if (base === api.SOFIA_BASE && (w.kind === 'vod' || !api.isRelaySource(w.source)) && w.links && api.markWorkerDown(base)) {
     console.info('[Unblock] Relais de Sofia injoignable, retour au Worker :', base)
     logError('lecteur', `TV : relais de Sofia injoignable pendant ${w.kind === 'vod' ? 'une VOD' : 'un direct'}, retour au Worker`)
-    w.links = api.withoutSofia(w.links)
+    w.links = api.withoutSofia(w.links, { own })
     player.swapLinks(w.links, w.variants)
     return true
   }
   if (Date.now() - lastWorkerSwitch < 60_000 || !w.links || !api.hasOtherWorker(base)) return false
   lastWorkerSwitch = Date.now()
   // asking a Worker again would bring the usual sources
-  if (w.kind === 'live' && w.source === 'account') {
-    const moved = api.linksAvoiding(w.links, base, { own: true })
+  if (w.kind === 'live' && own) {
+    const moved = api.linksAvoiding(w.links, base, { own })
     if (moved) {
       api.markWorkerDown(base)
       w.links = moved
