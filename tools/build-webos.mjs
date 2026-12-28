@@ -27,7 +27,7 @@ const APP = join(OUT, 'app')
 const CACHE = join(ROOT, 'build', 'cache')
 const TIZEN = join(ROOT, 'build', 'tizen')
 const SITE = join(ROOT, 'public', 'tv')
-const REPO = process.env.GITHUB_REPOSITORY || 'TwitchUnblock/TwitchUnblock-Web'
+const REPO = process.env.GITHUB_REPOSITORY || 'emiliioaguirre/Unblock'
 const MANIFEST = 'com.mxfia19.twitchunblock.manifest.json'
 const RELEASE_IPK = 'twitchunblock-webos.ipk'
 
