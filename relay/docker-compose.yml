@@ -16,7 +16,7 @@ services:
       PUBLIC_ORIGIN: "https://${RELAY_DOMAIN:?set RELAY_DOMAIN in the .env file (docs/relay.md)}"
       PUBLIC_ALIASES: "${RELAY_ALIASES:-}"
       ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-https://unblock.emilioaguirre.dev}"
-      NTFY_WORKER: "${NTFY_WORKER-}"
+      NTFY_WORKER: "${NTFY_WORKER-https://unblock.emilioaguirre.dev}"
       STATS_WORKER: "${STATS_WORKER-https://unblock.emilioaguirre.dev}"
       LIVE_SOURCE: "${LIVE_SOURCE-}"
       LIVE_IPV6: "${LIVE_IPV6-}"

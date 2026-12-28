@@ -37,8 +37,8 @@ They go in `.env`, next to `docker-compose.yml`.
 | `ALLOWED_ORIGINS` | The sites that can use it, separated by commas. Others get a 403, so they can't use your bandwidth. By default, ours |
 | `LIVE_SOURCE=twitch` | Also [opens lives](#lives-from-the-relay). Off by default |
 | `LIVE_IPV6=1` | Splits those lives between the server's IPv4 and IPv6 addresses. Off by default |
-| `NTFY_WORKER` | The Worker whose ntfy messages the relay sends. Empty turns it off |
-| `STATS_WORKER` | The Worker that can read the relay's counters. Empty turns it off |
+| `NTFY_WORKER` | The Worker whose ntfy messages the relay sends. By default, ours. Empty turns it off |
+| `STATS_WORKER` | The Worker that can read the relay's counters. By default, ours. Empty turns it off |
 
 ## Bandwidth
 
