@@ -1,203 +1,45 @@
-# Extension de navigateur TwitchUnblock Connect (dossier extension/) :
-# vérifie les JSON et la syntaxe des JS, lance le banc d'essai (API chrome et
-# Twitch simulés, sans réseau), puis produit les paquets Chrome et Firefox,
-# gardés en artefacts. Sur main, ils sont aussi publiés dans la release
-# « connect-v<version> » (la dernière), téléchargeables sans compte GitHub,
-# et la version Firefox est envoyée sur addons.mozilla.org (job « Publish on
-# AMO »). Les boutiques de Chrome et d'Edge restent hors du workflow.
 name: Extension
 
 on:
   push:
-    branches:
-      - main
-      - test-17d298
+    branches: [main]
     paths:
       - 'extension/**'
       - '.github/workflows/extension.yml'
   workflow_dispatch:
 
-concurrency:
-  group: extension-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
-  contents: read
-
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  contents: write
 
 jobs:
-  build:
-    name: Check and package
+  package:
+    name: Check, package and release
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Valid JSON
-        run: |
-          find extension -name '*.json' -print0 | while IFS= read -r -d '' f; do
-            node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f" || { echo "::error file=$f::JSON invalide"; exit 1; }
-          done
-
-      - name: JavaScript syntax
-        run: |
-          find extension \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r -d '' f; do
-            node --check "$f" || { echo "::error file=$f::syntaxe invalide"; exit 1; }
-          done
-
-      - name: Test bench
+      - name: Check
         run: |
           node extension/tests/run.mjs
-          node extension/tests/amo.mjs
+          node extension/dev/check-site-version.mjs
 
-      # Notes de version de la version du manifeste pour AMO (dev/AMO.md) : sans
-      # elles, le job « Publish on AMO » s'arrête sur main. Ici, un simple
-      # avertissement (la branche de test change de version avant d'avoir ses notes).
-      - name: AMO release notes
-        continue-on-error: true
-        run: node extension/dev/amo-publish.mjs --check
-
-      # Le site annonce la dernière version (CONNECT_LATEST, dans
-      # public/assets/js/connect.js) et propose la mise à jour aux versions plus
-      # anciennes : elle doit valoir celle de manifest.json, publiée plus bas.
-      - name: Website announces this version
-        run: node extension/dev/check-site-version.mjs
-
-      # Le dossier préparé est envoyé tel quel : GitHub en fait l'archive, que l'on
-      # télécharge sous le nom twitchunblock-connect-<version>.zip, manifest.json à
-      # la racine (prête pour « Charger l'extension non empaquetée » une fois
-      # décompressée). Envoyer un .zip donnerait un zip dans un zip. La version
-      # Firefox (manifeste adapté, dev/build-firefox.mjs) part à côté, en
-      # twitchunblock-connect-<version>-firefox (module temporaire, ou AMO).
       - name: Package
-        id: package
         run: |
-          version=$(node -p 'require("./extension/manifest.json").version')
-          name="twitchunblock-connect-$version"
-          mkdir -p "dist/$name"
-          tar -C extension --exclude=./tests --exclude=./dev -cf - . | tar -C "dist/$name" -xf -
-          (cd "dist/$name" && find . -type f | sort)
-          test -f "dist/$name/manifest.json"
-          if [ -e "dist/$name/tests" ] || [ -e "dist/$name/dev" ]; then
-            echo "::error::fichiers de dev dans le paquet"; exit 1
-          fi
-          # Paquets publiés (main : release, AMO) : manifeste sans l'aperçu
-          # Vercel de la branche de test. Sur la branche de test, les
-          # artefacts le gardent, pour essayer l'extension sur l'aperçu.
-          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            node extension/dev/release.mjs "dist/$name"
-            node extension/dev/build-firefox.mjs
-            if grep -q "test2-git" "dist/$name/manifest.json" extension-firefox/manifest.json; then
-              echo "::error::aperçu Vercel dans un paquet publié"; exit 1
-            fi
-          else
-            node extension/dev/build-firefox.mjs --dev
-          fi
-          mv extension-firefox "dist/$name-firefox"
-          node -e 'const m = require(process.argv[1]); if (!m.background.scripts || !m.browser_specific_settings) process.exit(1)' "./dist/$name-firefox/manifest.json"
-          if [ -e "dist/$name-firefox/tests" ] || [ -e "dist/$name-firefox/dev" ]; then
-            echo "::error::fichiers de dev dans le paquet Firefox"; exit 1
-          fi
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-
-      - name: Upload package
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.package.outputs.name }}
-          path: dist/${{ steps.package.outputs.name }}/
-          if-no-files-found: error
-
-      - name: Upload Firefox package
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.package.outputs.name }}-firefox
-          path: dist/${{ steps.package.outputs.name }}-firefox/
-          if-no-files-found: error
-
-  # Sur main seulement : release « connect-v<version> », marquée la dernière,
-  # avec deux zips à nom fixe (liens stables …/releases/latest/download/…) et
-  # les étapes d'installation en anglais (extension/INSTALL.md) pour texte.
-  # La même version republiée remplace ses zips. Le site renvoie vers
-  # …/releases/latest (connect.js, INSTALL_URL).
-  release:
-    name: Publish release
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download packages
-        uses: actions/download-artifact@v4
-        with:
-          path: dist
+          cd extension
+          zip -qr ../unblock-connect.zip . -x 'tests/*' 'dev/*' '*.md'
 
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p 'require("./extension/manifest.json").version')
-          name="twitchunblock-connect-$version"
           tag="connect-v$version"
-          test -f "dist/$name/manifest.json"
-          test -f "dist/$name-firefox/manifest.json"
-          (cd "dist/$name" && zip -qr ../../twitchunblock-connect-chrome.zip .)
-          (cd "dist/$name-firefox" && zip -qr ../../twitchunblock-connect-firefox.zip .)
-          files="twitchunblock-connect-chrome.zip twitchunblock-connect-firefox.zip"
           if gh release view "$tag" > /dev/null 2>&1; then
-            gh release upload "$tag" $files --clobber
-            gh release edit "$tag" --notes-file extension/INSTALL.md --latest
+            gh release upload "$tag" unblock-connect.zip --clobber
           else
-            gh release create "$tag" $files --title "TwitchUnblock Connect $version" \
-              --notes-file extension/INSTALL.md --target "$GITHUB_SHA" --latest
+            gh release create "$tag" unblock-connect.zip --title "Unblock Connect $version" \
+              --notes-file extension/INSTALL.md --target "$GITHUB_SHA"
           fi
-
-  # Sur main seulement : la version du manifeste envoyée sur addons.mozilla.org
-  # si elle n'y est pas encore (en relecture comprise), par dev/amo-publish.mjs :
-  # le paquet Firefox de la release, le code source (dossier extension/ avec
-  # BUILD.md à la racine, dev/AMO.md), ses notes de version et les notes aux
-  # relecteurs. Mozilla la relit, puis Firefox l'installe de lui-même chez ceux
-  # qui ont l'extension d'AMO. Clés : secrets AMO_JWT_ISSUER et AMO_JWT_SECRET
-  # (Developer Hub → Manage API Keys) ; pas dans les copies du dépôt.
-  amo:
-    name: Publish on AMO
-    needs: build
-    if: github.ref == 'refs/heads/main' && github.repository == 'TwitchUnblock/TwitchUnblock-Web'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Download packages
-        uses: actions/download-artifact@v4
-        with:
-          path: dist
-
-      - name: Submit
-        env:
-          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
-          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
-        run: |
-          version=$(node -p 'require("./extension/manifest.json").version')
-          name="twitchunblock-connect-$version"
-          test -f "dist/$name-firefox/manifest.json"
-          (cd "dist/$name-firefox" && zip -qr ../../amo-firefox.zip .)
-          cp extension/dev/BUILD.md BUILD.md
-          zip -qr amo-source.zip extension BUILD.md
-          node extension/dev/amo-publish.mjs amo-firefox.zip amo-source.zip

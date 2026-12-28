@@ -1,29 +1,8 @@
-# Sauvegarde quotidienne de la base D1 du Worker (README, « Database backup ») :
-# export SQL (wrangler d1 export --remote), chiffré avec une phrase secrète
-# (gpg --symmetric, AES-256), gardé 14 jours en artefact de ce workflow.
-# Les artefacts d'un dépôt public se téléchargent par n'importe quel compte
-# GitHub : seule la phrase secrète les protège.
-#
-# Chaque secret ne va qu'à l'étape qui s'en sert : le jeton Cloudflare à
-# l'export (wrangler et ses dépendances, venus de npm), la phrase secrète au
-# chiffrement (gpg seul). Le dump en clair est effacé avant le téléversement,
-# qui ne prend que le .gpg.
-#
-# Secrets du dépôt (Settings → Secrets and variables → Actions) :
-#   CLOUDFLARE_API_TOKEN   jeton Cloudflare « D1 : Edit » sur le compte du
-#                          Worker (l'export demande l'écriture) ; pas celui
-#                          du bot (lecture seule des statistiques)
-#   CLOUDFLARE_ACCOUNT_ID  identifiant de ce compte
-#   BACKUP_PASSPHRASE      phrase secrète, longue et tirée au hasard
-# Sans eux, le workflow s'arrête sur un avis, sans échec.
-#
-# Restauration : README, « Database backup ».
+# exports the database every night, encrypted: docs/server.md
 name: D1 backup
 
 on:
   schedule:
-    # Chaque nuit, à une heure creuse : pendant l'export (quelques secondes
-    # pour une petite base), D1 ne sert pas les autres requêtes.
     - cron: '23 3 * * *'
   workflow_dispatch:
 
@@ -36,9 +15,8 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # Même version que l'image Docker (Dockerfile) ; nom de la base : wrangler.toml.
   WRANGLER: wrangler@4.151.0
-  DATABASE: twitchunblock
+  DATABASE: unblock
 
 jobs:
   backup:
@@ -56,12 +34,10 @@ jobs:
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] && [ -n "$BACKUP_PASSPHRASE" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice title=D1 backup skipped::Set the CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and BACKUP_PASSPHRASE secrets (README, Database backup)."
+            echo "::notice title=D1 backup skipped::Set the CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and BACKUP_PASSPHRASE secrets (docs/server.md)."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # wrangler.toml : le nom de la base mène à son identifiant. Sans le jeton
-      # GitHub gardé dans .git : l'export n'en a pas besoin.
       - name: Checkout repository
         if: steps.secrets.outputs.ready == 'true'
         uses: actions/checkout@v4
@@ -74,7 +50,6 @@ jobs:
         with:
           node-version: 22
 
-      # Export : les variables Cloudflare seules, jamais la phrase secrète.
       - name: Export
         id: export
         if: steps.secrets.outputs.ready == 'true'
@@ -86,18 +61,13 @@ jobs:
           set -eu -o pipefail
           umask 077
           name="d1-$DATABASE-$(date -u +%Y-%m-%d)"
-          # Nom donné d'abord : l'étape d'effacement le retrouve même si
-          # l'export échoue à mi-chemin.
           echo "name=$name" >> "$GITHUB_OUTPUT"
-          # wrangler écrit dans son journal l'adresse signée de l'export (le
-          # dump en clair, valable une heure), et les journaux d'un dépôt
-          # public se lisent par tous : adresses masquées, le reste gardé.
+          # the log is public, and wrangler prints a signed link to the plain export
           npx --yes "$WRANGLER" d1 export "$DATABASE" --remote --output "$RUNNER_TEMP/$name.sql" 2>&1 \
             | sed -E 's#[A-Za-z][A-Za-z0-9+.-]*://[^[:space:]]+#[link hidden]#g'
           test -s "$RUNNER_TEMP/$name.sql"
           echo "Export: $(wc -c < "$RUNNER_TEMP/$name.sql") bytes"
 
-      # Chiffrement : la phrase secrète seule, sans wrangler ni npm.
       - name: Encrypt
         if: steps.secrets.outputs.ready == 'true'
         env:
@@ -106,13 +76,11 @@ jobs:
         run: |
           set -eu -o pipefail
           umask 077
-          # Phrase secrète par l'entrée standard : jamais dans la ligne de commande.
           printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
             --symmetric --cipher-algo AES256 --s2k-digest-algo SHA512 --s2k-count 65011712 \
             --output "$NAME.sql.gpg" "$RUNNER_TEMP/$NAME.sql"
           test -s "$NAME.sql.gpg"
 
-      # Dump en clair effacé, même après un échec, avant tout téléversement.
       - name: Erase the plain dump
         if: always() && steps.export.outputs.name != ''
         env:
@@ -123,7 +91,6 @@ jobs:
           if [ -e "$dump" ]; then shred -u "$dump" 2>/dev/null || rm -f "$dump"; fi
           test ! -e "$dump"
 
-      # Le .gpg seul (le dump en clair n'est plus là).
       - name: Keep for 14 days
         if: steps.secrets.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
@@ -132,5 +99,4 @@ jobs:
           path: ${{ steps.export.outputs.name }}.sql.gpg
           retention-days: 14
           if-no-files-found: error
-          # Déjà compressé (gpg) et chiffré.
           compression-level: 0
