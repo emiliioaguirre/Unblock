@@ -13,6 +13,7 @@ In the **Code** columns, `js/` is `public/assets/js/`. The rest starts at `clien
 | Show Twitch, Show Kick | One always stays on: turning one off brings the other back. Links to a hidden site still open. | `site.ts` |
 | Kept answers | A list you already saw opens at once for 5 minutes. | `lib/keep.ts` |
 | Follows on this device | Up to 300 Twitch channels, 100 Kick channels and 200 categories per site. | `engine.ts`, `lists.ts` |
+| Followed lives | Checked every 30 seconds while the tab shows, and at once when you come back to it. | `App.tsx`, `lib/whileSeen.ts` |
 | Pins | Up to 300 per site. Live channels still go before offline ones. | `lists.ts` |
 | Hidden channels, categories and tags | They leave the lists, but not the search or their own page. What you follow always shows. The site can only unhide: hiding is done in the apps. | `lists.ts`, `components/HiddenDialog.tsx` |
 | For you | About 10 lives from Twitch, asked again after 5 minutes (10 for "viewers also watch"). It uses your account with Connect 0.7.3 or newer, and no account without it. | `recs.ts`, `js/recs.js` |
