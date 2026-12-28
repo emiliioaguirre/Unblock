@@ -2,10 +2,7 @@
 
 ## The pieces
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="diagrams/system-dark.png">
-  <img src="diagrams/system-light.png" alt="The site, the TV app and the extension talk to Twitch and Kick; video goes through the Worker or a relay">
-</picture>
+![The site, the TV app and the extension talk to Twitch and Kick; video goes through the Worker or a relay](diagrams/system.png)
 
 | Folder | What it is | Language |
 |---|---|---|
@@ -24,19 +21,13 @@ The site and the TV app also read public data and chat straight from Twitch. Tha
 
 ## How a live starts
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="diagrams/live-dark.png">
-  <img src="diagrams/live-light.png" alt="A channel opens, the engine asks for links, hls.js plays them, and a failed source gives way to the next">
-</picture>
+![A channel opens, the engine asks for links, hls.js plays them, and a failed source gives way to the next](diagrams/live.png)
 
 The order of the sources comes from the settings, and `/api/sources` can add or stop one without a release. The code is in `public/assets/js/api.js` (sources) and `player.js` (playback).
 
 ## From the code to each screen
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="diagrams/builds-dark.png">
-  <img src="diagrams/builds-light.png" alt="client, webos and extension are built into the site, the TV packages and the browser extension">
-</picture>
+![client, webos and extension are built into the site, the TV packages and the browser extension](diagrams/builds.png)
 
 The host serves `public/` as it is, so built files are committed.
 
