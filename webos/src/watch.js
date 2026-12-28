@@ -551,7 +551,7 @@ export function watchScreen(what) {
 
   async function startLive(login) {
     const token = session
-    const live = async () => (await accountFirst(login)) ?? (session === token ? api.getLive(login) : null)
+    const live = async () => (await accountFirst(login)) ?? (session === token ? api.openLive(login) : null)
     const [links, info] = await Promise.all([
       live().catch((e) => ({
         error:

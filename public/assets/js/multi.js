@@ -420,7 +420,7 @@ async function startLive(tile, { avoid = null, known = null } = {}) {
   const isKick = KICK_RE.test(tile.entry.login)
   const res =
     known ??
-    (await (isKick ? hooks.getKick(tile.entry.login) : api.getLive(tile.entry.login, { avoid })).catch((e) => ({
+    (await (isKick ? hooks.getKick(tile.entry.login) : api.openLive(tile.entry.login, { avoid })).catch((e) => ({
       error: e?.status === 404 || e?.status === 400 ? 'missing' : e?.status ? 'failed' : 'network',
     })))
   if (tile.token !== token) return

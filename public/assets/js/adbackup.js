@@ -11,6 +11,9 @@ const MAX_CHECKS = 20
 const MAX_SOURCES = 3
 const UNREADABLE_MS = 5000
 const READ_TIMEOUT_MS = 4000
+const START_READ_MS = 1500
+const START_SEARCH_MS = 5000
+const MAX_START_SOURCES = 3
 
 // AbortSignal.timeout is missing on 2023 LG TVs
 export async function fetchPlaylist(url, timeoutMs = READ_TIMEOUT_MS) {
@@ -34,6 +37,32 @@ export function edgeLink(set, prefer = null) {
   const vids = Object.keys(links).filter((k) => k !== 'Auto' && k !== 'audio_only')
   vids.sort((a, b) => (set.variants?.[b]?.h || 0) - (set.variants?.[a]?.h || 0))
   return vids.length ? links[vids[0]] : null
+}
+
+// checked before the first frame: once it plays, the ad has already been seen
+export async function cleanStart(first, { fetchAlternate, playlist = fetchPlaylist, now = () => Date.now() }) {
+  const adWait = async (set) => {
+    const url = edgeLink(set)
+    return url ? edgeAdWait(await playlist(url, START_READ_MS), EDGE_WINDOW) : null
+  }
+  if (!((await adWait(first)) > 0)) return first
+  const until = now() + START_SEARCH_MS
+  const tried = [first.source || 'twitch']
+  while (tried.length <= MAX_START_SOURCES && now() < until) {
+    let timer = null
+    const late = new Promise((resolve) => (timer = setTimeout(() => resolve(null), until - now())))
+    const search = async () => {
+      const set = await fetchAlternate(tried)
+      return set && { set, wait: await adWait(set) }
+    }
+    const got = await Promise.race([search().catch(() => null), late])
+    clearTimeout(timer)
+    const id = got && (got.set.source || 'twitch')
+    if (!got || tried.includes(id)) break
+    if (got.wait === 0) return got.set
+    tried.push(id)
+  }
+  return first
 }
 
 export class AdBackup {

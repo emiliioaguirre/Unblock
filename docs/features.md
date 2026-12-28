@@ -41,12 +41,13 @@ Sources are tried in your order until one answers. No source can promise a live 
 
 | Case | How it works | Code |
 |---|---|---|
+| The live would open with an ad | The player reads the source's playlist before the first frame. If it has an ad, it opens the first of up to 3 other sources without one, within 5 seconds. | `js/adbackup.js` (`cleanStart`), `js/api.js` (`openLive`) |
 | An ad break starts | The player tries up to 3 other sources in your quality, then Twitch's preview stream (360p at most). It uses one only if it has no ad at that moment. | `js/adbackup.js`, `player/ad-backup.ts` |
 | Every source has an ad | A banner counts down and the sound is muted. The search goes on after 20 seconds, then 40, then every minute. | `js/adbackup.js` |
 | Ads come back within 30 seconds | Each return to your source waits one minute longer, five at most. | `js/adbackup.js` |
 | Ads inside a VOD | They are cut from the playlist before it plays or downloads, so times stay right. Safari's own player can't do it. | `js/vodads.js` |
 
-**Avoid ads** doesn't act on your account's stream, on your proxies or in the multi-live.
+**Avoid ads** doesn't act on your account's stream or on your proxies. In the multi-live it only picks the source each live opens with.
 
 ### Quality and delay
 
