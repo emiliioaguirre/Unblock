@@ -1,5 +1,73 @@
 export const CHANGELOG = [
   {
+    version: '2026.12.26',
+    items: {
+      it: [
+        'Ora ci chiamiamo Unblock.',
+        'TV: nuovo design, con Kick accanto a Twitch. Si apre anche nel browser delle TV Samsung e di altre marche.',
+        'Kick: accedi con il tuo account e scrivi in chat.',
+        'Kick anche nel multi-live, nella home e nella barra laterale. Scegli se vedere Twitch, Kick o entrambi.',
+        'Unblock Connect: nuova finestra, nella tua lingua, e controlli di volume e qualità nelle dirette di Kick.',
+        'Menzioni: scegli il suono e il volume.',
+        'Puoi sostenerci su GitHub Sponsors.',
+      ],
+      fr: [
+        'Nous nous appelons maintenant Unblock.',
+        'TV : nouveau design, avec Kick à côté de Twitch. S’ouvre aussi dans le navigateur des TV Samsung et d’autres marques.',
+        'Kick : connecte-toi avec ton compte et écris dans le chat.',
+        'Kick aussi dans le multi-live, l’accueil et la barre latérale. Choisis d’afficher Twitch, Kick ou les deux.',
+        'Unblock Connect : nouvelle fenêtre, dans ta langue, et réglages du volume et de la qualité sur les lives Kick.',
+        'Mentions : choisis le son et le volume.',
+        'Tu peux nous soutenir sur GitHub Sponsors.',
+      ],
+      en: [
+        'We’re now called Unblock.',
+        'TV: new design, with Kick next to Twitch. It also opens in the browser of Samsung TVs and other brands.',
+        'Kick: log in with your account and write in the chat.',
+        'Kick in the multi-live, home and sidebar too. Choose to see Twitch, Kick or both.',
+        'Unblock Connect: new window, in your language, and volume and quality controls on Kick lives.',
+        'Mentions: choose the sound and the volume.',
+        'You can support us on GitHub Sponsors.',
+      ],
+      es: [
+        'Ahora nos llamamos Unblock.',
+        'TV: nuevo diseño, con Kick junto a Twitch. También se abre en el navegador de las teles Samsung y de otras marcas.',
+        'Kick: inicia sesión con tu cuenta y escribe en el chat.',
+        'Kick también en el multi-live, el inicio y la barra lateral. Elige si ver Twitch, Kick o ambos.',
+        'Unblock Connect: nueva ventana, en tu idioma, y controles de volumen y calidad en los directos de Kick.',
+        'Menciones: elige el sonido y el volumen.',
+        'Puedes apoyarnos en GitHub Sponsors.',
+      ],
+      ru: [
+        'Теперь мы называемся Unblock.',
+        'ТВ: новый дизайн, Kick рядом с Twitch. Открывается и в браузере телевизоров Samsung и других марок.',
+        'Kick: войдите в свой аккаунт и пишите в чат.',
+        'Kick теперь и в мульти-просмотре, на главной и в боковой панели. Выберите, что показывать: Twitch, Kick или оба.',
+        'Unblock Connect: новое окно на вашем языке, а также громкость и качество в трансляциях Kick.',
+        'Упоминания: выберите звук и громкость.',
+        'Нас можно поддержать на GitHub Sponsors.',
+      ],
+      'zh-Hant': [
+        '我們現在叫做 Unblock。',
+        '電視：全新設計，Kick 與 Twitch 放在一起。也能在 Samsung 和其他品牌電視的瀏覽器中開啟。',
+        'Kick：登入你的帳號，在聊天室發言。',
+        '多直播、首頁和側邊欄也有 Kick。可選擇顯示 Twitch、Kick 或兩者。',
+        'Unblock Connect：全新視窗，支援你的語言，並可調整 Kick 直播的音量和畫質。',
+        '提及：選擇音效和音量。',
+        '你可以在 GitHub Sponsors 上支持我們。',
+      ],
+      ar: [
+        'أصبح اسمنا الآن Unblock.',
+        'التلفاز: تصميم جديد، مع Kick بجانب Twitch. ويفتح أيضًا في متصفح تلفازات Samsung وعلامات أخرى.',
+        'Kick: سجّل الدخول بحسابك واكتب في الدردشة.',
+        'Kick أيضًا في البث المتعدد والصفحة الرئيسية والشريط الجانبي. اختر عرض Twitch أو Kick أو كليهما.',
+        'Unblock Connect: نافذة جديدة بلغتك، مع التحكم في الصوت والجودة في بثوث Kick.',
+        'الإشارات: اختر الصوت ومستواه.',
+        'يمكنك دعمنا على GitHub Sponsors.',
+      ],
+    },
+  },
+  {
     version: '2026.12.24',
     items: {
       it: [
