@@ -4,9 +4,9 @@ import modal
 
 SITE = "https://unblock.emilioaguirre.dev"
 APP = "unblock-relay"
-REGIONS = ["mx", "us-east", "kr", "me", "eu-west", "eu-south", "eu-north"]
+REGIONS = ["us-east", "eu-west", "eu-south", "eu-north", "me", "kr", "mx"]
 # the first source stays awake, the others cost nothing until someone picks them
-AWAKE = {"mx"}
+AWAKE = {"us-east"}
 
 app = modal.App(APP)
 root = pathlib.Path(__file__).resolve().parent.parent
