@@ -1,17 +1,18 @@
 # Agent instructions
 
-Unblock plays Twitch and Kick on the web, on TVs and through a browser extension. Read the guide of the area you touch before you write code.
+Unblock plays Twitch and Kick on the web, on TVs and through a browser extension. It runs at https://unblock.emilioaguirre.dev. Read the guide of the area you touch before you write code.
 
 | Need | File |
 |---|---|
 | How the pieces fit together | `docs/architecture.md` |
 | Run, build, check, Docker | `docs/development.md` |
 | Code, comments, texts, design, commits | `docs/conventions.md` |
+| A feature's rules and limits, and the file that holds it | `docs/features.md` |
 | The TV app and each brand of TV | `docs/tv.md` |
-| What a feature or setting does, for users | `DOCUMENTATION.md` |
-| How each one works inside | `docs/details.md` (long: search it, don't load it whole) |
-| Worker, tokens, deployment | `docs/server.md` |
-| Relay, Discord bot, reports | `docs/relay.md`, `docs/discord-bot.md`, `docs/reports.md` |
+| Worker, variables, deployment | `docs/server.md` |
+| Relay, reports | `docs/relay.md`, `docs/reports.md` |
+| The extension | `extension/DOCUMENTATION.md`, `extension/PROTOCOL.md` |
+| What each setting does, for users | `DOCUMENTATION.md` |
 
 ## Commands
 
@@ -22,6 +23,7 @@ Unblock plays Twitch and Kick on the web, on TVs and through a browser extension
 | Build the TV app for the site | `node tools/build-webos.mjs --site` |
 | Every check | `node tools/check.mjs` |
 | Some checks | `node tools/check.mjs csp apps` |
+| Test the extension | `node extension/tests/run.mjs` |
 
 ## Rules that break something when forgotten
 
@@ -33,3 +35,9 @@ Unblock plays Twitch and Kick on the web, on TVs and through a browser extension
 - Package manager: **Bun** in `client/`. The rest runs on Node 22 with no packages, except the TV build, which needs `esbuild@0.28.2` installed globally.
 - Never commit `.env.local`, tokens or client secrets.
 - Kick plays in its official player. Don't fetch its video playlist or fake its origin.
+
+## Style
+
+- Comments: only a reason the code can't show, in one short lowercase line, in English.
+- JavaScript outside `client/`: 2 spaces, single quotes, no semicolons, 140 columns.
+- Commits: Conventional Commits in English, one change each.
