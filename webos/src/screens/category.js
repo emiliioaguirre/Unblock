@@ -1,8 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Catégorie : ses directs en grille, les plus regardés d'abord ; la suite
-//  arrive quand on approche du bas (et par « Charger plus »).
-// ═══════════════════════════════════════════════════════════════════════════
-
 import * as api from '../../../public/assets/js/api.js'
 import { t } from '../../../public/assets/js/i18n.js'
 import { esc, formatViewers, thumb } from '../../../public/assets/js/util.js'
@@ -32,7 +27,9 @@ export function categoryScreen(cat) {
     loading = true
     if (first) grid.innerHTML = loadingHtml()
     try {
-      const pg = isKick(cat.id) ? await getKickLives(cat.slug, first ? 1 : cursor) : await api.getCategoryStreams(cat.id, first ? null : cursor)
+      const pg = isKick(cat.id)
+        ? await getKickLives(cat.slug, first ? 1 : cursor)
+        : await api.getCategoryStreams(cat.id, first ? null : cursor)
       cursor = pg.cursor
       const fresh = pg.items.filter((s) => !seen.has(s.login) && seen.add(s.login))
       if (first) grid.innerHTML = fresh.length ? '' : emptyHtml(t('no_live'))
@@ -46,12 +43,17 @@ export function categoryScreen(cat) {
     if (first && !root.hidden && !root.contains(document.activeElement)) focusEl(grid.querySelector('.card, [data-retry]'))
   }
 
-  if (!isKick(cat.id)) api.getCategoriesByIds([cat.id]).then(([c]) => {
-    if (c?.viewers != null) page.querySelector('.hero-sub').textContent = `${formatViewers(c.viewers)} ${t('viewers')}`
-  }).catch(() => {})
+  if (!isKick(cat.id))
+    api
+      .getCategoriesByIds([cat.id])
+      .then(([c]) => {
+        if (c?.viewers != null) page.querySelector('.hero-sub').textContent = `${formatViewers(c.viewers)} ${t('viewers')}`
+      })
+      .catch(() => {})
   moreBtn.addEventListener('click', () => load(false))
-  root.addEventListener('click', (e) => { if (e.target.closest?.('[data-retry]')) load(true) })
-  // Dernière ligne atteinte : la suite d'avance.
+  root.addEventListener('click', (e) => {
+    if (e.target.closest?.('[data-retry]')) load(true)
+  })
   root.addEventListener('focusin', (e) => {
     const card = e.target.closest?.('.card')
     if (!card || !cursor) return

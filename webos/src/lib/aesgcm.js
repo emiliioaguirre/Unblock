@@ -1,21 +1,5 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  AES-GCM en JavaScript, de secours. La session web envoyée par l'iPhone
-//  arrive chiffrée (pairing.js) et se déchiffre d'abord avec WebCrypto
-//  (crypto.subtle). Une app installée tourne depuis file:// : si le moteur
-//  de la TV n'y donne pas crypto.subtle (contexte jugé non sûr) ou refuse
-//  AES-GCM, c'est ceci qui sert.
-//
-//  AES (FIPS-197) en chiffrement seul — GCM n'emploie que lui —, clés de
-//  128, 192 ou 256 bits ; GCM (NIST SP 800-38D) avec un nonce de 12 octets
-//  et une étiquette de 16. Octet par octet, sans tables précalculées : lent,
-//  mais un paquet fait moins de 4 Ko. Écrit pour TwitchUnblock ; vérifié
-//  contre WebCrypto et les vecteurs de test de la norme et du NIST
-//  (tools/pair-check.mjs).
-// ═══════════════════════════════════════════════════════════════════════════
+// for TVs without crypto.subtle on file://, or whose crypto.subtle refuses AES-GCM
 
-// ── AES ────────────────────────────────────────────────────────────────────
-// S-box : inverse dans GF(2^8) (p · q = 1, p parcourt le groupe par ×3),
-// puis la transformation affine.
 const SBOX = new Uint8Array(256)
 ;(() => {
   const rotl = (x, s) => ((x << s) | (x >>> (8 - s))) & 0xff
@@ -34,7 +18,6 @@ const SBOX = new Uint8Array(256)
 
 const xtime = (a) => ((a << 1) ^ (a & 0x80 ? 0x1b : 0)) & 0xff
 
-/** Clés de tour : { w, rounds }. */
 function expandKey(key) {
   const nk = key.length / 4
   if (![4, 6, 8].includes(nk)) throw new Error('AES key length')
@@ -69,19 +52,15 @@ function expandKey(key) {
   return { w, rounds }
 }
 
-/** Chiffre un bloc de 16 octets (`input`) dans `out`. État en colonnes :
- *  l'octet de la ligne r, colonne c est à l'indice r + 4c. */
 function encryptBlock(ks, input, out) {
   const { w, rounds } = ks
   const s = new Uint8Array(16)
   const t = new Uint8Array(16)
   for (let i = 0; i < 16; i++) s[i] = input[i] ^ w[i]
   for (let round = 1; round <= rounds; round++) {
-    // SubBytes et ShiftRows (la ligne r décalée de r vers la gauche).
     for (let c = 0; c < 4; c++) {
       for (let r = 0; r < 4; r++) t[r + 4 * c] = SBOX[s[r + 4 * ((c + r) % 4)]]
     }
-    // MixColumns, sauf au dernier tour.
     if (round !== rounds) {
       for (let c = 0; c < 16; c += 4) {
         const a0 = t[c]
@@ -101,15 +80,12 @@ function encryptBlock(ks, input, out) {
   out.set(s)
 }
 
-/** Un bloc chiffré (vecteurs de test de FIPS-197). */
 export function aesEncryptBlock(key, block) {
   const out = new Uint8Array(16)
   encryptBlock(expandKey(key), block, out)
   return out
 }
 
-// ── GCM ────────────────────────────────────────────────────────────────────
-/** 16 octets → 4 mots de 32 bits (gros-boutiste). */
 function words(b, at = 0) {
   const out = [0, 0, 0, 0]
   for (let i = 0; i < 4; i++) {
@@ -118,7 +94,6 @@ function words(b, at = 0) {
   return out
 }
 
-/** Produit dans GF(2^128), algorithme 1 de SP 800-38D (bit par bit). */
 function gmul(x, h) {
   let z0 = 0
   let z1 = 0
@@ -145,7 +120,6 @@ function gmul(x, h) {
   return [z0 >>> 0, z1 >>> 0, z2 >>> 0, z3 >>> 0]
 }
 
-/** GHASH de A (données associées) et C (texte chiffré), longueurs comprises. */
 function ghash(h, aad, ct) {
   let y = [0, 0, 0, 0]
   const absorb = (bytes) => {
@@ -159,7 +133,6 @@ function ghash(h, aad, ct) {
   }
   absorb(aad)
   absorb(ct)
-  // Longueurs en bits, sur 64 bits chacune.
   const lengths = new Uint8Array(16)
   const put = (at, n) => {
     const hi = Math.floor(n / 0x20000000)
@@ -182,7 +155,6 @@ function ghash(h, aad, ct) {
   return out
 }
 
-/** Compteur : les 32 derniers bits + 1 (modulo 2^32). */
 function inc32(block) {
   for (let i = 15; i >= 12; i--) {
     block[i] = (block[i] + 1) & 0xff
@@ -203,8 +175,7 @@ function gcm(key, iv, input, aad, decrypting) {
   j0.set(iv)
   j0[15] = 1
   const text = decrypting ? input.subarray(0, input.length - 16) : input
-  // Étiquette d'abord (sur le texte chiffré) : rien n'est déchiffré si
-  // elle ne correspond pas.
+  // the tag first: nothing is decrypted if it does not match
   const s = new Uint8Array(16)
   encryptBlock(ks, j0, s)
   const tagOf = (ct) => {
@@ -219,7 +190,6 @@ function gcm(key, iv, input, aad, decrypting) {
     for (let i = 0; i < 16; i++) diff |= expected[i] ^ given[i]
     if (diff !== 0) throw new Error('GCM tag mismatch')
   }
-  // GCTR à partir de inc32(J0).
   const out = new Uint8Array(text.length)
   const counter = j0.slice()
   const stream = new Uint8Array(16)
@@ -236,14 +206,10 @@ function gcm(key, iv, input, aad, decrypting) {
   return result
 }
 
-/** Texte chiffré suivi de son étiquette (16 octets), comme WebCrypto. */
 export function aesGcmEncrypt(key, iv, plain, aad) {
   return gcm(key, iv, plain, aad, false)
 }
 
-/** `data` : texte chiffré suivi de l'étiquette. Lève une erreur si
- *  l'étiquette ne correspond pas (clé, nonce, données associées ou paquet
- *  différents). */
 export function aesGcmDecrypt(key, iv, data, aad) {
   return gcm(key, iv, data, aad, true)
 }

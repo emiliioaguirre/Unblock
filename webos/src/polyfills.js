@@ -1,12 +1,4 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Ce que les moteurs des TV LG n'ont pas encore et dont les modules du site
-//  se servent (webOS 6 : Chromium 79, webOS 22 : 87, webOS 23 : 94). Importé
-//  en premier par main.js, avant tout module du site. La syntaxe récente
-//  (??=, ?., champs de classe…), elle, est réécrite à la fabrication
-//  (esbuild, cible chrome79 : tools/build-webos.mjs). Rien n'est remplacé
-//  quand le moteur l'a déjà. Mêmes ajouts que le mode TV du site (tv.js),
-//  plus replaceAll (Chromium 85) et queueMicrotask.
-// ═══════════════════════════════════════════════════════════════════════════
+// what the site's modules need and older TVs lack: imported before them
 
 function add(obj, name, value) {
   if (!(name in obj)) Object.defineProperty(obj, name, { value, writable: true, configurable: true })
@@ -44,6 +36,7 @@ add(String.prototype, 'replaceAll', function (search, replacement) {
   return out
 })
 
-// Réglages seulement (données JSON) : une copie par JSON suffit.
 add(window, 'structuredClone', (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v))))
-add(window, 'queueMicrotask', (fn) => { Promise.resolve().then(fn) })
+add(window, 'queueMicrotask', (fn) => {
+  Promise.resolve().then(fn)
+})

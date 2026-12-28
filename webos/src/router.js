@@ -1,19 +1,8 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Écrans de l'app : trois onglets (accueil, recherche, réglages) gardés en
-//  mémoire, et des écrans posés par-dessus (catégorie, chaîne, lecteur,
-//  connexion). Un écran caché garde son contenu et son défilement : Retour
-//  le retrouve tel quel, focus compris (nav.js, dernier élément du calque).
-//
-//  Un écran : { el, initial?(), onKey?(k, e), onBack?(), onEdge?(dir),
-//  onShow?(), onHide?(), destroy?() }. onBack rend vrai s'il a géré Retour.
-// ═══════════════════════════════════════════════════════════════════════════
-
 import { focusEl, popLayer, pushLayer, restoreFocus, topLayer } from './nav.js'
 import { exitApp } from './platform.js'
 
 const $ = (sel, root = document) => root.querySelector(sel)
 
-/** { screen, layer } du bas (l'onglet) vers le haut. */
 const stack = []
 const tabs = new Map()
 let factories = {}
@@ -22,7 +11,6 @@ let currentTab = null
 const host = () => $('#screens')
 const topbar = () => $('#topbar')
 
-/** Fabriques des onglets ({ home, search, settings }), et l'onglet de départ. */
 export function initRouter(make, first = 'home') {
   factories = make
   for (const b of topbar().querySelectorAll('[data-tab]')) {
@@ -36,7 +24,9 @@ function layerFor(screen, root) {
     root,
     initial: () => screen.initial?.() ?? null,
     onKey: (k, e) => Boolean(screen.onKey?.(k, e)),
-    onBack: () => { if (!screen.onBack?.()) back() },
+    onBack: () => {
+      if (!screen.onBack?.()) back()
+    },
     onEdge: (dir) => screen.onEdge?.(dir),
   }
 }
@@ -49,8 +39,6 @@ function paintTopbar() {
   for (const b of bar.querySelectorAll('[data-tab]')) b.classList.toggle('on', b.dataset.tab === currentTab)
 }
 
-/** Onglet affiché (créé à la première visite) ; les écrans posés dessus
- *  sont fermés. */
 export function showTab(name, { focusTab = true } = {}) {
   while (stack.length > 1) closeTop()
   const before = stack.pop()
@@ -63,8 +51,6 @@ export function showTab(name, { focusTab = true } = {}) {
   if (!screen) {
     screen = factories[name]()
     tabs.set(name, screen)
-    // Sous la barre des onglets : la page commence plus bas, et ce qu'on
-    // choisit ne se cache pas derrière elle (marge de défilement, nav.js).
     screen.el.classList.add('tab')
     for (const box of [screen.el, ...screen.el.querySelectorAll('[data-scroll="y"]')]) {
       if (box.dataset.scroll === 'y') box.dataset.pad = '150'
@@ -84,10 +70,8 @@ export function showTab(name, { focusTab = true } = {}) {
 
 export const tab = () => currentTab
 export const tabScreen = (name) => tabs.get(name) ?? null
-/** L'écran du dessus. */
 export const current = () => stack[stack.length - 1]?.screen ?? null
 
-/** Pose un écran par-dessus (la barre des onglets se cache). */
 export function open(screen) {
   const prev = stack[stack.length - 1]
   if (prev) {
@@ -110,8 +94,6 @@ function closeTop() {
   top.screen.el.remove()
 }
 
-/** Retour : l'écran du dessus se ferme ; sur un onglet, retour à l'accueil ;
- *  sur l'accueil, la barre des onglets, puis on quitte l'app. */
 export function back() {
   if (stack.length > 1) {
     closeTop()
@@ -122,7 +104,10 @@ export function back() {
     restoreFocus()
     return
   }
-  if (currentTab !== 'home') { showTab('home'); return }
+  if (currentTab !== 'home') {
+    showTab('home')
+    return
+  }
   const home = stack[0]?.screen
   const homeBtn = topbar().querySelector('[data-tab="home"]')
   if (document.activeElement !== homeBtn) {
@@ -133,10 +118,8 @@ export function back() {
   exitApp()
 }
 
-/** Ferme un écran précis s'il est encore ouvert (fin d'une connexion…). */
 export function close(screen) {
   if (current() === screen) back()
 }
 
-/** Calque du dessus : sert aux panneaux qui se posent sur un écran. */
 export const activeLayer = topLayer

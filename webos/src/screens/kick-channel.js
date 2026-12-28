@@ -1,4 +1,4 @@
-// a Kick channel: its live and the follow kept on this TV. Kick shares no VODs without an account
+// Kick shares no VODs without an account
 import { t } from '../../../public/assets/js/i18n.js'
 import { esc, formatViewers, icon, uptimeSince } from '../../../public/assets/js/util.js'
 import { followsKick, getKickChannel, getKickLives, kickLogin, toggleKick } from '../kick.js'
@@ -20,9 +20,12 @@ export function kickChannelScreen(slug) {
       ${avatar ? `<span class="hero-pic"><img class="hero-avatar" src="${esc(avatar)}" alt="">${siteBadge(kickLogin(slug), true)}</span>` : ''}
       <div class="hero-text">
         <h1>${esc(name)}</h1>
-        ${s ? `<p class="hero-live"><span class="badge red">${esc(t('live_now'))}</span> ${esc(s.title)}</p>
+        ${
+          s
+            ? `<p class="hero-live"><span class="badge red">${esc(t('live_now'))}</span> ${esc(s.title)}</p>
           <p class="hero-sub">${esc([s.game, `${formatViewers(s.viewers)} ${t('viewers')}`, uptimeSince(s.startedAt)].filter(Boolean).join(' · '))}</p>`
-          : `<p class="hero-sub">${esc(t('offline'))}</p>`}
+            : `<p class="hero-sub">${esc(t('offline'))}</p>`
+        }
         ${bio ? `<p class="hero-bio">${esc(bio)}</p>` : ''}
         <div class="hero-actions">
           ${s ? `<button class="btn primary" type="button" data-watch>${icon('play', 28)}<span>${esc(t('watch_live'))}</span></button>` : ''}

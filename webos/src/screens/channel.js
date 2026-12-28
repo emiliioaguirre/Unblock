@@ -1,9 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Chaîne : son direct s'il y en a un, « Suivre sur cette TV » (la liste du
-//  site, prefs.localFollows), puis ses VODs en grille (les 100 dernières,
-//  puis la suite).
-// ═══════════════════════════════════════════════════════════════════════════
-
 import * as api from '../../../public/assets/js/api.js'
 import { store } from '../../../public/assets/js/store.js'
 import { t } from '../../../public/assets/js/i18n.js'
@@ -27,7 +21,6 @@ export function channelScreen(login) {
   const grid = page.querySelector('.grid')
   const moreBtn = page.querySelector('[data-more]')
   let info = null
-  // VODs reçues (100 par requête) servies par PAGE, curseur de la suite.
   let rest = []
   let after = null
   let more = false
@@ -40,9 +33,12 @@ export function channelScreen(login) {
     hero.innerHTML = `${info?.profileImageURL ? `<img class="hero-avatar" src="${esc(info.profileImageURL)}" alt="" onerror="this.remove()">` : ''}
       <div class="hero-text">
         <h1>${esc(name)}</h1>
-        ${s ? `<p class="hero-live"><span class="badge red">${esc(t('live_now'))}</span> ${esc(s.title || '')}</p>
+        ${
+          s
+            ? `<p class="hero-live"><span class="badge red">${esc(t('live_now'))}</span> ${esc(s.title || '')}</p>
           <p class="hero-sub">${esc([s.game?.displayName, `${formatViewers(s.viewersCount)} ${t('viewers')}`, s.createdAt ? uptimeSince(s.createdAt) : ''].filter(Boolean).join(' · '))}</p>`
-          : `<p class="hero-sub">${esc(info ? t('offline') : t('not_found'))}</p>`}
+            : `<p class="hero-sub">${esc(info ? t('offline') : t('not_found'))}</p>`
+        }
         <div class="hero-actions">
           ${s ? `<button class="btn primary" type="button" data-watch>${icon('play', 28)}<span>${esc(t('watch_live'))}</span></button>` : ''}
           ${info ? `<button class="btn${isFollowed ? ' on' : ''}" type="button" data-follow>${icon(isFollowed ? 'check' : 'heart', 28)}<span>${esc(tt(isFollowed ? 'tv_unfollow_tv' : 'tv_follow_tv'))}</span></button>` : ''}
@@ -58,7 +54,10 @@ export function channelScreen(login) {
 
   async function loadMore() {
     if (busy) return
-    if (rest.length) { serve(); return }
+    if (rest.length) {
+      serve()
+      return
+    }
     if (!after || !more) return
     busy = true
     try {
@@ -67,14 +66,20 @@ export function channelScreen(login) {
       more = !r.refused && r.more
       rest = r.videos
       serve()
-    } catch {} finally { busy = false }
+    } catch {
+    } finally {
+      busy = false
+    }
   }
 
   async function load() {
     const [ch, vods] = await Promise.allSettled([api.getChannelInfo(login), api.getChannelVideos(login)])
     info = ch.status === 'fulfilled' ? ch.value : null
     paintHero()
-    if (vods.status === 'rejected') { grid.innerHTML = errorHtml(); return }
+    if (vods.status === 'rejected') {
+      grid.innerHTML = errorHtml()
+      return
+    }
     const v = vods.value
     grid.innerHTML = ''
     rest = v?.videos ?? []
@@ -82,7 +87,6 @@ export function channelScreen(login) {
     more = Boolean(v?.more)
     if (!rest.length) grid.innerHTML = emptyHtml(t('no_vod'))
     serve()
-    // Rien de choisi encore (chargement) : le premier bouton de la fiche.
     const a = document.activeElement
     if (!a || a === document.body || !root.contains(a)) focusEl(hero.querySelector('.btn') || grid.querySelector('.card'))
   }

@@ -1,9 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Connexion par code : la TV affiche un code à valider sur
-//  twitch.tv/activate depuis un téléphone ou un ordinateur, puis attend
-//  (auth.js). Retour l'abandonne.
-// ═══════════════════════════════════════════════════════════════════════════
-
 import { t } from '../../../public/assets/js/i18n.js'
 import { esc, toast } from '../../../public/assets/js/util.js'
 import { droppedAccount, requestCode, user, waitForApproval } from '../auth.js'
@@ -35,7 +29,6 @@ export function loginScreen() {
       return
     }
     if (closed || mine !== attempt) return
-    // Adresse sans « https://www. » : plus courte à recopier.
     const short = code.uri.replace(/^https?:\/\/(www\.)?/, '').replace(/\?.*$/, '')
     box.innerHTML = `<h1>${esc(tt('tv_account'))}</h1>
       <p class="login-step">${esc(tt('tv_login_steps'))}</p>
@@ -52,11 +45,8 @@ export function loginScreen() {
       actions.back?.()
       return
     }
-    // Autre compte que celui qui était connecté (rangé, auth.js) : l'app
-    // redémarre pour lui (suivis, chat, points, session web).
     if (result === 'switched') {
       toast(tt('tv_logged_in', { u: user?.name || '' }), 'success', 3500)
-      // 6e compte : le plus ancien des comptes rangés a dû partir (auth.js).
       if (droppedAccount) toast(tt('tv_account_dropped', { u: droppedAccount }), 'info', 6000)
       setTimeout(() => location.reload(), droppedAccount ? 3500 : 1200)
       return
@@ -73,6 +63,8 @@ export function loginScreen() {
   return {
     el: root,
     initial: () => box.querySelector('.btn') ?? null,
-    destroy() { closed = true },
+    destroy() {
+      closed = true
+    },
   }
 }

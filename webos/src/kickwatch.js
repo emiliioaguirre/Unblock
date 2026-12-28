@@ -1,4 +1,3 @@
-// a Kick live, through Kick's own player. it takes no orders: pausing takes it away, playing brings it back
 import { store } from '../../public/assets/js/store.js'
 import { t } from '../../public/assets/js/i18n.js'
 import { esc, formatViewers, icon, uptimeSince } from '../../public/assets/js/util.js'
@@ -74,11 +73,13 @@ export function kickWatchScreen(slug) {
 
   function paint() {
     const focused = document.activeElement?.closest?.('.pv-btn')?.dataset.act
-    const btn = (act, ic, label, cls = '') => `<button class="pv-btn ${cls}" type="button" data-act="${act}">${icon(ic, 30)}<span>${esc(label)}</span></button>`
+    const btn = (act, ic, label, cls = '') =>
+      `<button class="pv-btn ${cls}" type="button" data-act="${act}">${icon(ic, 30)}<span>${esc(label)}</span></button>`
     const hasChat = store.prefs.chatOpen !== false
-    bar.innerHTML = btn('play', frame ? 'pause' : 'play', t(frame ? 'pause' : 'play'), 'main')
-      + btn('chat', 'chat', tt(hasChat ? 'tv_hide_chat' : 'tv_show_chat'))
-      + btn('channel', 'user', tt('tv_open_channel'))
+    bar.innerHTML =
+      btn('play', frame ? 'pause' : 'play', t(frame ? 'pause' : 'play'), 'main') +
+      btn('chat', 'chat', tt(hasChat ? 'tv_hide_chat' : 'tv_show_chat')) +
+      btn('channel', 'user', tt('tv_open_channel'))
     if (focused && isOn()) focusEl(bar.querySelector(`[data-act="${focused}"]`), { reveal: false })
     root.classList.toggle('chat-on', hasChat)
     root.classList.toggle('paused', !frame && Boolean(channel?.stream) && msg.hidden && $('.pv-loading').hidden)
@@ -149,17 +150,17 @@ export function kickWatchScreen(slug) {
     if (!channel.stream) return showMessage(t('offline'), false)
     $('.pv-loading').hidden = true
     misses = 0
-    // the app went to the background while it loaded
     if (document.hidden) paint()
     else play()
     openKickChat(chat, channel)
     showUI()
-    clock = setInterval(() => { if (isOn()) paintInfo() }, 1000)
+    clock = setInterval(() => {
+      if (isOn()) paintInfo()
+    }, 1000)
     infoTimer = setInterval(async () => {
       if (document.hidden) return
       const fresh = await getKickChannel(slug).catch(() => null)
       if (mine !== run || !fresh) return
-      // a single miss can be a short drop
       misses = fresh.stream ? 0 : misses + 1
       if (misses > 1) return showMessage(tt('tv_live_ended'), false)
       if (fresh.stream) channel = fresh
@@ -177,24 +178,43 @@ export function kickWatchScreen(slug) {
 
   root.addEventListener('click', (e) => {
     switch (e.target.closest?.('[data-act]')?.dataset.act) {
-      case 'play': toggle(); break
+      case 'play':
+        toggle()
+        break
       case 'chat':
         store.prefs.chatOpen = store.prefs.chatOpen === false
         store.savePrefs()
         paint()
         break
-      case 'channel': actions.openChannel?.(kickLogin(slug), { fromPlayer: true }); return
-      case 'retry': start(); return
-      case 'close': actions.back?.(); return
-      default: return
+      case 'channel':
+        actions.openChannel?.(kickLogin(slug), { fromPlayer: true })
+        return
+      case 'retry':
+        start()
+        return
+      case 'close':
+        actions.back?.()
+        return
+      default:
+        return
     }
     hideSoon()
   })
   // the remote's keys would stay in Kick's frame
-  const keepKeys = () => setTimeout(() => {
-    if (frame && document.activeElement === frame) { frame.blur(); window.focus(); restoreFocus() }
-  })
-  const onHidden = () => { if (document.hidden && frame) { drop(); paint() } }
+  const keepKeys = () =>
+    setTimeout(() => {
+      if (frame && document.activeElement === frame) {
+        frame.blur()
+        window.focus()
+        restoreFocus()
+      }
+    })
+  const onHidden = () => {
+    if (document.hidden && frame) {
+      drop()
+      paint()
+    }
+  }
 
   return {
     el: root,
@@ -204,12 +224,23 @@ export function kickWatchScreen(slug) {
       document.addEventListener('visibilitychange', onHidden)
       start()
     },
-    onHide() { stop() },
+    onHide() {
+      stop()
+    },
     onKey(k) {
-      if (k === 'playpause' || (k === 'play' && !frame) || (k === 'pause' && frame)) { toggle(); return true }
-      if (k === 'stop') { actions.back?.(); return true }
+      if (k === 'playpause' || (k === 'play' && !frame) || (k === 'pause' && frame)) {
+        toggle()
+        return true
+      }
+      if (k === 'stop') {
+        actions.back?.()
+        return true
+      }
       if (!msg.hidden || k === 'back') return false
-      if (!isOn()) { showUI(); return true }
+      if (!isOn()) {
+        showUI()
+        return true
+      }
       hideSoon()
       return false
     },

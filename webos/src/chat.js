@@ -1,17 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Chat du lecteur TV : le client IRC du direct (chat/live.js) et le rejeu
-//  d'une VOD (chat/vod.js) du site, dessinés ici en lecture à 3 mètres.
-//  - Direct synchronisé avec l'image (réglage du site « chatSync ») : chaque
-//    message attend le retard de la vidéo sur le direct (Player.chatDelay).
-//  - Peint par lots (toutes les 300 ms) : une grosse chaîne envoie des
-//    dizaines de messages par seconde, trop pour un processeur de TV un
-//    par un. 150 lignes au plus.
-//  - Mêmes filtres que le site : bots connus, pseudos bloqués, mots masqués,
-//    commandes, subs offerts, emotes masquées.
-//  - Solde des points et prédiction en cours : posés par livepoints.js
-//    dans l'en-tête (.chat-points) et au-dessus des messages (.chat-events).
-// ═══════════════════════════════════════════════════════════════════════════
-
 import { LiveChat } from '../../public/assets/js/chat/live.js'
 import { VodChat } from '../../public/assets/js/chat/vod.js'
 import { parseBadgeTag } from '../../public/assets/js/chat/badges.js'
@@ -23,26 +9,37 @@ import { canChat, renew, user } from './auth.js'
 
 const MAX_LINES = 150
 const FLUSH_MS = 300
-// Liste du site (chat/view.js, KNOWN_BOTS).
-const KNOWN_BOTS = new Set(['nightbot', 'streamelements', 'moobot', 'fossabot', 'streamlabs', 'wizebot', 'soundalerts',
-  'sery_bot', 'botisimo', 'own3d', 'kofistreambot', 'pokemoncommunitygame', 'deepbot', 'coebot', 'phantombot', 'creatisbot', 'blerp'])
+const KNOWN_BOTS = new Set([
+  'nightbot',
+  'streamelements',
+  'moobot',
+  'fossabot',
+  'streamlabs',
+  'wizebot',
+  'soundalerts',
+  'sery_bot',
+  'botisimo',
+  'own3d',
+  'kofistreambot',
+  'pokemoncommunitygame',
+  'deepbot',
+  'coebot',
+  'phantombot',
+  'creatisbot',
+  'blerp',
+])
 
 export class TvChat {
-  /**
-   * @param {HTMLElement} root
-   * @param {object} o
-   * @param {() => number} o.getDelay  retard de l'image sur le direct (s)
-   */
   constructor(root, o) {
     this.root = root
     this.o = o
     this.client = null
     this.mode = null
-    this.waiting = []      // direct : { at, msg }, affichés à `at`
-    this.pending = []      // à peindre au prochain lot
+    this.waiting = []
+    // painted in batches: one message at a time is too much for a TV
+    this.pending = []
     this.timer = null
     this.renewed = false
-    // .chat-points et .chat-events : solde et prédiction (livepoints.js).
     root.innerHTML = `<div class="chat-head"><b class="chat-title"></b><span class="chat-points" hidden></span><span class="chat-status"></span></div>
       <div class="chat-events" hidden></div><div class="chat-list"></div><div class="chat-empty" hidden></div>`
     this.el = {
@@ -87,7 +84,6 @@ export class TvChat {
     this.run()
   }
 
-  /** Temps de lecture (VOD) : le rejeu le suit. */
   tick(time) {
     if (this.mode === 'vod') this.client?.tick(time)
   }
@@ -140,7 +136,6 @@ export class TvChat {
     return false
   }
 
-  /** Un message reçu : en direct synchronisé, il attend le retard de l'image. */
   receive(m) {
     if (this.filtered(m)) return
     const delay = this.mode === 'live' && store.prefs.chatSync !== false && !m.isSelf ? this.o.getDelay() : 0
@@ -153,7 +148,6 @@ export class TvChat {
       case 'status':
         this.setStatus(payload)
         if (payload === 'auth-failed' && !this.renewed) {
-          // Jeton expiré : renouvelé une fois, puis le chat repart avec lui.
           this.renewed = true
           renew().then((ok) => {
             if (!ok || this.mode !== 'live') return
@@ -171,14 +165,16 @@ export class TvChat {
         for (const m of payload) if (!this.filtered(m)) this.pending.push(m)
         break
       case 'prepend': {
-        // Historique du direct : avant tout le reste, sans attendre, et sans
-        // ce qui est déjà arrivé en direct (peint, en attente) — il passait
-        // sous les messages déjà peints, en double (comme sur le site).
-        const known = new Set([
-          ...[...this.el.list.querySelectorAll('.msg[data-id]')].map((n) => n.dataset.id),
-          ...this.pending.map((m) => m.id), ...this.waiting.map((w) => w.msg.id),
-        ].filter(Boolean))
-        const old = payload.filter((m) => !m.isDeleted && !this.filtered(m) && m.notice !== 'clear' && !(m.id && known.has(m.id))).slice(-60)
+        const known = new Set(
+          [
+            ...[...this.el.list.querySelectorAll('.msg[data-id]')].map((n) => n.dataset.id),
+            ...this.pending.map((m) => m.id),
+            ...this.waiting.map((w) => w.msg.id),
+          ].filter(Boolean),
+        )
+        const old = payload
+          .filter((m) => !m.isDeleted && !this.filtered(m) && m.notice !== 'clear' && !(m.id && known.has(m.id)))
+          .slice(-60)
         if (!old.length) break
         const list = this.el.list
         if (list.childElementCount) {
@@ -229,8 +225,6 @@ export class TvChat {
     if (this.waiting.length) {
       let i = 0
       while (i < this.waiting.length && this.waiting[i].at <= now) i++
-      // Le retard a diminué (retour au direct) : ce qui attend encore sort
-      // dans l'ordre d'arrivée, pas avant les précédents.
       if (i) for (const w of this.waiting.splice(0, i)) this.pending.push(w.msg)
     }
     if (!this.pending.length) return
@@ -257,22 +251,27 @@ export class TvChat {
     const p = store.prefs
     let html = ''
     if (p.timestamps) {
-      const time = this.mode === 'vod' && m.offset != null ? formatClock(m.offset)
-        : new Date(m.timestamp).toLocaleTimeString(lang(), { hour: '2-digit', minute: '2-digit' })
+      const time =
+        this.mode === 'vod' && m.offset != null
+          ? formatClock(m.offset)
+          : new Date(m.timestamp).toLocaleTimeString(lang(), { hour: '2-digit', minute: '2-digit' })
       html += `<span class="time">${esc(time)}</span>`
     }
     m.badgeList ??= parseBadgeTag(m.badgeTag)
     for (const b of m.badgeList.slice(0, 3)) html += `<img class="cbadge" src="${esc(b.url)}" alt="" onerror="this.remove()">`
     html += `<b class="nick" style="color:${esc(m.color)}">${esc(m.displayName)}</b>${m.isAction ? ' ' : '<span class="colon">: </span>'}`
     const hidden = new Set(p.hiddenEmotes ?? [])
-    const body = m.tokens.map((tk) => {
-      if (tk.kind === 'emote') {
-        return hidden.has(tk.emote.name) ? esc(tk.emote.name)
-          : `<img class="emote" src="${esc(tk.emote.url)}" alt="${esc(tk.emote.name)}" decoding="async" onerror="this.replaceWith(this.alt)">`
-      }
-      if (tk.kind === 'mention') return `<span class="mention">@${esc(tk.value)}</span>`
-      return esc(tk.value)
-    }).join(' ')
+    const body = m.tokens
+      .map((tk) => {
+        if (tk.kind === 'emote') {
+          return hidden.has(tk.emote.name)
+            ? esc(tk.emote.name)
+            : `<img class="emote" src="${esc(tk.emote.url)}" alt="${esc(tk.emote.name)}" decoding="async" onerror="this.replaceWith(this.alt)">`
+        }
+        if (tk.kind === 'mention') return `<span class="mention">@${esc(tk.value)}</span>`
+        return esc(tk.value)
+      })
+      .join(' ')
     html += `<span class="body"${m.isAction ? ` style="color:${esc(m.color)}"` : ''}>${body}</span>`
     div.innerHTML = html
     return div

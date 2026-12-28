@@ -1,10 +1,4 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Briques d'affichage : cartes (direct, catégorie, VOD, chaîne), rangées,
-//  grilles, états vides. Tout texte venu de Twitch passe par esc().
-//  Une carte est un bouton ; son clic passe par `actions`, rempli par
-//  main.js (ouvrir une chaîne, lancer un direct…) : les écrans n'ont pas à
-//  se connaître entre eux.
-// ═══════════════════════════════════════════════════════════════════════════
+// every text from Twitch goes through esc()
 
 import { esc, formatClock, formatDuration, formatViewers, thumb, uptimeSince } from '../../public/assets/js/util.js'
 import { lang, t } from '../../public/assets/js/i18n.js'
@@ -12,11 +6,8 @@ import { store } from '../../public/assets/js/store.js'
 import { isKick, sites } from './kick.js'
 import { tt } from './strings.js'
 
-/** Rempli par main.js : openChannel(login), playLive(login, preset),
- *  playVod(id, preset), openCategory(cat). */
 export const actions = {}
 
-/** Petit élément depuis du HTML. */
 export function el(html) {
   const t0 = document.createElement('template')
   t0.innerHTML = html.trim()
@@ -25,25 +16,24 @@ export function el(html) {
 
 const viewersText = (n) => `${formatViewers(n)} ${t('viewers')}`
 
-/** Image qui disparaît si elle ne charge pas (l'emplacement reste). */
-const img = (src, cls, alt = '') => (src
-  ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`
-  : `<span class="${cls} ph"></span>`)
+const img = (src, cls, alt = '') =>
+  src
+    ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`
+    : `<span class="${cls} ph"></span>`
 
 const SITES = {
-  twitch: '<path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>',
+  twitch:
+    '<path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>',
   kick: '<path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/>',
 }
 export const siteIcon = (site) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SITES[site]}</svg>`
 
-/** only where both sites are mixed */
 export function siteBadge(login, always = false) {
   if (!always && sites() !== 'all') return ''
   const site = isKick(login) ? 'kick' : 'twitch'
   return `<span class="site" data-site="${site}">${siteIcon(site)}</span>`
 }
 
-/** what the home's stage shows of the card chosen */
 export const shownStreams = new Map()
 
 export function streamCard(s) {
@@ -68,8 +58,6 @@ export function categoryCard(c) {
   </button>`
 }
 
-/** Carte de VOD ; `v` au format GQL (id, title, lengthSeconds,
- *  publishedAt, previewThumbnailURL), ou d'historique (preset). */
 export function vodCard(v, { streamer = '' } = {}) {
   const length = v.lengthSeconds || store.getLength(v.id) || 0
   const pos = store.getProgress(v.id)
@@ -84,7 +72,6 @@ export function vodCard(v, { streamer = '' } = {}) {
   </button>`
 }
 
-/** Chaîne (résultats de recherche) : photo, nom, en direct ou non. */
 export function channelCard(u) {
   const live = Boolean(u.stream)
   return `<button class="card chan" type="button" data-channel="${esc(u.login)}">
@@ -94,8 +81,6 @@ export function channelCard(u) {
   </button>`
 }
 
-/** Rangée horizontale avec son titre. `id` : pour la retrouver et la
- *  remplir plus tard. */
 export function rowHtml(id, title, inner = '') {
   return `<section class="block" data-block id="${id}">
     <h2 class="block-title">${esc(title)}</h2>
@@ -103,7 +88,6 @@ export function rowHtml(id, title, inner = '') {
   </section>`
 }
 
-/** Bloc vertical (grille) avec son titre. */
 export function gridHtml(id, title, inner = '') {
   return `<section class="block" id="${id}">
     <h2 class="block-title">${esc(title)}</h2>
@@ -113,9 +97,9 @@ export function gridHtml(id, title, inner = '') {
 
 export const loadingHtml = () => `<div class="state"><span class="spinner"></span>${esc(t('loading'))}</div>`
 export const emptyHtml = (text) => `<div class="state">${esc(text)}</div>`
-export const errorHtml = (text = t('err_loading')) => `<div class="state error">${esc(text)}<button class="btn" type="button" data-retry>${esc(tt('tv_retry'))}</button></div>`
+export const errorHtml = (text = t('err_loading')) =>
+  `<div class="state error">${esc(text)}<button class="btn" type="button" data-retry>${esc(tt('tv_retry'))}</button></div>`
 
-/** Clics des cartes d'un écran, vers `actions`. */
 export function bindCards(root) {
   root.addEventListener('click', (e) => {
     const card = e.target.closest?.('button.card')
@@ -128,7 +112,6 @@ export function bindCards(root) {
   })
 }
 
-/** Écran à défilement vertical : `<div class="screen">` et sa page. */
 export function screenEl(cls = '') {
   return el(`<div class="screen ${cls}" data-scroll="y"><div class="page"></div></div>`)
 }

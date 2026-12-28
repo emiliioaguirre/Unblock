@@ -1,11 +1,9 @@
-// the top of the home: a large picture and the details of the card chosen below
 import { t } from '../../public/assets/js/i18n.js'
 import { esc, formatViewers, thumb, uptimeSince } from '../../public/assets/js/util.js'
 import { el, shownStreams, siteBadge } from './ui.js'
 
 // passing over a row would ask for every picture
 const SETTLE_MS = 220
-// the ring moves first, a held arrow only writes the last card
 const TEXT_MS = 70
 
 const large = (url) => thumb(url, 1280, 720).replace('-440x248', '-1280x720').replace('height=360', 'height=720')
@@ -16,9 +14,28 @@ function detailsOf(card) {
   const key = d.live || d.cat || d.vod
   if (d.live) {
     const s = shownStreams.get(d.live)
-    return s && { key, picture: large(s.thumb), title: s.title || s.name, avatar: s.avatar, login: s.login, name: s.name, isLive: true, facts: [s.game, viewers(s.viewers), s.startedAt ? uptimeSince(s.startedAt) : ''] }
+    return (
+      s && {
+        key,
+        picture: large(s.thumb),
+        title: s.title || s.name,
+        avatar: s.avatar,
+        login: s.login,
+        name: s.name,
+        isLive: true,
+        facts: [s.game, viewers(s.viewers), s.startedAt ? uptimeSince(s.startedAt) : ''],
+      }
+    )
   }
-  if (d.cat) return { key, picture: thumb(d.catBox, 720, 960), isBox: true, title: d.catName, login: d.cat, facts: [d.viewers ? viewers(Number(d.viewers)) : ''] }
+  if (d.cat)
+    return {
+      key,
+      picture: thumb(d.catBox, 720, 960),
+      isBox: true,
+      title: d.catName,
+      login: d.cat,
+      facts: [d.viewers ? viewers(Number(d.viewers)) : ''],
+    }
   if (d.vod) return { key, picture: thumb(d.thumb, 1280, 720), title: d.title, name: d.streamer, facts: ['VOD'] }
   return null
 }
@@ -37,15 +54,24 @@ export function createStage() {
       next.getBoundingClientRect()
       next.classList.add('on')
     } else for (const img of old) img.classList.remove('on')
-    setTimeout(() => { for (const img of old) img.remove() }, 400)
+    setTimeout(() => {
+      for (const img of old) img.remove()
+    }, 400)
   }
 
   function paintPicture({ key, picture, isBox }) {
-    if (!picture) { swap(null); return }
+    if (!picture) {
+      swap(null)
+      return
+    }
     const next = new Image()
     next.className = isBox ? 'is-box' : ''
-    next.onload = () => { if (shown === key) swap(next) }
-    next.onerror = () => { if (shown === key) swap(null) }
+    next.onload = () => {
+      if (shown === key) swap(next)
+    }
+    next.onerror = () => {
+      if (shown === key) swap(null)
+    }
     next.src = picture
   }
 
@@ -58,7 +84,9 @@ export function createStage() {
 
   return {
     el: root,
-    get isFilled() { return shown !== '' },
+    get isFilled() {
+      return shown !== ''
+    },
     show(card) {
       const details = card && detailsOf(card)
       if (!details || details.key === shown) return

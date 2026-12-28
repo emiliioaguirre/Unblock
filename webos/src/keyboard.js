@@ -1,10 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Clavier à l'écran, pour la télécommande : lettres, chiffres, espace,
-//  effacer. Le champ au-dessus reste un vrai champ : OK dessus ouvre le
-//  clavier de la TV (nav.js), ce qu'on y tape arrive ici aussi.
-//  `symbols` : une ligne de ponctuation en plus (messages du chat).
-// ═══════════════════════════════════════════════════════════════════════════
-
 import { esc } from '../../public/assets/js/util.js'
 import { el } from './ui.js'
 import { tt } from './strings.js'
@@ -13,16 +6,6 @@ const LETTERS = ['1234567890', 'abcdefghi', 'jklmnopqr', 'stuvwxyz_']
 const WIDE = ['1234567890_', 'abcdefghijklm', 'nopqrstuvwxyz']
 const SYMBOLS = ".,!?'@:-()"
 
-/**
- * @param {object} o
- * @param {string} [o.placeholder]
- * @param {number} [o.max]  longueur maximale
- * @param {boolean} [o.symbols]
- * @param {boolean} [o.wide]  treize touches par ligne, sur moins de hauteur
- * @param {string} [o.submit]  texte du bouton de validation (sinon aucun)
- * @param {(text: string) => void} [o.onInput]
- * @param {(text: string) => void} [o.onSubmit]
- */
 export function createKeyboard(o = {}) {
   const rows = [...(o.wide ? WIDE : LETTERS), ...(o.symbols ? [SYMBOLS] : [])]
   const root = el(`<div class="kb${o.wide ? ' wide' : ''}">
@@ -43,14 +26,17 @@ export function createKeyboard(o = {}) {
     const b = e.target.closest?.('button.key')
     if (!b) return
     const max = o.max || 100
-    if (b.dataset.k != null) { if (field.value.length < max) field.value += b.dataset.k }
-    else if (b.dataset.act === 'del') field.value = field.value.slice(0, -1)
+    if (b.dataset.k != null) {
+      if (field.value.length < max) field.value += b.dataset.k
+    } else if (b.dataset.act === 'del') field.value = field.value.slice(0, -1)
     else if (b.dataset.act === 'clear') field.value = ''
-    else if (b.dataset.act === 'submit') { o.onSubmit?.(field.value); return }
+    else if (b.dataset.act === 'submit') {
+      o.onSubmit?.(field.value)
+      return
+    }
     changed()
   })
   field.addEventListener('input', changed)
-  // Entrée sur le clavier de la TV : validé comme le bouton.
   field.addEventListener('keydown', (e) => {
     if (e.keyCode !== 13 || field.readOnly) return
     e.preventDefault()
@@ -59,9 +45,13 @@ export function createKeyboard(o = {}) {
   return {
     el: root,
     field,
-    get value() { return field.value },
-    set value(v) { field.value = String(v ?? ''); changed() },
-    /** Première touche, pour poser le focus. */
+    get value() {
+      return field.value
+    },
+    set value(v) {
+      field.value = String(v ?? '')
+      changed()
+    },
     first: () => root.querySelector('[data-k="a"]'),
   }
 }

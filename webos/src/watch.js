@@ -1,23 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Lecteur plein écran, pour les directs et les VODs.
-//
-//  Le moteur est celui du site (public/assets/js/player.js : hls.js,
-//  qualités, pauses pub annoncées, relais et Workers de secours, reprise sur
-//  erreur) ; ses commandes à la souris sont masquées (app.css), celles-ci
-//  sont faites pour la télécommande :
-//  - commandes masquées : OK = pause, flèches = la barre de commandes (sur
-//    une VOD, gauche / droite = −10 s / +10 s), Retour = fermer le lecteur ;
-//  - barre affichée : flèches et OK dans la barre, Retour la masque ;
-//  - touches lecture, pause, retour et avance rapides, stop.
-//  Le chat se pose sur le côté (réglages : côté, taille, affiché ou non).
-//  Le démarrage d'un direct ou d'une VOD reprend celui du site (main.js,
-//  openLive / openVod), sans l'extension TwitchUnblock Connect. Avec la
-//  session web de l'iPhone, un direct passe d'abord par le compte s'il y
-//  est sans pub (abonné, Turbo : websession.js, accountLive) ; sinon les sources habituelles. Avec elle
-//  aussi, pendant un direct : points de chaîne, série de visionnage et
-//  prédiction en cours (livepoints.js), dans la barre du haut et le chat.
-// ═══════════════════════════════════════════════════════════════════════════
-
 import * as api from '../../public/assets/js/api.js'
 import { Player, qualityText, sortQualities } from '../../public/assets/js/player.js'
 import { store } from '../../public/assets/js/store.js'
@@ -37,8 +17,6 @@ import { tt } from './strings.js'
 const HIDE_MS = 5000
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 
-/** Direct par le compte de la session web s'il y est sans pub : { links,
- *  variants, source: 'account' } ; sinon null. */
 async function accountFirst(login) {
   if (!webSession || webSession.expired) return null
   const acct = await accountLive(login, { lowLatency: store.prefs.lowLatency !== false }).catch(() => null)
@@ -49,13 +27,10 @@ let player = null
 let playerRoot = null
 let chat = null
 let chatRoot = null
-/** Points de chaîne du direct (session web de l'iPhone). */
 let points = null
-/** Lecture en cours : { kind, login, id, links, variants, source, info }. */
 let session = null
 let lastWorkerSwitch = 0
 
-/** Le lecteur du site, créé une fois (il pose ses écouteurs sur le document). */
 function getPlayer() {
   if (player) return player
   playerRoot = document.createElement('div')
@@ -67,32 +42,36 @@ function getPlayer() {
     fullscreenTarget: playerRoot,
     prefs: store.prefs,
     savePrefs: () => store.savePrefs(),
-    // Ses raccourcis clavier coupés : la télécommande passe par cet écran.
     keysActive: () => false,
     isChatOpen: () => store.prefs.chatOpen !== false,
     onToggleChat: () => {},
     onTime: (cur, duration) => onTime(cur, duration),
     onError: () => {
       const kind = session?.kind
-      logError('lecteur', `TV ${kind || '?'} ${session?.login || session?.id || ''} : la lecture s'est arrêtée (${player?.debugInfo?.() || '?'})`)
+      logError(
+        'lecteur',
+        `TV ${kind || '?'} ${session?.login || session?.id || ''} : la lecture s'est arrêtée (${player?.debugInfo?.() || '?'})`,
+      )
       current?.showMessage(t(kind === 'live' ? 'err_live' : 'err_vod'), { retry: true })
     },
     onWorkerDown: (base) => switchWorker(base),
     onSlowRelay: (m) => slowRelay(m),
-    // Délai mis par la chaîne elle-même (Player.channelDelay) : dit une fois
-    // par chaîne, comme sur le site.
     onChannelDelay: (s) => noteChannelDelay(s),
     onUnplayable: (bad, next) => toast(t('quality_unplayable', { q: bad, n: next }), 'info'),
   })
-  // App mise en arrière-plan (touche Accueil, autre app) : la lecture
-  // s'arrête, plutôt que le son continue derrière une autre app.
+  // the sound would go on behind another app
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && player && !player.video.paused) player.video.pause()
   })
-  player.video.addEventListener('pause', () => { current?.setPaused(true); current?.showUI({ focus: false }) })
+  player.video.addEventListener('pause', () => {
+    current?.setPaused(true)
+    current?.showUI({ focus: false })
+  })
   player.video.addEventListener('play', () => {
-    // Chargée pendant que l'app passait en arrière-plan.
-    if (document.hidden) { player.video.pause(); return }
+    if (document.hidden) {
+      player.video.pause()
+      return
+    }
     current?.setPaused(false)
     current?.paint()
   })
@@ -100,10 +79,8 @@ function getPlayer() {
   return player
 }
 
-/** Écran du lecteur ouvert (un seul à la fois). */
 let current = null
 
-/** Chaînes dont le délai a déjà été dit pendant cette session de l'app. */
 const delayTold = new Set()
 function noteChannelDelay(s) {
   const login = session?.login
@@ -112,8 +89,6 @@ function noteChannelDelay(s) {
   toast(t('channel_delay_toast', { s }), 'info', 9000)
 }
 
-/** Relais bloqués sur cette TV (filtre DNS du réseau, api.js) : dit une fois
- *  par lancement, à la première lecture. */
 let relaysTold = false
 function tellRelaysBlocked() {
   if (relaysTold || !api.relaysBlocked() || !session) return
@@ -123,35 +98,23 @@ function tellRelaysBlocked() {
 }
 window.addEventListener('tu-relays-blocked', () => tellRelaysBlocked())
 
-/** Une seule qualité vidéo chez Twitch (chaîne sans transcodage). */
 const sourceOnly = (links) => Object.keys(links ?? {}).filter((k) => !/^(auto|audio_only|audio)$/i.test(k)).length === 1
 
-/** Débogage sur la TV (ares-inspect, console) : ce que lit le lecteur. */
 window.tuDebug = () => (player ? { ...session, links: undefined, info: undefined, player: player.debugInfo() } : null)
 
-/**
- * Relais ou Worker injoignable en pleine lecture : la même vidéo par un
- * autre, au même endroit (main.js, switchWorker). Faux : rien fait, le
- * lecteur retente lui-même avant l'erreur.
- */
 function switchWorker(base) {
   const w = session
   if ((w?.kind !== 'live' && w?.kind !== 'vod') || navigator.onLine === false) return false
-  // Relais vidéo en panne : par le relais de Sofia, ou par le Worker s'il est
-  // en panne lui aussi (main.js).
   if (base === api.RELAY_BASE && w.links && api.markWorkerDown(base)) {
     const via = api.relayFallback() === api.SOFIA_BASE ? 'le relais de Sofia' : 'le Worker'
-    console.info(`[TwitchUnblock] Relais vidéo injoignable, passage par ${via} :`, base)
+    console.info(`[Unblock] Relais vidéo injoignable, passage par ${via} :`, base)
     logError('lecteur', `TV : relais injoignable, ${w.kind === 'vod' ? 'la VOD' : 'le direct'} passe par ${via}`)
     w.links = api.withoutRelay(w.links)
     player.swapLinks(w.links, w.variants)
     return true
   }
-  // Relais de Sofia en panne pendant une lecture de secours (VOD, ou direct
-  // venu là pendant une panne du relais) : par le Worker, le filet habituel
-  // (main.js). Un direct de la source « bg » garde ses relances.
   if (base === api.SOFIA_BASE && (w.kind === 'vod' || !api.isRelaySource(w.source)) && w.links && api.markWorkerDown(base)) {
-    console.info('[TwitchUnblock] Relais de Sofia injoignable, retour au Worker :', base)
+    console.info('[Unblock] Relais de Sofia injoignable, retour au Worker :', base)
     logError('lecteur', `TV : relais de Sofia injoignable pendant ${w.kind === 'vod' ? 'une VOD' : 'un direct'}, retour au Worker`)
     w.links = api.withoutSofia(w.links)
     player.swapLinks(w.links, w.variants)
@@ -159,8 +122,7 @@ function switchWorker(base) {
   }
   if (Date.now() - lastWorkerSwitch < 60_000 || !w.links || !api.hasOtherWorker(base)) return false
   lastWorkerSwitch = Date.now()
-  // Direct par le compte : rien à redemander, les mêmes liens par un autre
-  // Worker (redemandés à un Worker, ce seraient les sources habituelles).
+  // asking a Worker again would bring the usual sources
   if (w.kind === 'live' && w.source === 'account') {
     const moved = api.linksAvoiding(w.links, base)
     if (!moved) return false
@@ -170,25 +132,25 @@ function switchWorker(base) {
     return true
   }
   const request = w.kind === 'live' ? api.getLive(w.login, { avoid: base }) : api.getVodLinks(w.id, { avoid: base })
-  request.then((links) => {
-    if (session !== w) return
-    if (!links?.links || !Object.keys(links.links).length) throw new Error('none')
-    w.links = links.links
-    w.variants = links.variants ?? {}
-    player.swapLinks(links.links, w.variants)
-    if (w.kind === 'live') { w.source = links.source; player.setLiveSource(links.source) }
-  }).catch(() => {
-    if (session === w) player.swapLinks(w.links, w.variants)
-  })
+  request
+    .then((links) => {
+      if (session !== w) return
+      if (!links?.links || !Object.keys(links.links).length) throw new Error('none')
+      w.links = links.links
+      w.variants = links.variants ?? {}
+      player.swapLinks(links.links, w.variants)
+      if (w.kind === 'live') {
+        w.source = links.source
+        player.setLiveSource(links.source)
+      }
+    })
+    .catch(() => {
+      if (session === w) player.swapLinks(w.links, w.variants)
+    })
   return true
 }
 
-/**
- * Relais principal trop lent pendant une VOD (player.js, slowrelay.js) :
- * noté une fois au journal, la VOD reste sur le relais. Le relais de Sofia
- * ne sert plus qu'aux pannes : son forfait ne peut pas porter les VODs
- * (main.js, slowRelay ; api.js, « Relais de Sofia »).
- */
+// Sofia's relay can't carry VODs, it only covers outages
 function slowRelay(m) {
   const w = session
   if (w?.kind !== 'vod' || w.slowNoted) return
@@ -196,9 +158,6 @@ function slowRelay(m) {
   logError('lecteur', `TV ${slowRelayLine(m, 'la VOD reste sur le relais (Sofia seulement en cas de panne)')}`)
 }
 
-// Relais revenu (api.js) : la vidéo y repasse, deux fois au plus — une VOD
-// partie par Sofia à chaque fois ; un direct de la source « bg » reste sur
-// Sofia, sa source (main.js).
 window.addEventListener('tu-relay-back', () => {
   const w = session
   if ((w?.kind !== 'live' && w?.kind !== 'vod') || !w.links) return
@@ -226,10 +185,6 @@ function onTime(cur, duration) {
   current?.tickUI()
 }
 
-/**
- * Écran du lecteur. `what` : { kind: 'live', login } ou { kind: 'vod', id,
- * preset: { title, thumb, streamer } }.
- */
 export function watchScreen(what) {
   const p = getPlayer()
   const root = el(`<div class="screen watch">
@@ -262,10 +217,24 @@ export function watchScreen(what) {
   stage.prepend(playerRoot)
   root.append(chatRoot)
   const ui = {
-    top: $('.pv-ui'), avatar: $('.pv-avatar'), name: $('.pv-name'), title: $('.pv-title'), sub: $('.pv-sub'),
-    points: $('.pv-points'), badge: $('.pv-badge'), progress: $('.pv-progress'), cur: $('.pv-time-cur'), end: $('.pv-time-end'),
-    played: $('.pv-played'), bar: $('.pv-bar'), loading: $('.pv-loading'),
-    msg: $('.pv-msg'), msgText: $('.pv-msg-text'), msgActions: $('.pv-msg-actions'), panel: $('.pv-panel'), compose: $('.pv-compose'),
+    top: $('.pv-ui'),
+    avatar: $('.pv-avatar'),
+    name: $('.pv-name'),
+    title: $('.pv-title'),
+    sub: $('.pv-sub'),
+    points: $('.pv-points'),
+    badge: $('.pv-badge'),
+    progress: $('.pv-progress'),
+    cur: $('.pv-time-cur'),
+    end: $('.pv-time-end'),
+    played: $('.pv-played'),
+    bar: $('.pv-bar'),
+    loading: $('.pv-loading'),
+    msg: $('.pv-msg'),
+    msgText: $('.pv-msg-text'),
+    msgActions: $('.pv-msg-actions'),
+    panel: $('.pv-panel'),
+    compose: $('.pv-compose'),
   }
 
   let uiOn = false
@@ -285,9 +254,9 @@ export function watchScreen(what) {
     root.classList.add(`chat-${['s', 'm', 'l'].includes(store.prefs.tvChatSize) ? store.prefs.tvChatSize : 'm'}`)
   }
 
-  const btn = (act, ic, label, cls = '') => `<button class="pv-btn ${cls}" type="button" data-act="${act}">${icon(ic, 30)}<span>${esc(label)}</span></button>`
+  const btn = (act, ic, label, cls = '') =>
+    `<button class="pv-btn ${cls}" type="button" data-act="${act}">${icon(ic, 30)}<span>${esc(label)}</span></button>`
 
-  /** Barre de commandes et infos, selon l'état de la lecture. */
   function paint() {
     const w = session
     if (!w) return
@@ -301,7 +270,7 @@ export function watchScreen(what) {
       !live ? btn('speed', 'gauge', `${t('speed')} (${p.video.playbackRate.toLocaleString(lang())}×)`) : '',
       btn('chat', 'chat', tt(store.prefs.chatOpen !== false ? 'tv_hide_chat' : 'tv_show_chat')),
       live && canChat() ? btn('write', 'send', tt('tv_write')) : '',
-      (w.login || w.info?.owner?.login) ? btn('channel', 'user', tt('tv_open_channel')) : '',
+      w.login || w.info?.owner?.login ? btn('channel', 'user', tt('tv_open_channel')) : '',
     ].join('')
     if (focusedAct && uiOn) {
       const again = ui.bar.querySelector(`[data-act="${focusedAct}"]`)
@@ -311,7 +280,6 @@ export function watchScreen(what) {
     tickUI()
   }
 
-  /** Temps, retard et progression (à chaque timeupdate). */
   function tickUI() {
     const w = session
     if (!w || !uiOn) return
@@ -329,8 +297,6 @@ export function watchScreen(what) {
   }
 
   function showUI({ focus = true } = {}) {
-    // Message de fin ou d'erreur affiché : pas de barre dessous (la pause qui
-    // l'accompagne la rallumait, ses boutons atteignables sous le voile).
     if (!session || !ui.msg.hidden) return
     if (!uiOn) {
       uiOn = true
@@ -354,13 +320,14 @@ export function watchScreen(what) {
     clearTimeout(hideTimer)
     hideTimer = setTimeout(() => {
       if (p.video.paused || panelLayer || composeLayer || !ui.msg.hidden) return
-      if (sinceKey() < ms - 100) { scheduleHide(); return }
+      if (sinceKey() < ms - 100) {
+        scheduleHide()
+        return
+      }
       hideUI()
     }, ms)
   }
 
-  /** ±secondes : la VOD, ou dans ce que garde le direct (Player.seekBy).
-   *  Une touche gardée enfoncée va de plus en plus vite. */
   function seek(dir, repeat) {
     const now = Date.now()
     seekRun = repeat && now - lastSeekAt < 600 ? seekRun + 1 : 0
@@ -368,19 +335,21 @@ export function watchScreen(what) {
     const step = session?.kind === 'vod' ? (seekRun > 12 ? 60 : seekRun > 4 ? 30 : 10) : 10
     p.seekBy(dir * step)
     if (session?.kind === 'vod') {
-      // Barre affichée sans y prendre le focus : on voit où l'on va.
-      if (!uiOn) { if (ui.top.contains(document.activeElement) || ui.bar.contains(document.activeElement)) document.activeElement.blur(); uiOn = true; root.classList.add('ui'); paint() }
+      if (!uiOn) {
+        if (ui.top.contains(document.activeElement) || ui.bar.contains(document.activeElement)) document.activeElement.blur()
+        uiOn = true
+        root.classList.add('ui')
+        paint()
+      }
       scheduleHide(2500)
       tickUI()
     }
   }
 
-  /** Grand bouton lecture au centre de l'image, tant qu'elle est en pause. */
   const setPaused = (is) => root.classList.toggle('paused', is && Boolean(session) && ui.loading.hidden && ui.msg.hidden)
 
   function togglePlay() {
     if (!p.el.unmute.hidden) {
-      // Lecture lancée sans le son (navigateur) : OK le rend.
       p.video.muted = false
       p.el.unmute.hidden = true
       return
@@ -388,17 +357,12 @@ export function watchScreen(what) {
     p.togglePlay()
   }
 
-  /** Panneau ouvert ou fermé : son contenu reste le temps de la sortie, hors
-   *  de portée des flèches. */
   function toggleSheet(sheet, isOpen) {
     sheet.classList.toggle('open', isOpen)
     if (isOpen) delete sheet.dataset.nofocus
     else sheet.dataset.nofocus = ''
   }
 
-  // ── Panneau de choix (qualité, vitesse) ──────────────────────────
-  /** `note` : une explication sous le titre (délai de la chaîne, qualité
-   *  unique, relais bloqués). */
   function openPanel(title, items, onPick, note = '') {
     closePanel(false)
     ui.panel.innerHTML = `<h3>${esc(title)}</h3>${note ? `<p class="pv-note">${esc(note)}</p>` : ''}<div class="pv-list" data-scroll="y">${items.map((it) => `<button class="pv-item${it.on ? ' on' : ''}" type="button" data-v="${esc(it.value)}"><span>${esc(it.label)}</span>${it.on ? icon('check', 28) : ''}</button>`).join('')}</div>`
@@ -418,8 +382,7 @@ export function watchScreen(what) {
     clearTimeout(hideTimer)
   }
 
-  /** Panneau fermé avant de rendre le focus : sinon il restait sur une
-   *  ligne du panneau, retirée aussitôt (focus perdu). */
+  // closed before giving the focus back, or it stays on a row about to go
   function closePanel(restore = true) {
     if (!panelLayer) return
     const layer = panelLayer
@@ -429,13 +392,12 @@ export function watchScreen(what) {
     scheduleHide()
   }
 
-  // ── Écrire dans le chat (compte connecté) ────────────────────────────────
-  /** Chat pas prêt : compte là mais chat pas encore connecté (juste après
-   *  le lancement), ou pas de compte — il disait « connecte ton compte » à
-   *  un compte connecté. */
   const notReady = () => toast(tt(canChat() ? 'tv_chat_connecting' : 'tv_chat_readonly'), 'info', 4000)
   function openCompose() {
-    if (!chat.canSend) { notReady(); return }
+    if (!chat.canSend) {
+      notReady()
+      return
+    }
     const kb = createKeyboard({
       placeholder: tt('tv_chat_placeholder'),
       max: 500,
@@ -443,7 +405,10 @@ export function watchScreen(what) {
       submit: tt('tv_send'),
       onSubmit: (text) => {
         if (!text.trim()) return
-        if (!chat.send(text)) { notReady(); return }
+        if (!chat.send(text)) {
+          notReady()
+          return
+        }
         closeCompose()
       },
     })
@@ -469,24 +434,50 @@ export function watchScreen(what) {
     if (!b) return
     const w = session
     switch (b.dataset.act) {
-      case 'play': togglePlay(); break
-      case 'golive': p.goLive(); break
+      case 'play':
+        togglePlay()
+        break
+      case 'golive':
+        p.goLive()
+        break
       case 'quality': {
         const keys = sortQualities(Object.keys(p.links), p.variants)
         const delay = w?.kind === 'live' ? p.channelDelay() : 0
-        const note = [delay ? t('channel_delay_note', { s: delay }) : '', w?.kind === 'live' && sourceOnly(p.links) ? t('q_source_only') : ''].filter(Boolean).join(' ')
-        openPanel(t('quality'), keys.map((k) => ({ value: k, label: qualityText(k), on: k === p.quality })), (k) => { p.setQuality(k); paint() }, note)
+        const note = [
+          delay ? t('channel_delay_note', { s: delay }) : '',
+          w?.kind === 'live' && sourceOnly(p.links) ? t('q_source_only') : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+        openPanel(
+          t('quality'),
+          keys.map((k) => ({ value: k, label: qualityText(k), on: k === p.quality })),
+          (k) => {
+            p.setQuality(k)
+            paint()
+          },
+          note,
+        )
         return
       }
       case 'speed':
-        openPanel(t('speed'), SPEEDS.map((s) => ({ value: String(s), label: s === 1 ? t('normal') : `${s}×`, on: p.video.playbackRate === s })), (s) => { p.setSpeed(Number(s)); paint() })
+        openPanel(
+          t('speed'),
+          SPEEDS.map((s) => ({ value: String(s), label: s === 1 ? t('normal') : `${s}×`, on: p.video.playbackRate === s })),
+          (s) => {
+            p.setSpeed(Number(s))
+            paint()
+          },
+        )
         return
       case 'chat':
         store.prefs.chatOpen = store.prefs.chatOpen === false
         store.savePrefs()
         applyChat()
         break
-      case 'write': openCompose(); return
+      case 'write':
+        openCompose()
+        return
       case 'channel': {
         const login = w?.login || w?.info?.owner?.login
         if (login) actions.openChannel?.(login, { fromPlayer: true })
@@ -497,7 +488,6 @@ export function watchScreen(what) {
     scheduleHide()
   })
 
-  // ── Messages (erreur, hors ligne, fin du direct) ─────────────────────────
   function showMessage(text, { retry = false, channel = false } = {}) {
     closePanel(false)
     closeCompose()
@@ -531,7 +521,11 @@ export function watchScreen(what) {
       const s = info?.stream
       ui.name.textContent = info?.displayName || w.login
       ui.title.textContent = s?.title || info?.broadcastSettings?.title || ''
-      const parts = [s?.game?.displayName, s ? `${formatViewers(s.viewersCount)} ${t('viewers')}` : '', s?.createdAt ? uptimeSince(s.createdAt) : '']
+      const parts = [
+        s?.game?.displayName,
+        s ? `${formatViewers(s.viewersCount)} ${t('viewers')}` : '',
+        s?.createdAt ? uptimeSince(s.createdAt) : '',
+      ]
       ui.sub.textContent = parts.filter(Boolean).join(' · ')
       setAvatar(info?.profileImageURL)
     } else {
@@ -547,33 +541,49 @@ export function watchScreen(what) {
   }
 
   function setAvatar(src) {
-    if (src) { ui.avatar.src = src; ui.avatar.hidden = false } else ui.avatar.hidden = true
+    if (src) {
+      ui.avatar.src = src
+      ui.avatar.hidden = false
+    } else ui.avatar.hidden = true
   }
 
-  // ── Démarrage (main.js du site : openLive, openVod) ──────────────────────
   async function startLive(login) {
     const token = session
-    // Le compte de la session web d'abord (sans pub ici), puis les sources
-    // habituelles (Worker) s'il n'y est pas ou ne répond pas.
     const live = async () => (await accountFirst(login)) ?? (session === token ? api.getLive(login) : null)
     const [links, info] = await Promise.all([
-      live().catch((e) => ({ error: e?.code === 'geo_blocked' ? 'geo'
-        : e?.status === 404 || e?.status === 400 ? 'missing'
-        : e?.status || e?.name === 'AbortError' ? 'failed' : 'network' })),
+      live().catch((e) => ({
+        error:
+          e?.code === 'geo_blocked'
+            ? 'geo'
+            : e?.status === 404 || e?.status === 400
+              ? 'missing'
+              : e?.status || e?.name === 'AbortError'
+                ? 'failed'
+                : 'network',
+      })),
       api.getChannelInfo(login).catch(() => null),
     ])
     if (session !== token) return
     const ok = links && !links.error && links.links && Object.keys(links.links).length
     const sourcesDown = !ok && links?.error === 'missing' && Boolean(info?.stream)
     if (!ok) {
-      if (links?.error !== 'missing' || sourcesDown) logError('direct', `TV ${login} : ${sourcesDown ? 'toutes les sources ont échoué' : links?.error || 'aucun lien'}`)
+      if (links?.error !== 'missing' || sourcesDown)
+        logError('direct', `TV ${login} : ${sourcesDown ? 'toutes les sources ont échoué' : links?.error || 'aucun lien'}`)
       const offline = links?.error === 'missing' && Boolean(info) && !sourcesDown
       token.info = info
       paintInfo(info)
-      return showMessage(links?.error === 'network' ? t('err_network')
-        : links?.error === 'geo' ? t('err_geo_blocked')
-        : sourcesDown ? t('err_live_sources')
-        : offline ? t('offline') : t('err_live'), { retry: !offline, channel: true })
+      return showMessage(
+        links?.error === 'network'
+          ? t('err_network')
+          : links?.error === 'geo'
+            ? t('err_geo_blocked')
+            : sourcesDown
+              ? t('err_live_sources')
+              : offline
+                ? t('offline')
+                : t('err_live'),
+        { retry: !offline, channel: true },
+      )
     }
     token.links = links.links
     token.variants = links.variants ?? {}
@@ -584,8 +594,6 @@ export function watchScreen(what) {
     tellRelaysBlocked()
     p.setLiveSource(links.source)
     chat.openLive({ channel: login, channelId: info?.id ?? null })
-    // Points, série et prédiction : seulement avec la session web (et
-    // selon les réglages) ; une minute regardée seulement pendant la lecture.
     points.start({
       login,
       channelId: info?.id ?? null,
@@ -596,14 +604,12 @@ export function watchScreen(what) {
     paintInfo(info)
     paint()
     store.addHistory(login, 'channel', info?.displayName || login, { avatar: info?.profileImageURL || '' })
-    // Titre, jeu et spectateurs relus toutes les 45 s ; la fin du direct aussi.
     clearInterval(infoTimer)
     infoTimer = setInterval(async () => {
       if (session !== token) return clearInterval(infoTimer)
       const fresh = await api.getChannelInfo(login).catch(() => null)
       if (!fresh || session !== token) return
-      // Deux fiches sans direct de suite (comme le site) : une seule (OBS qui
-      // se reconnecte, raté de Twitch) arrêtait lecture, chat et points.
+      // a single miss can be OBS reconnecting
       if (!fresh.stream && token.info?.stream && (token.noStream = (token.noStream || 0) + 1) < 2) return
       if (fresh.stream) token.noStream = 0
       if (!fresh.stream && token.info?.stream) {
@@ -617,7 +623,9 @@ export function watchScreen(what) {
       paintInfo(fresh)
     }, 45_000)
     clearInterval(uptimeTimer)
-    uptimeTimer = setInterval(() => { if (uiOn && session === token) paintInfo(token.info) }, 1000)
+    uptimeTimer = setInterval(() => {
+      if (uiOn && session === token) paintInfo(token.info)
+    }, 1000)
   }
 
   async function startVod(id, preset = {}) {
@@ -645,12 +653,15 @@ export function watchScreen(what) {
     lastSave = startAt
     p.load({ links: links.links, variants: token.variants, kind: 'vod', startAt })
     tellRelaysBlocked()
-    api.getVodMarkers(id).then((m) => {
-      if (session !== token) return
-      p.setChapters(m.chapters)
-      p.setMuted(m.muted)
-      p.setBroadcastStart(m.broadcastStart)
-    }).catch(() => {})
+    api
+      .getVodMarkers(id)
+      .then((m) => {
+        if (session !== token) return
+        p.setChapters(m.chapters)
+        p.setMuted(m.muted)
+        p.setBroadcastStart(m.broadcastStart)
+      })
+      .catch(() => {})
     chat.openVod({ videoId: id, channelId: meta?.owner?.id ?? null, channelLogin: meta?.owner?.login ?? null, startAt })
     if (startAt) toast(t('resume_at', { t: formatClock(startAt) }))
     store.addHistory(id, 'vod', meta?.title || preset.title || `VOD ${id}`, {
@@ -692,38 +703,66 @@ export function watchScreen(what) {
     tickUI,
     onShow() {
       current = screen
-      // Revenu sur le lecteur après un écran posé dessus : il repart.
       if (!session) start()
     },
     onHide() {
-      // Fiche de la chaîne ouverte par-dessus : la lecture s'arrête (le son
-      // continuerait derrière un écran sans lecteur).
       if (session) stopPlayback()
       session = null
       hideUI()
     },
     onKey(k, e) {
       if (!session) return false
-      // Touches de lecture : toujours pour la vidéo.
-      if (k === 'play') { if (p.video.paused) togglePlay(); return true }
-      if (k === 'pause') { if (!p.video.paused) p.video.pause(); return true }
-      if (k === 'playpause') { togglePlay(); return true }
-      if (k === 'stop') { actions.back?.(); return true }
-      if (k === 'rewind' || k === 'forward') { seek(k === 'rewind' ? -1 : 1, e.repeat); return true }
+      if (k === 'play') {
+        if (p.video.paused) togglePlay()
+        return true
+      }
+      if (k === 'pause') {
+        if (!p.video.paused) p.video.pause()
+        return true
+      }
+      if (k === 'playpause') {
+        togglePlay()
+        return true
+      }
+      if (k === 'stop') {
+        actions.back?.()
+        return true
+      }
+      if (k === 'rewind' || k === 'forward') {
+        seek(k === 'rewind' ? -1 : 1, e.repeat)
+        return true
+      }
       if (!ui.msg.hidden) return false
-      if (!uiOn || (!root.contains(document.activeElement) || document.activeElement === document.body)) {
-        if (session.kind === 'vod' && (k === 'left' || k === 'right')) { seek(k === 'left' ? -1 : 1, e.repeat); return true }
-        if (DIRS.has(k)) { showUI(); return true }
-        if (k === 'ok') { if (!e.repeat) { togglePlay(); if (p.video.paused) showUI() } return true }
+      if (!uiOn || !root.contains(document.activeElement) || document.activeElement === document.body) {
+        if (session.kind === 'vod' && (k === 'left' || k === 'right')) {
+          seek(k === 'left' ? -1 : 1, e.repeat)
+          return true
+        }
+        if (DIRS.has(k)) {
+          showUI()
+          return true
+        }
+        if (k === 'ok') {
+          if (!e.repeat) {
+            togglePlay()
+            if (p.video.paused) showUI()
+          }
+          return true
+        }
         return false
       }
       scheduleHide()
-      // Barre de progression choisie : gauche / droite déplacent la lecture.
-      if (document.activeElement === ui.progress && (k === 'left' || k === 'right')) { seek(k === 'left' ? -1 : 1, e.repeat); return true }
+      if (document.activeElement === ui.progress && (k === 'left' || k === 'right')) {
+        seek(k === 'left' ? -1 : 1, e.repeat)
+        return true
+      }
       return false
     },
     onBack() {
-      if (uiOn && ui.msg.hidden) { hideUI(); return true }
+      if (uiOn && ui.msg.hidden) {
+        hideUI()
+        return true
+      }
       return false
     },
     destroy() {

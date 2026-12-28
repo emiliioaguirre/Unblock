@@ -1,8 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Recherche : clavier à l'écran en haut (ou celui de la TV, OK sur le
-//  champ), chaînes et catégories dessous, mises à jour pendant la frappe.
-// ═══════════════════════════════════════════════════════════════════════════
-
 import * as api from '../../../public/assets/js/api.js'
 import { t } from '../../../public/assets/js/i18n.js'
 import { esc } from '../../../public/assets/js/util.js'
@@ -29,7 +24,6 @@ export function searchScreen() {
   let timer = null
   let gen = 0
 
-  // before anything is typed: the most watched categories
   let popular = null
   let shownSites = sites()
   const block = root.querySelector('#res-channels')
@@ -46,7 +40,11 @@ export function searchScreen() {
     clearTimeout(timer)
     shownSites = sites()
     const q = raw.trim()
-    if (q.length < 2) { gen++; paintIdle(); return }
+    if (q.length < 2) {
+      gen++
+      paintIdle()
+      return
+    }
     timer = setTimeout(() => run(q), 450)
   }
 
@@ -56,16 +54,20 @@ export function searchScreen() {
     chans.innerHTML = loadingHtml()
     cats.innerHTML = ''
     const [c, g, k] = await Promise.allSettled([
-      hasTwitch() ? api.searchChannels(q) : [], hasTwitch() ? api.searchCategories(q) : [], hasKick() ? searchKick(q) : { channels: [], categories: [] },
+      hasTwitch() ? api.searchChannels(q) : [],
+      hasTwitch() ? api.searchCategories(q) : [],
+      hasKick() ? searchKick(q) : { channels: [], categories: [] },
     ])
     if (mine !== gen) return
     const kick = k.status === 'fulfilled' ? k.value : { channels: [], categories: [] }
     const users = zip(c.status === 'fulfilled' ? c.value : [], kick.channels)
     const games = zip(g.status === 'fulfilled' ? g.value : [], kick.categories)
-    // Recherche des chaînes en échec : l'erreur (avec « Réessayer »), et non
-    // « Aucun résultat ».
-    chans.innerHTML = (c.status === 'rejected' || k.status === 'rejected') && !users.length ? errorHtml()
-      : users.length ? users.map(channelCard).join('') : emptyHtml(t('no_result'))
+    chans.innerHTML =
+      (c.status === 'rejected' || k.status === 'rejected') && !users.length
+        ? errorHtml()
+        : users.length
+          ? users.map(channelCard).join('')
+          : emptyHtml(t('no_result'))
     cats.innerHTML = games.map(categoryCard).join('')
   }
 

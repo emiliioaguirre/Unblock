@@ -1,12 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Session web depuis l'iPhone : la TV montre un QR code (identifiant et clé
-//  de cet appairage, adresse du Worker), un compte à rebours de 5 minutes,
-//  et relève le Worker toutes les 2 s (websession.js). La session arrivée
-//  est déchiffrée, gardée, et l'écran se ferme. Retour l'abandonne ; à la
-//  fin (réussite, expiration, abandon), la clé est effacée de la mémoire et
-//  le code ne sert plus.
-// ═══════════════════════════════════════════════════════════════════════════
-
 import { t } from '../../../public/assets/js/i18n.js'
 import { esc, toast } from '../../../public/assets/js/util.js'
 import { qrEncode, qrSvg } from '../lib/qr.js'
@@ -15,7 +6,6 @@ import { focusEl } from '../nav.js'
 import { actions, el } from '../ui.js'
 import { tt } from '../strings.js'
 
-/** « 4:59 » */
 const clockText = (ms) => {
   const s = Math.max(0, Math.ceil(ms / 1000))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -29,7 +19,6 @@ export function pairScreen() {
   let pairing = null
   let clock = null
 
-  /** Fin de l'appairage en cours : compte à rebours arrêté, clé effacée. */
   function stop() {
     clearInterval(clock)
     clock = null
@@ -68,19 +57,21 @@ export function pairScreen() {
       </div>`
     const left = box.querySelector('.pair-left')
     const state = box.querySelector('.pair-state')
-    const tick = () => { left.textContent = tt('tv_pair_left', { t: clockText(p.expiresAt - Date.now()) }) }
+    const tick = () => {
+      left.textContent = tt('tv_pair_left', { t: clockText(p.expiresAt - Date.now()) })
+    }
     tick()
     clock = setInterval(tick, 1000)
     focusEl(box.querySelector('[data-cancel]'), { reveal: false })
     const r = await waitForSession(p, {
       cancelled: () => closed || mine !== attempt,
-      onState: (s) => { if (mine === attempt) state.textContent = tt(s === 'offline' ? 'tv_pair_offline' : 'tv_pair_waiting') },
+      onState: (s) => {
+        if (mine === attempt) state.textContent = tt(s === 'offline' ? 'tv_pair_offline' : 'tv_pair_waiting')
+      },
     })
     if (closed || mine !== attempt || r.result === 'cancelled') return
     stop()
     if (r.result === 'ok') {
-      // D'un autre compte que celui de la TV : refusée (websession.js), et
-      // dit ici, avec de quoi recommencer depuis le bon compte de l'iPhone.
       if (!saveWebSession(r.session)) {
         paintError(tt('tv_ws_mismatch', { w: mismatch?.web || r.session.login, a: mismatch?.account || '' }))
         return

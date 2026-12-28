@@ -1,35 +1,44 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Codes QR (ISO/IEC 18004), en mode octets : la TV y montre de quoi lui
-//  envoyer la session web depuis l'iPhone (screens/pair.js).
-//
-//  Versions 1 à 40 ; correction d'erreurs L, M, Q ou H, relevée tant que la
-//  même version le permet ; masque choisi par les pénalités de la norme.
-//  Écrit pour TwitchUnblock d'après la norme ; tools/pair-check.mjs le fait
-//  relire par un vrai lecteur (OpenCV, s'il est installé) et vérifie les
-//  capacités de chaque version.
-// ═══════════════════════════════════════════════════════════════════════════
-
 const LEVELS = ['L', 'M', 'Q', 'H']
-// Bits du niveau dans l'information de format.
 const LEVEL_BITS = [1, 0, 3, 2]
 
-// Par niveau (L, M, Q, H) et par version (indice 0 inutilisé) : octets de
-// correction de chaque bloc, et nombre de blocs (tableaux 9 de la norme).
+// by level (L, M, Q, H) and by version, index 0 unused: table 9 of ISO/IEC 18004
 const ECC_PER_BLOCK = [
-  [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
-  [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
-  [0, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
-  [0, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+  [
+    0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30,
+    30, 30, 30, 30, 30, 30, 30,
+  ],
+  [
+    0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28,
+    28, 28, 28, 28, 28, 28, 28,
+  ],
+  [
+    0, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30,
+    30, 30, 30, 30, 30, 30, 30,
+  ],
+  [
+    0, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
+    30, 30, 30, 30, 30, 30, 30,
+  ],
 ]
 const BLOCKS = [
-  [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
-  [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
-  [0, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
-  [0, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
+  [
+    0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24,
+    25,
+  ],
+  [
+    0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43,
+    45, 47, 49,
+  ],
+  [
+    0, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56,
+    59, 62, 65, 68,
+  ],
+  [
+    0, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66,
+    70, 74, 77, 81,
+  ],
 ]
 
-/** Modules de données (et de correction) d'une version : tout, moins les
- *  motifs fixes et les informations de format et de version. */
 function rawModules(ver) {
   let n = (16 * ver + 128) * ver + 64
   if (ver >= 2) {
@@ -40,12 +49,10 @@ function rawModules(ver) {
   return n
 }
 
-/** Octets de données d'une version à ce niveau (indice de LEVELS). */
 export function dataCapacity(ver, level) {
   return Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[level][ver] * BLOCKS[level][ver]
 }
 
-/** Centres des motifs d'alignement (lignes et colonnes). */
 function alignPositions(ver, size) {
   if (ver === 1) return []
   const n = Math.floor(ver / 7) + 2
@@ -55,7 +62,6 @@ function alignPositions(ver, size) {
   return out
 }
 
-// ── Reed-Solomon dans GF(256), polynôme 0x11D ──────────────────────────────
 function rsMul(x, y) {
   let z = 0
   for (let i = 7; i >= 0; i--) {
@@ -65,7 +71,6 @@ function rsMul(x, y) {
   return z
 }
 
-/** Générateur de degré `degree` (coefficients, sans celui du terme de tête). */
 function rsDivisor(degree) {
   const out = new Array(degree).fill(0)
   out[degree - 1] = 1
@@ -90,7 +95,6 @@ function rsRemainder(data, divisor) {
   return out
 }
 
-/** Blocs de données + correction, entrelacés comme le veut la norme. */
 function interleave(data, ver, level) {
   const blocks = BLOCKS[level][ver]
   const eccLen = ECC_PER_BLOCK[level][ver]
@@ -103,7 +107,7 @@ function interleave(data, ver, level) {
     const part = data.slice(k, k + shortLen - eccLen + (i < shortBlocks ? 0 : 1))
     k += part.length
     const ecc = rsRemainder(part, divisor)
-    if (i < shortBlocks) part.push(0)   // place vide, sautée plus bas
+    if (i < shortBlocks) part.push(0)
     all.push(part.concat(ecc))
   }
   const out = []
@@ -119,12 +123,6 @@ function utf8(text) {
   return Array.from(new TextEncoder().encode(String(text)))
 }
 
-/**
- * Code QR d'un texte (mode octets, UTF-8). `ecl` : niveau minimal
- * ('L', 'M', 'Q', 'H') ; `mask` (0 à 7) impose un masque (vérifications).
- * Rend { version, size, ecl, mask, isDark(x, y) }. Lève RangeError si le
- * texte ne tient pas dans la version 40.
- */
 export function qrEncode(text, { ecl = 'M', boost = true, mask = -1 } = {}) {
   const data = utf8(text)
   let level = Math.max(0, LEVELS.indexOf(ecl))
@@ -135,10 +133,11 @@ export function qrEncode(text, { ecl = 'M', boost = true, mask = -1 } = {}) {
   }
   if (boost) while (level < 3 && fits(ver, level + 1)) level++
 
-  // Bits : mode octets (0100), longueur, octets, fin, remplissage.
   const capacity = dataCapacity(ver, level) * 8
   const bits = []
-  const push = (value, n) => { for (let i = n - 1; i >= 0; i--) bits.push((value >>> i) & 1) }
+  const push = (value, n) => {
+    for (let i = n - 1; i >= 0; i--) bits.push((value >>> i) & 1)
+  }
   push(4, 4)
   push(data.length, ver <= 9 ? 8 : 16)
   for (const b of data) push(b, 8)
@@ -156,9 +155,11 @@ export function qrEncode(text, { ecl = 'M', boost = true, mask = -1 } = {}) {
   const size = ver * 4 + 17
   const dark = new Uint8Array(size * size)
   const fixed = new Uint8Array(size * size)
-  const set = (x, y, on) => { dark[y * size + x] = on ? 1 : 0; fixed[y * size + x] = 1 }
+  const set = (x, y, on) => {
+    dark[y * size + x] = on ? 1 : 0
+    fixed[y * size + x] = 1
+  }
 
-  // Motifs de repérage (trois coins), de synchronisation, d'alignement.
   for (let i = 0; i < size; i++) {
     set(6, i, i % 2 === 0)
     set(i, 6, i % 2 === 0)
@@ -187,7 +188,6 @@ export function qrEncode(text, { ecl = 'M', boost = true, mask = -1 } = {}) {
     }
   }
 
-  // Information de format (niveau, masque) : BCH(15,5), masque 0x5412.
   const format = (mask) => {
     const value = (LEVEL_BITS[level] << 3) | mask
     let rem = value
@@ -201,11 +201,10 @@ export function qrEncode(text, { ecl = 'M', boost = true, mask = -1 } = {}) {
     for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i))
     for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i))
     for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i))
-    set(8, size - 8, true)   // module toujours sombre
+    set(8, size - 8, true)
   }
-  format(0)   // réserve sa place avant de poser les données
+  format(0)
 
-  // Information de version (7 et plus) : BCH(18,6).
   if (ver >= 7) {
     let rem = ver
     for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25)
@@ -219,8 +218,7 @@ export function qrEncode(text, { ecl = 'M', boost = true, mask = -1 } = {}) {
     }
   }
 
-  // Données, en zigzag par colonnes de deux depuis le coin bas droit (la
-  // colonne 6, celle de la synchronisation, est sautée).
+  // column 6 holds the timing pattern and is skipped
   let k = 0
   for (let right = size - 1; right >= 1; right -= 2) {
     if (right === 6) right = 5
@@ -255,7 +253,6 @@ export function qrEncode(text, { ecl = 'M', boost = true, mask = -1 } = {}) {
   }
   const at = (x, y) => dark[y * size + x]
 
-  /** Pénalités d'une ligne : séries de 5 et plus, motifs 1:1:3:1:1. */
   const linePenalty = (get) => {
     let p = 0
     let run = 1
@@ -301,8 +298,12 @@ export function qrEncode(text, { ecl = 'M', boost = true, mask = -1 } = {}) {
     applyMask(m)
     format(m)
     const score = penalty()
-    if (score < bestScore) { best = m; bestScore = score }
-    applyMask(m)   // le masque est un OU exclusif : réappliqué, il s'annule
+    if (score < bestScore) {
+      best = m
+      bestScore = score
+    }
+    // the mask is an xor: applied again, it cancels out
+    applyMask(m)
   }
   applyMask(best)
   format(best)
@@ -316,8 +317,6 @@ export function qrEncode(text, { ecl = 'M', boost = true, mask = -1 } = {}) {
   }
 }
 
-/** Le code en SVG : modules noirs sur fond blanc, `border` modules de marge
- *  (4 pour la norme). Une ligne de modules sombres = un rectangle. */
 export function qrSvg(qr, { border = 4 } = {}) {
   const n = qr.size + border * 2
   let d = ''
