@@ -1,8 +1,4 @@
-// Vérifications du retrait des pubs cousues dans les VODs (vodads.js), sans
-// réseau ni navigateur : mêmes playlists d'essai que les tests de l'app
-// iPhone (Tests/LivePlaylistTests.swift, partie « VOD »), et branchement du
-// chargeur dans le lecteur (player.js) pour les VODs seulement.
-// Lancer : node tools/vod-ads-check.mjs (Node 22 ou plus).
+// node tools/vod-ads-check.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -13,22 +9,23 @@ const read = (path) => readFileSync(new URL(path, ROOT), 'utf8')
 
 const header = '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:100\n'
 const ad = '#EXT-X-DATERANGE:ID="break-1",CLASS="twitch-stitched-ad",START-DATE="2026-11-06T12:00:02Z",DURATION=4'
-const media = [
-  '#EXT-X-PROGRAM-DATE-TIME:2026-11-06T12:00:00Z',
-  '#EXT-X-MAP:URI="init-live.mp4"',
-  '#EXTINF:2,live',
-  'live-100.mp4',
-  '#EXT-X-DISCONTINUITY',
-  '#EXT-X-MAP:URI="init-ad.mp4"',
-  '#EXTINF:2,',
-  'ad-101.mp4',
-  '#EXTINF:2,',
-  'ad-102.mp4',
-  '#EXT-X-DISCONTINUITY',
-  '#EXT-X-MAP:URI="init-live-2.mp4"',
-  '#EXTINF:2,live',
-  'live-103.mp4',
-].join('\n') + '\n'
+const media =
+  [
+    '#EXT-X-PROGRAM-DATE-TIME:2026-11-06T12:00:00Z',
+    '#EXT-X-MAP:URI="init-live.mp4"',
+    '#EXTINF:2,live',
+    'live-100.mp4',
+    '#EXT-X-DISCONTINUITY',
+    '#EXT-X-MAP:URI="init-ad.mp4"',
+    '#EXTINF:2,',
+    'ad-101.mp4',
+    '#EXTINF:2,',
+    'ad-102.mp4',
+    '#EXT-X-DISCONTINUITY',
+    '#EXT-X-MAP:URI="init-live-2.mp4"',
+    '#EXTINF:2,live',
+    'live-103.mp4',
+  ].join('\n') + '\n'
 const titles = (text) => vodAdSegments(text).segments.map((s) => s.title)
 
 test('segments de pub retirés, avec leurs balises', () => {
@@ -53,7 +50,8 @@ test('playlist sans pub laissée telle quelle', () => {
 })
 
 test('pré-roll titré sans date retiré', () => {
-  const titled = header + '#EXTINF:2,Amazon|123\npre-1.ts\n#EXT-X-DISCONTINUITY\n#EXTINF:2,\nvod-1.ts\n#EXTINF:2,\nvod-2.ts\n#EXT-X-ENDLIST\n'
+  const titled =
+    header + '#EXTINF:2,Amazon|123\npre-1.ts\n#EXT-X-DISCONTINUITY\n#EXTINF:2,\nvod-1.ts\n#EXTINF:2,\nvod-2.ts\n#EXT-X-ENDLIST\n'
   const r = removeVodAds(titled)
   assert.equal(vodAdSegments(r.text).segments.length, 2)
   assert.ok(!r.text.startsWith('#EXT-X-DISCONTINUITY'))
@@ -64,14 +62,16 @@ test('jamais une playlist sans segment', () => {
 })
 
 test('ID stitched-ad-… et END-ON-NEXT reconnus', () => {
-  const p = header
-    + '#EXT-X-DATERANGE:ID="stitched-ad-1",CLASS="other",START-DATE="2026-11-06T12:00:02Z",DURATION=2\n'
-    + '#EXT-X-PROGRAM-DATE-TIME:2026-11-06T12:00:00Z\n#EXTINF:2,\na.ts\n#EXTINF:2,\nb.ts\n#EXTINF:2,\nc.ts\n#EXT-X-ENDLIST\n'
+  const p =
+    header +
+    '#EXT-X-DATERANGE:ID="stitched-ad-1",CLASS="other",START-DATE="2026-11-06T12:00:02Z",DURATION=2\n' +
+    '#EXT-X-PROGRAM-DATE-TIME:2026-11-06T12:00:00Z\n#EXTINF:2,\na.ts\n#EXTINF:2,\nb.ts\n#EXTINF:2,\nc.ts\n#EXT-X-ENDLIST\n'
   assert.deepEqual(removeVodAds(p).text.match(/^[abc]\.ts$/gm), ['a.ts', 'c.ts'])
-  const next = header
-    + '#EXT-X-DATERANGE:ID="x1",CLASS="twitch-stitched-ad",START-DATE="2026-11-06T12:00:02Z",END-ON-NEXT=YES\n'
-    + '#EXT-X-DATERANGE:ID="x2",CLASS="twitch-stitched-ad",START-DATE="2026-11-06T12:00:04Z",DURATION=0.5\n'
-    + '#EXT-X-PROGRAM-DATE-TIME:2026-11-06T12:00:00Z\n#EXTINF:2,\na.ts\n#EXTINF:2,\nb.ts\n#EXTINF:2,\nc.ts\n#EXTINF:2,\nd.ts\n#EXT-X-ENDLIST\n'
+  const next =
+    header +
+    '#EXT-X-DATERANGE:ID="x1",CLASS="twitch-stitched-ad",START-DATE="2026-11-06T12:00:02Z",END-ON-NEXT=YES\n' +
+    '#EXT-X-DATERANGE:ID="x2",CLASS="twitch-stitched-ad",START-DATE="2026-11-06T12:00:04Z",DURATION=0.5\n' +
+    '#EXT-X-PROGRAM-DATE-TIME:2026-11-06T12:00:00Z\n#EXTINF:2,\na.ts\n#EXTINF:2,\nb.ts\n#EXTINF:2,\nc.ts\n#EXTINF:2,\nd.ts\n#EXT-X-ENDLIST\n'
   assert.deepEqual(removeVodAds(next).text.match(/^[abcd]\.ts$/gm), ['a.ts', 'd.ts'])
 })
 
@@ -83,5 +83,5 @@ test('virgule entre guillemets', () => {
 test('branché dans le lecteur pour les VODs seulement', () => {
   const player = read('public/assets/js/player.js')
   assert.match(player, /import \{ removeVodAds \} from '\.\/vodads\.js'/)
-  assert.match(player, /this\.kind === 'vod' \? \{ pLoader: vodAdsPlaylistLoader\(Hls, this\) \}/)
+  assert.match(player, /this\.kind === 'vod'\s+\? \{ pLoader: vodAdsPlaylistLoader\(Hls, this\) \}/)
 })

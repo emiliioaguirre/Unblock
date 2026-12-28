@@ -1,15 +1,19 @@
-// Vérifications de la page des apps (/apps), sans réseau : chaque langue a
-// la même forme que le français (clés, nombre d'étapes et de fonctionnalités),
-// les puces d'appareils suivent les groupes, et page.js a autant de listes
-// de boutons que d'étapes.
-// Lancer : node tools/apps-check.mjs
+// node tools/apps-check.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { TEXTS, LANGS, CHIPS } from '../public/assets/js/apps/texts.js'
 
-const shape = (v) => Array.isArray(v) ? v.map(shape) : v && typeof v === 'object'
-  ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, shape(v[k])])) : typeof v
+const shape = (v) =>
+  Array.isArray(v)
+    ? v.map(shape)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, shape(v[k])]),
+        )
+      : typeof v
 
 test('les 7 langues, chacune de la même forme que le français', () => {
   assert.deepEqual(Object.keys(TEXTS).sort(), [...LANGS].sort())
@@ -36,9 +40,11 @@ test('les puces suivent les groupes et nomment des appareils connus', () => {
 
 test('page.js : une liste de boutons par étape et par paragraphe', () => {
   const src = readFileSync(new URL('../public/assets/js/apps/page.js', import.meta.url), 'utf8')
-  // Le tableau DEVICES de page.js, lu tel quel (les adresses n'importent pas ici).
-  const body = src.slice(src.indexOf('const DEVICES = [') + 'const DEVICES = '.length, src.indexOf('\n]\n', src.indexOf('const DEVICES = [')) + 2)
-  const devices = new Function('SRC_IOS', 'SRC_TV', 'SRC_LG', 'APP_TV', `return ${body}`)('', '', '', '')
+  const body = src.slice(
+    src.indexOf('const DEVICES = [') + 'const DEVICES = '.length,
+    src.indexOf('\n]\n', src.indexOf('const DEVICES = [')) + 2,
+  )
+  const devices = new Function('SRC_IOS', 'SRC_TV', 'APP_TV', `return ${body}`)('', '', '')
   assert.deepEqual(devices.map((d) => d.id).sort(), Object.keys(TEXTS.fr.devices).sort())
   for (const d of devices) {
     const t = TEXTS.fr.devices[d.id]
@@ -48,8 +54,6 @@ test('page.js : une liste de boutons par étape et par paragraphe', () => {
   }
 })
 
-// Le téléphone (phone.js + tour-texts.js) : mêmes formes dans chaque langue,
-// une étape de texte par étape du tour, un libellé par endroit allumé.
 const { TOUR } = await import('../public/assets/js/apps/tour-texts.js')
 const { STOPS, STOP_SPOTS } = await import('../public/assets/js/apps/phone.js')
 const { APP } = await import('../public/assets/js/apps/tour-app.js')
@@ -76,7 +80,6 @@ test('tour : les étapes et les endroits allumés suivent phone.js', () => {
   assert.equal(fr.vods.length, 3)
   assert.equal(fr.titles.length, 5)
   assert.ok(fr.cats.length >= 6)
-  // Chaque endroit nommé est dessiné quelque part dans phone.js.
   const src = readFileSync(new URL('../public/assets/js/apps/phone.js', import.meta.url), 'utf8')
   for (const id of Object.values(STOP_SPOTS).flat()) assert.ok(src.includes(`data-spot="${id}"`), `endroit sans élément : ${id}`)
 })
@@ -88,9 +91,12 @@ test('libellés repris de l’app : les 7 langues, les mêmes clés, sans texte 
     assert.deepEqual(Object.keys(APP[l]).sort(), keys, `clés de l’app en ${l}`)
     for (const k of keys) assert.ok(APP[l][k].trim(), `vide : ${l}.${k}`)
   }
-  // Chaque libellé que phone.js demande existe.
   const src = readFileSync(new URL('../public/assets/js/apps/phone.js', import.meta.url), 'utf8')
   for (const m of src.matchAll(/\bA\.([a-z_0-9]+)/g)) assert.ok(m[1] in APP.en, `libellé inconnu : ${m[1]}`)
-  for (const m of src.matchAll(/\bopt\('\w+', '(\w+)'(?:, '(\w+)')?\)/g)) for (const k of m.slice(1).filter(Boolean)) assert.ok(k in APP.en, `libellé inconnu : ${k}`)
-  for (const m of src.matchAll(/'((?:tab|sec|accent|pb)_[a-z_]+|twitch_account|drops(?:_sub)?|points_tracker(?:_sub)?|recap_(?:title|sub)|debug_section|about|changelog(?:_sub)?)'/g)) assert.ok(m[1] in APP.en, `libellé inconnu : ${m[1]}`)
+  for (const m of src.matchAll(/\bopt\('\w+', '(\w+)'(?:, '(\w+)')?\)/g))
+    for (const k of m.slice(1).filter(Boolean)) assert.ok(k in APP.en, `libellé inconnu : ${k}`)
+  for (const m of src.matchAll(
+    /'((?:tab|sec|accent|pb)_[a-z_]+|twitch_account|drops(?:_sub)?|points_tracker(?:_sub)?|recap_(?:title|sub)|debug_section|about|changelog(?:_sub)?)'/g,
+  ))
+    assert.ok(m[1] in APP.en, `libellé inconnu : ${m[1]}`)
 })

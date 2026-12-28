@@ -1,14 +1,4 @@
-// Vérifications des effacements de la progression des VODs (WEB-2), sans
-// réseau :
-//  - le Worker (worker.js copié en .mjs, fausse base D1 en mémoire sur
-//    node:sqlite, validation du jeton Twitch simulée) : la position la plus
-//    avancée gagne toujours, un effacement l'oublie et monte la génération,
-//    une position d'avant (génération dépassée, ou ancienne version qui
-//    n'envoie pas `gens`) ne la ramène plus ;
-//  - le câblage du site (store.js, api.js), de l'iPhone
-//    (AppStore.swift) et d'Android (CloudSync.kt) : `gens` et `reset`
-//    envoyés, générations relues.
-// Lancer : node tools/sync-reset-check.mjs (Node 22.13 ou plus).
+// node tools/sync-reset-check.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -22,12 +12,10 @@ const WORKER = 'https://test2.example.workers.dev'
 const USER = '424242'
 const TOKEN = 'tok-sync-0123456789'
 
-// node:sqlite est encore « expérimental » : son avertissement est tu.
 const warn = process.emitWarning
 process.emitWarning = (w, ...rest) => (String(w).includes('SQLite') ? undefined : warn.call(process, w, ...rest))
 const { DatabaseSync } = await import('node:sqlite')
 
-// Validation du jeton par Twitch, simulée : seul TOKEN est valable.
 const realFetch = globalThis.fetch
 globalThis.fetch = async (input, init = {}) => {
   const url = typeof input === 'string' ? input : input.url
@@ -40,12 +28,15 @@ globalThis.fetch = async (input, init = {}) => {
 }
 
 const tmp = mkdtempSync(join(tmpdir(), 'tu-sync-'))
-process.on('exit', () => { try { rmSync(tmp, { recursive: true, force: true }) } catch {} })
+process.on('exit', () => {
+  try {
+    rmSync(tmp, { recursive: true, force: true })
+  } catch {}
+})
 const workerFile = join(tmp, 'worker.mjs')
 copyFileSync(join(ROOT, 'worker.js'), workerFile)
 const worker = (await import(pathToFileURL(workerFile).href)).default
 
-/** Base D1 en mémoire (prepare/bind/first/all/run, batch), sur un vrai SQLite. */
 function fakeD1() {
   const db = new DatabaseSync(':memory:')
   const plain = (args) => args.map((v) => (typeof v === 'boolean' ? Number(v) : v === undefined ? null : v))
@@ -87,11 +78,11 @@ function fakeD1() {
 }
 
 const ctx = { waitUntil() {}, passThroughOnException() {} }
-// Une seule base (le Worker ne crée ses tables qu'une fois par instance),
-// vidée avant chaque essai.
 const sharedEnv = { DB: fakeD1() }
 async function freshEnv() {
-  try { await sharedEnv.DB.prepare('DELETE FROM kv').run() } catch {}
+  try {
+    await sharedEnv.DB.prepare('DELETE FROM kv').run()
+  } catch {}
   return sharedEnv
 }
 const auth = { Authorization: `Bearer ${TOKEN}`, 'CF-Connecting-IP': '198.51.100.9' }
@@ -101,20 +92,23 @@ async function pull(env) {
   return r.json()
 }
 async function post(env, data) {
-  const r = await worker.fetch(new Request(`${WORKER}/api/sync/post`, {
-    method: 'POST',
-    headers: { ...auth, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId: USER, data: { history: [], ...data } }),
-  }), env, ctx)
+  const r = await worker.fetch(
+    new Request(`${WORKER}/api/sync/post`, {
+      method: 'POST',
+      headers: { ...auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: USER, data: { history: [], ...data } }),
+    }),
+    env,
+    ctx,
+  )
   assert.equal(r.status, 200)
   return r.json()
 }
 
-// ── Worker ────────────────────────────────────────────────────────────────
 test('Worker : sans effacement, la position la plus avancée gagne (comme avant)', async () => {
   const env = await freshEnv()
   await post(env, { progress: { 100: 7800 } })
-  await post(env, { progress: { 100: 900 } })               // appareil en retard
+  await post(env, { progress: { 100: 900 } })
   const got = await pull(env)
   assert.equal(got.progress['100'], 7800)
   assert.deepEqual(got.gens, {})
@@ -135,20 +129,15 @@ test('Worker : une position d’avant l’effacement ne revient plus', async () 
   const env = await freshEnv()
   await post(env, { progress: { 100: 7800 } })
   await post(env, { progress: {}, gens: {}, reset: ['100'] })
-  // Appareil à jour qui n'a pas encore relu (génération 0 < 1) : ignorée.
   await post(env, { progress: { 100: 7800 }, gens: {} })
   assert.equal((await pull(env)).progress['100'], undefined)
-  // Ancienne version (sans gens) : ignorée tant qu'elle ne va pas plus loin.
   await post(env, { progress: { 100: 7800 } })
   assert.equal((await pull(env)).progress['100'], undefined)
-  // Appareil qui connaît la génération : la nouvelle position, même basse, passe.
   await post(env, { progress: { 100: 900 }, gens: { 100: 1 } })
   assert.equal((await pull(env)).progress['100'], 900)
-  // Puis la plus avancée gagne de nouveau.
   await post(env, { progress: { 100: 600 }, gens: { 100: 1 } })
   await post(env, { progress: { 100: 1500 }, gens: { 100: 1 } })
   assert.equal((await pull(env)).progress['100'], 1500)
-  // Ancienne version allée plus loin que la position effacée : prise.
   await post(env, { progress: { 100: 8000 } })
   assert.equal((await pull(env)).progress['100'], 8000)
 })
@@ -159,7 +148,6 @@ test('Worker : la VOD effacée par l’envoi même repart de la position envoyé
   const res = await post(env, { progress: { 100: 40 }, gens: {}, reset: ['100'] })
   assert.equal(res.gens['100'], 1)
   assert.equal((await pull(env)).progress['100'], 40)
-  // Deuxième effacement : génération 2.
   const again = await post(env, { progress: {}, gens: { 100: 1 }, reset: ['100'] })
   assert.equal(again.gens['100'], 2)
 })
@@ -171,13 +159,12 @@ test('Worker : identifiants refusés, effacements bornés, rien de neuf sans éc
   assert.deepEqual(res.gens, { 100: 1 })
   const many = Array.from({ length: 80 }, (_, i) => String(1000 + i))
   const res2 = await post(env, { progress: {}, gens: {}, reset: many })
-  assert.equal(Object.keys(res2.gens).length, 51)            // 50 par envoi, + celle d'avant
+  assert.equal(Object.keys(res2.gens).length, 51)
   const same = await post(env, { progress: {}, gens: res2.gens })
   assert.equal(same.unchanged, true)
   assert.equal(same.gens['100'], 1)
 })
 
-// ── Câblage des clients ───────────────────────────────────────────────────
 test('Site : × efface la position', () => {
   assert.match(read('public/assets/js/store.js'), /forgetProgress\(vodId\) \{/)
   assert.match(read('public/assets/js/api.js'), /return await res\.json\(\)\.catch\(\(\) => \(\{\}\)\)/)
@@ -185,8 +172,20 @@ test('Site : × efface la position', () => {
 
 test('iPhone et Android : gens et reset envoyés, générations relues', () => {
   const ios = join(ROOT, '..', 'twitchunblock', 'Sources', 'AppStore.swift')
-  const android = join(ROOT, '..', 'twitchunblock-android', 'app', 'src', 'main', 'java', 'com', 'mxfia19', 'twitchunblock', 'core', 'CloudSync.kt')
-  // Dépôts voisins absents (CI du site) : rien à vérifier ici.
+  const android = join(
+    ROOT,
+    '..',
+    'twitchunblock-android',
+    'app',
+    'src',
+    'main',
+    'java',
+    'com',
+    'mxfia19',
+    'twitchunblock',
+    'core',
+    'CloudSync.kt',
+  )
   if (existsSync(ios)) {
     const s = readFileSync(ios, 'utf8')
     if (s.includes('pendingProgressResets')) {

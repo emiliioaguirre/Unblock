@@ -1,26 +1,16 @@
-// Vérifications des secours du relais vidéo, sans réseau ni navigateur :
-//  - la détection d'un relais trop lent (public/assets/js/slowrelay.js) :
-//    seuil, deux segments de suite, VOD seulement, relais principal
-//    seulement, segments trop courts, mesure et ligne du journal (sans
-//    adresse) ;
-//  - le guet du lecteur et la bascule sans nouvelle instance de hls.js
-//    (Player.noteRelaySpeed et moveRelay, failedProxy de player.js) ;
-//  - le routage (api.js) depuis le 19/11 : une lenteur ne fait plus rien
-//    changer (le forfait du relais de Sofia ne peut pas porter les VODs) ;
-//    relais principal en panne → Sofia pour les directs et les VODs, puis
-//    le Worker si Sofia l'est aussi ; retour au relais principal, sauf pour
-//    la source « bg » ;
-//  - l'app TV LG et le multi-live branchés de la même façon
-//    (webos/src/watch.js, multi.js), l'avis « relais lent » retiré,
-//    SITE_VERSION, les nouveautés et la version de l'app TV.
-// api.js et player.js sont importés avec un faux navigateur (window,
-// localStorage) et un faux fetch : aucune requête ne part.
-// Lancer : node tools/slow-relay-check.mjs (Node 22 ou plus).
+// node tools/slow-relay-check.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  MIN_SEGMENT_S, SLOW_RATIO, SLOW_STREAK, SlowRelayWatch, fragTiming, isSlowSegment, slowMeasure, slowRelayLine,
+  MIN_SEGMENT_S,
+  SLOW_RATIO,
+  SLOW_STREAK,
+  SlowRelayWatch,
+  fragTiming,
+  isSlowSegment,
+  slowMeasure,
+  slowRelayLine,
 } from '../public/assets/js/slowrelay.js'
 
 const ROOT = new URL('../', import.meta.url)
@@ -28,8 +18,8 @@ const read = (path) => readFileSync(new URL(path, ROOT), 'utf8')
 
 const RELAY = 'https://relais.mxfia19.duckdns.org'
 const SOFIA = 'https://bg.twitchunblock.tech'
-const WORKER = 'https://test2.kurzmathis4.workers.dev'
-const FALLBACK = 'https://test2-fallback.vxcraftmanpetit.workers.dev'
+const WORKER = 'https://unblock.emilioaguirre.dev'
+const FALLBACK = 'https://backup.example.workers.dev'
 const VOD_PLAYLIST = 'https://d1m7jfoe9zdc1j.cloudfront.net/abc_chaine_123_456/1080p60/index-dvr.m3u8'
 const proxied = (base, target = VOD_PLAYLIST, vod = true) => `${base}/api/proxy?url=${encodeURIComponent(target)}&isVod=${vod}`
 const vodLinks = (base) => ({
@@ -39,36 +29,49 @@ const vodLinks = (base) => ({
 })
 const originsOf = (links) => [...new Set(Object.values(links).map((u) => new URL(u).origin))]
 
-// ── Faux navigateur, avant d'importer api.js et player.js ─────────────────
+// set before api.js and player.js are imported
 const storage = new Map()
 globalThis.localStorage = {
   getItem: (k) => (storage.has(k) ? storage.get(k) : null),
-  setItem: (k, v) => { storage.set(k, String(v)) },
-  removeItem: (k) => { storage.delete(k) },
+  setItem: (k, v) => {
+    storage.set(k, String(v))
+  },
+  removeItem: (k) => {
+    storage.delete(k)
+  },
   key: (i) => [...storage.keys()][i] ?? null,
-  get length() { return storage.size },
+  get length() {
+    return storage.size
+  },
 }
-globalThis.window = { addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true } }
+globalThis.window = {
+  TU_CONFIG: { fallbackApiUrls: [FALLBACK] },
+  addEventListener() {},
+  removeEventListener() {},
+  dispatchEvent() {
+    return true
+  },
+}
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 globalThis.fetch = async (input) => {
   const url = new URL(String(input))
   if (url.pathname === '/health') return json({ relay: 'ok' })
-  // Source « bg » interrogée directement : pas de direct depuis Sofia ici.
   if (url.origin === SOFIA && url.pathname === '/api/get-live') return json({ error: 'Twitch unavailable from this server' }, 404)
-  // Un Worker : ses liens passent par lui (workerOrigin), comme worker.js.
-  if (url.pathname === '/api/get-m3u8' || url.pathname === '/api/recover-resolve') return json({ links: vodLinks(url.origin), variants: {} })
+  if (url.pathname === '/api/get-m3u8' || url.pathname === '/api/recover-resolve')
+    return json({ links: vodLinks(url.origin), variants: {} })
   if (url.pathname === '/api/get-live') {
-    return json({ links: { Auto: proxied(url.origin, 'https://usher.ttvnw.net/api/channel/hls/chaine.m3u8', false) }, variants: {}, source: 'twitch' })
+    return json({
+      links: { Auto: proxied(url.origin, 'https://usher.ttvnw.net/api/channel/hls/chaine.m3u8', false) },
+      variants: {},
+      source: 'twitch',
+    })
   }
   return json({ error: 'inattendu' }, 500)
 }
-// Délai « relais lent » laissé sur l'appareil par la version d'avant le
-// 19/11 : api.js l'efface en se chargeant.
 storage.set('tu_relay_slow', String(Date.now() + 30 * 60_000))
 const api = await import('../public/assets/js/api.js')
 const { Player, failedProxy } = await import('../public/assets/js/player.js')
 
-// ── slowrelay.js : la détection ───────────────────────────────────────────
 const seg = (loadMs, durationS = 10, extra = {}) => ({ vod: true, relay: true, loadMs, durationS, bytes: 9.4e6, ...extra })
 
 test('seuil : plus lent que sa durée (1,0×), strictement', () => {
@@ -82,8 +85,7 @@ test('seuil : plus lent que sa durée (1,0×), strictement', () => {
 })
 
 test('mesures du 18/11 : 9,4 Mo de 1080p60 pour 10 s de vidéo', () => {
-  // Durée de chargement à un débit donné (Mb/s).
-  const at = (mbps) => (9.4e6 * 8) / (mbps * 1e6) * 1000
+  const at = (mbps) => ((9.4e6 * 8) / (mbps * 1e6)) * 1000
   assert.equal(isSlowSegment(at(0.7), 10), true, 'relais saturé (0,7 Mb/s) : 107 s pour 10 s')
   assert.equal(isSlowSegment(at(4.6), 10), true, 'relais déjà chargé (4,6 Mb/s) : 16 s pour 10 s')
   assert.equal(isSlowSegment(at(8.3), 10), false, 'relais de Sofia (8,3 Mb/s) : 9 s pour 10 s')
@@ -103,8 +105,10 @@ test('deux segments lents de suite, pas un seul ni deux séparés par un rapide'
   assert.equal(m.bytes, 18.8e6)
   assert.ok(Math.abs(m.mbps - 0.701) < 0.01, `débit ${m.mbps}`)
   assert.ok(Math.abs(m.ratio - 10.72) < 0.01)
-  assert.deepEqual(m.each.map((r) => r.toFixed(2)), ['10.70', '10.74'])
-  // Le compte repart de zéro après un verdict.
+  assert.deepEqual(
+    m.each.map((r) => r.toFixed(2)),
+    ['10.70', '10.74'],
+  )
   assert.equal(w.note(seg(50_000)), null)
   assert.ok(w.note(seg(50_000)))
 })
@@ -115,7 +119,6 @@ test('VOD seulement, relais principal seulement : sinon rien, et le compte repar
   assert.equal(w.note(seg(107_000, 10, { vod: false })), null, 'direct, deux de suite : toujours rien')
   assert.equal(w.note(seg(107_000, 10, { relay: false })), null, 'Sofia ou un Worker')
   assert.equal(w.note(seg(107_000, 10, { relay: false })), null)
-  // Un segment venu d'ailleurs coupe la suite.
   assert.equal(w.note(seg(107_000)), null)
   assert.equal(w.note(seg(107_000, 10, { relay: false })), null)
   assert.equal(w.note(seg(107_000)), null, 'la suite a été coupée')
@@ -151,16 +154,26 @@ test('fragTiming : statistiques de hls.js (FRAG_LOADED)', () => {
 })
 
 test('ligne du journal : la mesure, ce qui en est fait, aucune adresse, moins de 300 caractères', () => {
-  const m = slowMeasure([{ loadMs: 107_000, durationS: 10, bytes: 9.4e6 }, { loadMs: 107_400, durationS: 10, bytes: 9.4e6 }])
+  const m = slowMeasure([
+    { loadMs: 107_000, durationS: 10, bytes: 9.4e6 },
+    { loadMs: 107_400, durationS: 10, bytes: 9.4e6 },
+  ])
   const line = slowRelayLine(m, 'la VOD reste sur le relais (Sofia seulement en cas de panne)')
-  assert.match(line, /^relais lent \(VOD\) : 2 segments de suite plus lents que leur durée, 18\.8 Mo en 214\.4 s pour 20\.0 s de vidéo \(0\.7 Mb\/s, ×10\.7 ×10\.7\) ; la VOD reste sur le relais/)
+  assert.match(
+    line,
+    /^relais lent \(VOD\) : 2 segments de suite plus lents que leur durée, 18\.8 Mo en 214\.4 s pour 20\.0 s de vidéo \(0\.7 Mb\/s, ×10\.7 ×10\.7\) ; la VOD reste sur le relais/,
+  )
   assert.doesNotMatch(line, /https?:|\/api\/|sslip|duckdns|token|sig=/i)
   assert.ok(`TV ${line}`.length <= 300, `${line.length} caractères (le journal coupe à 300)`)
-  const unknown = slowRelayLine(slowMeasure([{ loadMs: 3000, durationS: 2 }, { loadMs: 2500, durationS: 2 }]))
+  const unknown = slowRelayLine(
+    slowMeasure([
+      { loadMs: 3000, durationS: 2 },
+      { loadMs: 2500, durationS: 2 },
+    ]),
+  )
   assert.equal(unknown, 'relais lent (VOD) : 2 segments de suite plus lents que leur durée, 5.5 s pour 4.0 s de vidéo (×1.5 ×1.3)')
 })
 
-// ── player.js : guet et bascule ───────────────────────────────────────────
 const frag = (base, loadMs, durationS = 10) => ({
   url: proxied(base, VOD_PLAYLIST.replace('index-dvr.m3u8', '123.ts')),
   duration: durationS,
@@ -189,13 +202,9 @@ test('noteRelaySpeed : rien pour un direct, ni par Sofia ou un Worker, ni après
   hit(base(), frag(SOFIA, 107_000))
   hit(base(), frag(WORKER, 107_000))
   hit(base(), frag(FALLBACK, 107_000))
-  // Bascule faite (moveRelay) : les adresses notées avec le relais partent
-  // vers Sofia, une lenteur n'est plus la sienne.
   hit({ ...base(), relayMove: { token: 1, from: RELAY, to: SOFIA } }, frag(RELAY, 107_000), 1)
-  // Clip ou lecteur sans gestionnaire : rien non plus.
   hit({ ...base(), o: {} }, frag(RELAY, 107_000))
   assert.equal(seen.length, 0)
-  // Bascule d'une instance précédente (autre jeton) : le guet reprend.
   hit({ ...base(), relayMove: { token: 1, from: RELAY, to: SOFIA } }, frag(RELAY, 107_000), 2)
   assert.equal(seen.length, 2)
 })
@@ -203,8 +212,21 @@ test('noteRelaySpeed : rien pour un direct, ni par Sofia ou un Worker, ni après
 test('moveRelay : nouveaux liens, requêtes de l’instance vers Sofia, sans nouvelle instance', async () => {
   const swapped = []
   const make = (extra = {}) => ({
-    hls: {}, quality: '1080p60', attachToken: 7, unplayable: new Set(['720p60']), health: { c: {}, add(n) { this.c[n] = (this.c[n] || 0) + 1 } },
-    links: vodLinks(RELAY), swapLinks(links) { swapped.push(links) }, ...extra,
+    hls: {},
+    quality: '1080p60',
+    attachToken: 7,
+    unplayable: new Set(['720p60']),
+    health: {
+      c: {},
+      add(n) {
+        this.c[n] = (this.c[n] || 0) + 1
+      },
+    },
+    links: vodLinks(RELAY),
+    swapLinks(links) {
+      swapped.push(links)
+    },
+    ...extra,
   })
   const p = make()
   const sofia = vodLinks(SOFIA)
@@ -214,8 +236,6 @@ test('moveRelay : nouveaux liens, requêtes de l’instance vers Sofia, sans nou
   assert.deepEqual(Object.keys(p.links), ['1080p60', 'Auto'], 'sans les qualités déjà écartées pour leur codec')
   assert.deepEqual(originsOf(p.links), [SOFIA])
   assert.equal(p.health.c.swap, 1)
-  // Sans hls.js (HLS natif) ou sans la qualité jouée : swapLinks, hors de
-  // l'événement de hls.js (au tour suivant), pour la même lecture seulement.
   Player.prototype.moveRelay.call(make({ hls: null }), sofia, RELAY, SOFIA)
   Player.prototype.moveRelay.call(make({ quality: '480p30' }), sofia, RELAY, SOFIA)
   Player.prototype.moveRelay.call(make(), sofia, RELAY, null)
@@ -235,7 +255,6 @@ test('failedProxy : le relais de Sofia suit les règles du relais du VPS', () =>
   assert.equal(failedProxy(err(SOFIA, 502)), SOFIA, 'panne')
   assert.equal(failedProxy(err(SOFIA, 404)), null, 'segment introuvable : pas une panne')
   assert.equal(failedProxy(err(SOFIA, 410)), null)
-  // Inchangé pour les autres.
   assert.equal(failedProxy(err(RELAY, 0)), RELAY)
   assert.equal(failedProxy(err(RELAY, 503)), RELAY)
   assert.equal(failedProxy(err(RELAY, 404)), null)
@@ -245,7 +264,6 @@ test('failedProxy : le relais de Sofia suit les règles du relais du VPS', () =>
   assert.equal(failedProxy({ context: { url: proxied(SOFIA) }, response: { code: 0 } }), SOFIA, 'playlist')
 })
 
-// ── api.js : routage ──────────────────────────────────────────────────────
 test('relais de Sofia : seulement derrière le relais officiel', () => {
   assert.equal(api.RELAY_BASE, RELAY)
   assert.equal(api.SOFIA_BASE, SOFIA)
@@ -253,7 +271,6 @@ test('relais de Sofia : seulement derrière le relais officiel', () => {
   assert.equal(api.vpsRelayOf(proxied(SOFIA)), SOFIA)
   assert.equal(api.vpsRelayOf(proxied(WORKER)), null)
   assert.equal(api.vpsRelayOf('pas une adresse'), null)
-  // proxyBaseOf ne connaît pas Sofia : les règles du direct « bg » restent.
   assert.equal(api.proxyBaseOf(proxied(SOFIA)), null)
   assert.equal(api.directUrl(proxied(SOFIA)), VOD_PLAYLIST, 'adresse d’origine, pour la sonde du son')
 })
@@ -284,8 +301,7 @@ test('retour au relais principal : depuis un Worker ou Sofia, sauf la source « 
 })
 
 test('relais principal en panne : directs et VODs par Sofia, pas par un Worker', async (t) => {
-  // Le guet de /health (watchRelayBack) part à 30 s : minuterie simulée, pour
-  // qu'il ne tourne pas après les tests.
+  // fake timers, or the watch on /health would go on after the tests
   t.mock.timers.enable({ apis: ['setTimeout'] })
   try {
     assert.equal(api.markWorkerDown(RELAY), true)
@@ -325,22 +341,41 @@ test('fin des pannes (2 min) : tout revient au relais principal', async (t) => {
   }
 })
 
-// ── App TV et multi-live branchés ────────────────────────────────────────
 test('app TV : lenteur notée sans bascule, Sofia pour les pannes, retour au relais', () => {
   for (const file of ['webos/src/watch.js']) {
     const src = read(file)
     assert.match(src, /onSlowRelay: \(m\) => slowRelay\(m\)/, `${file} : gestionnaire du lecteur`)
-    assert.match(src, /slowRelayLine\(m, 'la VOD reste sur le relais \(Sofia seulement en cas de panne\)'\)/, `${file} : lenteur notée au journal`)
+    assert.match(
+      src,
+      /slowRelayLine\(m, 'la VOD reste sur le relais \(Sofia seulement en cas de panne\)'\)/,
+      `${file} : lenteur notée au journal`,
+    )
     assert.match(src, /w\.slowNoted = true/, `${file} : une fois par VOD`)
     assert.doesNotMatch(src, /markRelaySlow|toSofia|moveRelay\(|relay_slow/, `${file} : plus de bascule ni d’avis`)
-    assert.match(src, /base === api\.RELAY_BASE && w\.links && api\.markWorkerDown\(base\)[\s\S]{0,500}api\.withoutRelay\(w\.links\)/, `${file} : relais en panne → son secours`)
+    assert.match(
+      src,
+      /base === api\.RELAY_BASE && w\.links && api\.markWorkerDown\(base\)[\s\S]{0,500}api\.withoutRelay\(w\.links\)/,
+      `${file} : relais en panne → son secours`,
+    )
     assert.match(src, /api\.relayFallback\(\) === api\.SOFIA_BASE \? 'le relais de Sofia' : 'le Worker'/, `${file} : le journal dit par où`)
-    assert.match(src, /base === api\.SOFIA_BASE && \(w\.kind === 'vod' \|\| !api\.isRelaySource\(w\.source\)\) && w\.links && api\.markWorkerDown\(base\)[\s\S]{0,400}api\.withoutSofia\(w\.links\)/, `${file} : Sofia en panne → Worker, sauf la source bg`)
-    assert.match(src, /api\.backToRelay\(w\.links, \{ keepSofia: w\.kind === 'live' && api\.isRelaySource\(w\.source\) \}\)/, `${file} : retour au relais, sauf la source bg`)
+    assert.match(
+      src,
+      /base === api\.SOFIA_BASE && \(w\.kind === 'vod' \|\| !api\.isRelaySource\(w\.source\)\) && w\.links && api\.markWorkerDown\(base\)[\s\S]{0,400}api\.withoutSofia\(w\.links\)/,
+      `${file} : Sofia en panne → Worker, sauf la source bg`,
+    )
+    assert.match(
+      src,
+      /api\.backToRelay\(w\.links, \{ keepSofia: w\.kind === 'live' && api\.isRelaySource\(w\.source\) \}\)/,
+      `${file} : retour au relais, sauf la source bg`,
+    )
     assert.match(src, /if \(w\.relayReturns > 2 && !vodOnSofia\) return/, `${file} : une VOD sur Sofia revient toujours`)
   }
   const multi = read('public/assets/js/multi.js')
-  assert.match(multi, /tile\.viaWorker = Boolean\(api\.RELAY_BASE\) && via !== null && via !== api\.RELAY_BASE && !api\.isRelaySource\(res\.source\)/, 'multi-live : un direct sur Sofia repart au retour du relais')
+  assert.match(
+    multi,
+    /tile\.viaWorker = Boolean\(api\.RELAY_BASE\) && via !== null && via !== api\.RELAY_BASE && !api\.isRelaySource\(res\.source\)/,
+    'multi-live : un direct sur Sofia repart au retour du relais',
+  )
   assert.match(multi, /api\.backToRelay\(tile\.vodLinks\)/, 'multi-live : VODs ramenées au relais')
   assert.match(multi, /down === api\.SOFIA_BASE && !api\.isRelaySource\(tile\.source\)/, 'multi-live : Sofia en panne → Worker, sauf bg')
 })
@@ -360,7 +395,6 @@ test('avis « relais lent » retiré des cinq langues, nouveautés 2026.11.19a, 
     assert.equal(entry[0].items[l]?.length, 2, l)
     for (const item of entry[0].items[l]) assert.ok(item.length > 50, l)
   }
-  // 0.4.2 au moins : les versions suivantes de l'app TV gardent ce routage.
   const [maj, min, pat] = JSON.parse(read('webos/appinfo.json')).version.split('.').map(Number)
   assert.ok(maj > 0 || min > 4 || (min === 4 && pat >= 2), 'app TV 0.4.2 ou plus')
 })

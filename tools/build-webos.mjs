@@ -1,38 +1,19 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Fabrique l'app TV LG (webOS) dans build/webos/ (ignoré par git) :
-//    build/webos/app/        l'app : index.html, app.js, app.css, config.js,
-//                            vendor/hls.min.js, appinfo.json, icônes
-//    build/webos/*.ipk       le paquet (avec --package)
-//    build/tizen/            l'app pour Samsung, et son .wgt à signer (--tizen)
-//    public/tv/              la même app sur le site, pour le navigateur de
-//                            n'importe quelle TV (--site ; à enregistrer)
-//    build/webos/com.mxfia19.twitchunblock.manifest.json, apps.json
-//                            manifeste et dépôt de la Homebrew Channel
-//
-//  app.js : webos/src/main.js et les modules du site qu'il importe
-//  (public/assets/js : api, player, chat, i18n, store, util…), réunis par
-//  esbuild en un seul script classique — une app installée tourne depuis
-//  file://, où webOS refuse les modules ES — et réécrits pour Chromium 79
-//  (webOS 6). hls.js est la version du site (player.js : adresse et
-//  empreinte SRI), téléchargée une fois puis gardée dans build/cache/.
-//
-//  node tools/build-webos.mjs [--package] [options]
-//    --package              crée aussi l'IPK (ares-package) et les manifestes
-//    --tizen                crée aussi le .wgt de Samsung, sans signature
-//    --site                 refait public/tv/
-//    --esbuild <dossier>    paquet esbuild (sinon $ESBUILD_DIR, puis celui
-//                           de npm install -g esbuild@0.28.2)
-//    --ares <fichier>       ares-package.js de @webos-tools/cli (sinon
-//                           $ARES_PACKAGE, puis npm install -g @webos-tools/cli@3.2.6)
-//    --release-base <url>   adresse des fichiers de la release
-//                           (…/releases/download/webos-v<version>)
-//    --no-minify            app.js lisible (débogage avec ares-inspect)
-//  Node 22 ou plus.
-// ═══════════════════════════════════════════════════════════════════════════
+// node tools/build-webos.mjs [--package] [--tizen] [--site] builds the TV app in build/webos/
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -48,12 +29,14 @@ const TIZEN = join(ROOT, 'build', 'tizen')
 const SITE = join(ROOT, 'public', 'tv')
 const REPO = process.env.GITHUB_REPOSITORY || 'TwitchUnblock/TwitchUnblock-Web'
 const MANIFEST = 'com.mxfia19.twitchunblock.manifest.json'
-/** Nom fixe du paquet dans la release (liens du README). */
 const RELEASE_IPK = 'twitchunblock-webos.ipk'
 
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(name)
-const option = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined }
+const option = (name) => {
+  const i = args.indexOf(name)
+  return i >= 0 ? args[i + 1] : undefined
+}
 
 function fail(msg) {
   console.error(`✗ ${msg}`)
@@ -62,25 +45,26 @@ function fail(msg) {
 }
 const step = (msg) => console.log(`• ${msg}`)
 
-// ── appinfo.json et icônes ─────────────────────────────────────────────────
-// Champs obligatoires, version x.y.z (sans zéro devant), page de départ,
-// icônes PNG de 80 × 80 et 130 × 130.
 function readAppInfo() {
   const info = JSON.parse(readFileSync(join(WEBOS, 'appinfo.json'), 'utf8'))
   for (const k of ['id', 'version', 'type', 'main', 'title', 'icon', 'largeIcon']) if (!info[k]) fail(`appinfo.json : champ ${k} manquant`)
   if (info.type !== 'web') fail('appinfo.json : type doit valoir web')
-  if (!/^(0|[1-9]\d{0,8})(\.(0|[1-9]\d{0,8})){2}$/.test(info.version)) fail(`appinfo.json : version ${info.version}, trois nombres sans zéro devant`)
+  if (!/^(0|[1-9]\d{0,8})(\.(0|[1-9]\d{0,8})){2}$/.test(info.version))
+    fail(`appinfo.json : version ${info.version}, trois nombres sans zéro devant`)
   if (info.main !== 'index.html') fail('appinfo.json : main doit valoir index.html (page de webos/src)')
-  for (const [k, size] of [['icon', 80], ['largeIcon', 130]]) {
+  for (const [k, size] of [
+    ['icon', 80],
+    ['largeIcon', 130],
+  ]) {
     const png = readFileSync(join(WEBOS, info[k]))
     const w = png.readUInt32BE(16)
     const h = png.readUInt32BE(20)
-    if (png.toString('latin1', 1, 4) !== 'PNG' || w !== size || h !== size) fail(`${info[k]} : PNG de ${size} × ${size} attendu (${w} × ${h})`)
+    if (png.toString('latin1', 1, 4) !== 'PNG' || w !== size || h !== size)
+      fail(`${info[k]} : PNG de ${size} × ${size} attendu (${w} × ${h})`)
   }
   return info
 }
 
-// ── hls.js : la version et l'empreinte du site ─────────────────────────────
 async function vendorHls() {
   const player = readFileSync(join(ROOT, 'public/assets/js/player.js'), 'utf8')
   const integrity = /HLS_INTEGRITY = '(sha384-[A-Za-z0-9+/=]+)'/.exec(player)?.[1]
@@ -101,20 +85,21 @@ async function vendorHls() {
   }
   mkdirSync(join(APP, 'vendor'), { recursive: true })
   writeFileSync(join(APP, 'vendor/hls.min.js'), code)
-  // Licence Apache 2.0 de hls.js, jointe au paquet.
   const license = join(CACHE, `hls.js@${version}.LICENSE`)
   if (!existsSync(license)) {
     const res = await fetch(`https://cdn.jsdelivr.net/npm/hls.js@${version}/LICENSE`).catch(() => null)
     if (res?.ok) writeFileSync(license, Buffer.from(await res.arrayBuffer()))
   }
-  writeFileSync(join(APP, 'vendor/hls.js-LICENSE.txt'), existsSync(license) ? readFileSync(license)
-    : `hls.js ${version} — Apache License 2.0 — https://github.com/video-dev/hls.js/blob/v${version}/LICENSE\n`)
+  writeFileSync(
+    join(APP, 'vendor/hls.js-LICENSE.txt'),
+    existsSync(license)
+      ? readFileSync(license)
+      : `hls.js ${version} — Apache License 2.0 — https://github.com/video-dev/hls.js/blob/v${version}/LICENSE\n`,
+  )
   return version
 }
 
-// ── esbuild ────────────────────────────────────────────────────────────────
 let globalRoot
-/** Dossier des paquets installés avec npm install --global. */
 function npmRoot() {
   if (globalRoot === undefined) {
     const r = spawnSync('npm', ['root', '-g'], { encoding: 'utf8', shell: process.platform === 'win32' })
@@ -145,28 +130,34 @@ async function bundle(info) {
   const esbuild = await loadEsbuild()
   const minify = !flag('--no-minify')
   const common = { bundle: true, target: 'chrome79', charset: 'utf8', legalComments: 'none', logLevel: 'silent', minify }
-  const js = await esbuild.build({
-    ...common,
-    entryPoints: [join(SRC, 'main.js')],
-    outfile: join(APP, 'app.js'),
-    format: 'iife',
-    define: { TU_TV_VERSION: JSON.stringify(info.version), TU_TV_BUILD: JSON.stringify(flag('--site') ? '' : gitSha()) },
-  }).catch((e) => fail(`esbuild (app.js) : ${e.message}`))
-  const css = await esbuild.build({ ...common, entryPoints: [join(SRC, 'app.css')], external: ['fonts/*'], outfile: join(APP, 'app.css') })
+  const js = await esbuild
+    .build({
+      ...common,
+      entryPoints: [join(SRC, 'main.js')],
+      outfile: join(APP, 'app.js'),
+      format: 'iife',
+      define: { TU_TV_VERSION: JSON.stringify(info.version), TU_TV_BUILD: JSON.stringify(flag('--site') ? '' : gitSha()) },
+    })
+    .catch((e) => fail(`esbuild (app.js) : ${e.message}`))
+  const css = await esbuild
+    .build({ ...common, entryPoints: [join(SRC, 'app.css')], external: ['fonts/*'], outfile: join(APP, 'app.css') })
     .catch((e) => fail(`esbuild (app.css) : ${e.message}`))
   const warnings = [...js.warnings, ...css.warnings]
   if (warnings.length) {
     for (const w of warnings) console.error(`  ${w.location?.file ?? ''}:${w.location?.line ?? ''} ${w.text}`)
     fail(`esbuild : ${warnings.length} avertissement(s)`)
   }
-  // Un script classique, lisible tel quel par un moteur de TV.
+  // an installed app runs from file://, where webOS refuses ES modules
   const code = readFileSync(join(APP, 'app.js'), 'utf8')
-  try { new vm.Script(code, { filename: 'app.js' }) } catch (e) { fail(`app.js illisible : ${e.message}`) }
+  try {
+    new vm.Script(code, { filename: 'app.js' })
+  } catch (e) {
+    fail(`app.js illisible : ${e.message}`)
+  }
   if (/\bimport\s*\(|\bimport\.meta\b|^\s*(import|export)\s/m.test(code)) fail('app.js contient encore un import ou un export')
   return { js: statSync(join(APP, 'app.js')).size, css: statSync(join(APP, 'app.css')).size }
 }
 
-// ── ares-package ───────────────────────────────────────────────────────────
 function aresCommand() {
   const explicit = [option('--ares'), process.env.ARES_PACKAGE].filter(Boolean).map((p) => resolve(p))
   for (const item of [...explicit, () => npmRoot() && join(npmRoot(), '@webos-tools', 'cli', 'bin', 'ares-package.js')]) {
@@ -195,10 +186,6 @@ function packageApp(info) {
   return ipk
 }
 
-/** Manifeste de la Homebrew Channel (même forme que ceux de
- *  repo.webosbrew.org) et dépôt à une seule app : la Homebrew Channel lit
- *  `packages`, prend le manifeste en ligne (`manifest`), télécharge
- *  `ipkUrl` et vérifie `ipkHash.sha256` avant d'installer. */
 function homebrew(info, ipk) {
   const data = readFileSync(ipk)
   const base = (option('--release-base') || `https://github.com/${REPO}/releases/download/webos-v${info.version}`).replace(/\/+$/, '')
@@ -219,25 +206,25 @@ function homebrew(info, ipk) {
   }
   const repo = {
     paging: { page: 1, count: 1, maxPage: 1, itemsTotal: 1, prevUrl: null, nextUrl: null },
-    packages: [{
-      id: info.id,
-      title: info.title,
-      iconUri,
-      manifestUrl: `${base}/${MANIFEST}`,
-      manifest,
-      pool: 'main',
-      requirements: { webosRelease: '>=6.0' },
-      shortDescription: description,
-    }],
+    packages: [
+      {
+        id: info.id,
+        title: info.title,
+        iconUri,
+        manifestUrl: `${base}/${MANIFEST}`,
+        manifest,
+        pool: 'main',
+        requirements: { webosRelease: '>=6.0' },
+        shortDescription: description,
+      },
+    ],
   }
   writeFileSync(join(OUT, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`)
   writeFileSync(join(OUT, 'apps.json'), `${JSON.stringify(repo, null, 2)}\n`)
   return manifest
 }
 
-// ── Samsung (Tizen) ────────────────────────────────────────────────────────
-// Un .wgt est un zip avec config.xml. Une TV n'accepte que celui signé avec
-// un certificat Samsung à son nom : à faire chez soi (docs/tv.md).
+// a TV only takes a .wgt signed with a Samsung certificate in its name
 function tizenApp(info) {
   rmSync(TIZEN, { recursive: true, force: true })
   cpSync(APP, join(TIZEN, 'app'), { recursive: true })
@@ -250,25 +237,30 @@ function tizenApp(info) {
   return wgt
 }
 
-// ── Le site (/tv/) ─────────────────────────────────────────────────────────
-// Polices, hls.js et config.js sont ceux du site. La page reçoit sa CSP :
-// son script en ligne et les onerror des images y sont par leur empreinte.
+// the CSP allows the inline script and the images' onerror by their hash
 function siteApp() {
   rmSync(SITE, { recursive: true, force: true })
   mkdirSync(SITE, { recursive: true })
   for (const f of ['app.js', 'config.js', info.icon, info.largeIcon]) copyFileSync(join(APP, f), join(SITE, f))
   writeFileSync(join(SITE, 'app.css'), readFileSync(join(APP, 'app.css'), 'utf8').replaceAll('fonts/', '/assets/vendor/'))
-  const page = readFileSync(join(APP, 'index.html'), 'utf8')
-    .replace("['config.js', 'vendor/hls.min.js', 'app.js']", "['/config.js', 'config.js', '/assets/vendor/hls.min.js', 'app.js']")
+  const page = readFileSync(join(APP, 'index.html'), 'utf8').replace(
+    "['config.js', 'vendor/hls.min.js', 'app.js']",
+    "['/config.js', 'config.js', '/assets/vendor/hls.min.js', 'app.js']",
+  )
   const sha = (text) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`
   const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => sha(m[1]))
   const code = readFileSync(join(APP, 'app.js'), 'utf8')
   const handlers = [...new Set([...code.matchAll(/ on[a-z]+="([^"$]*)"/g)].map((m) => m[1]))].sort().map(sha)
   const csp = `script-src 'self' ${[...scripts, "'unsafe-hashes'", ...handlers].join(' ')}; worker-src 'self' blob:; object-src 'none'; base-uri 'none'`
-  writeFileSync(join(SITE, 'index.html'), page.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${csp}">\n  <meta name="robots" content="noindex">`))
+  writeFileSync(
+    join(SITE, 'index.html'),
+    page.replace(
+      '<meta charset="utf-8">',
+      `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${csp}">\n  <meta name="robots" content="noindex">`,
+    ),
+  )
 }
 
-// ── Fabrication ────────────────────────────────────────────────────────────
 const info = readAppInfo()
 step(`${info.id} ${info.version}`)
 rmSync(APP, { recursive: true, force: true })
@@ -276,13 +268,17 @@ mkdirSync(APP, { recursive: true })
 for (const f of ['appinfo.json', info.icon, info.largeIcon]) copyFileSync(join(WEBOS, f), join(APP, f))
 for (const f of ['index.html', 'config.js']) copyFileSync(join(SRC, f), join(APP, f))
 mkdirSync(join(APP, 'fonts'), { recursive: true })
-for (const f of ['Allo-latin.woff2', 'Allo-cyrillic.woff2', 'Allo-LICENSE.txt']) copyFileSync(join(ROOT, 'public/assets/vendor', f), join(APP, 'fonts', f))
+for (const f of ['Allo-latin.woff2', 'Allo-cyrillic.woff2', 'Allo-LICENSE.txt'])
+  copyFileSync(join(ROOT, 'public/assets/vendor', f), join(APP, 'fonts', f))
 const hls = await vendorHls()
 step(`hls.js ${hls} : vendor/hls.min.js (empreinte vérifiée)`)
 const size = await bundle(info)
 step(`app.js ${(size.js / 1024).toFixed(0)} Ko, app.css ${(size.css / 1024).toFixed(0)} Ko (esbuild, chrome79)`)
 if (flag('--tizen')) step(`${tizenApp(info).slice(ROOT.length + 1)} : à signer`)
-if (flag('--site')) { siteApp(); step('public/tv/ refait') }
+if (flag('--site')) {
+  siteApp()
+  step('public/tv/ refait')
+}
 if (flag('--package')) {
   const ipk = packageApp(info)
   const m = homebrew(info, ipk)

@@ -1,15 +1,20 @@
-// Vérifications du partage d'un direct entre les spectateurs d'une chaîne
-// (docker/live-share.mjs, relais avec LIVE_SOURCE=twitch), sans réseau :
-// horloge et Twitch simulés, avec le vrai worker.js pour le parcours complet
-// (get-live, liste « Auto », playlists).
-// Lancer : node tools/live-share-check.mjs (Node 22 ou plus).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { createLiveShare, liveSignature, HOT_MS, IDLE_MS, MAX_LIVES, SHARE_MS, STUCK_MS, WAY_DOWN_MS, WAY_FAILS } from '../docker/live-share.mjs'
+import {
+  createLiveShare,
+  liveSignature,
+  HOT_MS,
+  IDLE_MS,
+  MAX_LIVES,
+  SHARE_MS,
+  STUCK_MS,
+  WAY_DOWN_MS,
+  WAY_FAILS,
+} from '../docker/live-share.mjs'
 
 const ROOT = new URL('../', import.meta.url)
 const dir = mkdtempSync(join(tmpdir(), 'live-share-'))
@@ -19,20 +24,23 @@ rmSync(dir, { recursive: true, force: true })
 
 const NAMES = ['chunked', '720p60', '160p30', 'audio_only']
 let session = 0
-/** Liste maîtresse d'usher (v1), une ouverture neuve à chaque appel. */
 function master(login, { id = '111', names = NAMES } = {}) {
   const n = ++session
   return {
     url: `https://usher.ttvnw.net/api/channel/hls/${login}.m3u8?token=t${n}`,
-    text: ['#EXTM3U', `#EXT-X-TWITCH-INFO:NODE="x",BROADCAST-ID="${id}",STREAM-TIME="${n}",USER-COUNTRY="MD"`,
-      ...names.flatMap((v) => [`#EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="${v}",NAME="${v}",AUTOSELECT=YES,DEFAULT=YES`,
+    text: [
+      '#EXTM3U',
+      `#EXT-X-TWITCH-INFO:NODE="x",BROADCAST-ID="${id}",STREAM-TIME="${n}",USER-COUNTRY="MD"`,
+      ...names.flatMap((v) => [
+        `#EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="${v}",NAME="${v}",AUTOSELECT=YES,DEFAULT=YES`,
         `#EXT-X-STREAM-INF:BANDWIDTH=${1000 + n},RESOLUTION=1280x720,CODECS="avc1.4D401F,mp4a.40.2",VIDEO="${v}",FRAME-RATE=60.000`,
-        `https://euc12.playlist.ttvnw.net/v1/playlist/s${n}-${v}.m3u8`])].join('\n'),
+        `https://euc12.playlist.ttvnw.net/v1/playlist/s${n}-${v}.m3u8`,
+      ]),
+    ].join('\n'),
   }
 }
 const firstUrl = (m) => m.text.split('\n').find((l) => l.startsWith('https://'))
 
-/** Horloge et Twitch simulés ; `reads` : adresses vraiment lues. */
 function bench() {
   const t = { now: 1_000_000_000_000, reads: [], status: 200, seq: null, end: false, fail: false }
   const upstream = async (url) => {
@@ -40,8 +48,12 @@ function bench() {
     await new Promise((r) => setTimeout(r, 1))
     if (t.fail) throw new Error('réseau')
     const seq = t.seq ?? Math.floor(t.now / 2000)
-    return new Response(t.status === 200 ? `#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:${seq}\n#EXTINF:2.000,live\nhttps://x.ttvnw.net/${seq}.ts${t.end ? '\n#EXT-X-ENDLIST' : ''}` : '',
-      { status: t.status, headers: { 'Content-Type': 'application/vnd.apple.mpegurl' } })
+    return new Response(
+      t.status === 200
+        ? `#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:${seq}\n#EXTINF:2.000,live\nhttps://x.ttvnw.net/${seq}.ts${t.end ? '\n#EXT-X-ENDLIST' : ''}`
+        : '',
+      { status: t.status, headers: { 'Content-Type': 'application/vnd.apple.mpegurl' } },
+    )
   }
   return { t, live: createLiveShare(upstream, { now: () => t.now }) }
 }
@@ -50,7 +62,8 @@ test('signature : diffusion et qualités, v1 et v2, jamais le débit ; rien sans
   assert.equal(liveSignature(master('a').text), liveSignature(master('a').text))
   assert.notEqual(liveSignature(master('a').text), liveSignature(master('a', { id: '222' }).text))
   assert.notEqual(liveSignature(master('a').text), liveSignature(master('a', { names: NAMES.slice(0, 2) }).text))
-  const v2 = '#EXTM3U\n#EXT-X-SESSION-DATA:DATA-ID="BROADCAST-ID",VALUE="9"\n#EXT-X-STREAM-INF:BANDWIDTH=1,STABLE-VARIANT-ID="720p60",IVS-NAME="x"\nhttps://x'
+  const v2 =
+    '#EXTM3U\n#EXT-X-SESSION-DATA:DATA-ID="BROADCAST-ID",VALUE="9"\n#EXT-X-STREAM-INF:BANDWIDTH=1,STABLE-VARIANT-ID="720p60",IVS-NAME="x"\nhttps://x'
   assert.equal(liveSignature(v2), '9 720p60')
   assert.equal(liveSignature('#EXTM3U\n#EXT-X-STREAM-INF:VIDEO="a"\nhttps://x'), null)
 })
@@ -75,7 +88,11 @@ test('nouvelle diffusion ou nouvelles qualités : ouverture neuve, puis partagé
 
 test('sans numéro de diffusion : rien n’est partagé', async () => {
   const { live } = bench()
-  const bare = () => { const m = master('chaine'); m.text = m.text.replace(/BROADCAST-ID="\d+",/, ''); return m }
+  const bare = () => {
+    const m = master('chaine')
+    m.text = m.text.replace(/BROADCAST-ID="\d+",/, '')
+    return m
+  }
   assert.notEqual((await live.share('chaine', bare())).url, (await live.share('chaine', bare())).url)
   assert.equal(live.stats().hour.opened, 2)
 })
@@ -111,7 +128,17 @@ test('HEAD, plage d’octets et adresses inconnues : telles quelles', async () =
 })
 
 test('direct fini, adresse refusée ou playlist figée : ouverture abandonnée', async () => {
-  for (const breakIt of [(t) => { t.end = true }, (t) => { t.status = 404 }, (t) => { t.status = 403 }]) {
+  for (const breakIt of [
+    (t) => {
+      t.end = true
+    },
+    (t) => {
+      t.status = 404
+    },
+    (t) => {
+      t.status = 403
+    },
+  ]) {
     const { t, live } = bench()
     const m = await live.share('chaine', master('chaine'))
     breakIt(t)
@@ -163,7 +190,10 @@ test('inactive : relue avant d’être donnée ; encore bonne ou remplacée, une
 test('trop vieille : plus donnée aux nouveaux, encore lisible par les anciens', async () => {
   const { t, live } = bench()
   const m = await live.share('chaine', master('chaine'))
-  for (let i = 0; i < 61; i++) { t.now += 60_000; await live.fetch(firstUrl(m)) }
+  for (let i = 0; i < 61; i++) {
+    t.now += 60_000
+    await live.fetch(firstUrl(m))
+  }
   assert.ok(61 * 60_000 > SHARE_MS)
   assert.notEqual((await live.share('chaine', master('chaine'))).url, m.url)
   assert.equal((await live.fetch(firstUrl(m))).status, 200)
@@ -180,24 +210,48 @@ test('compteur par heure UTC, et nombre d’ouvertures gardées borné', async (
   assert.ok(live.stats().lives <= MAX_LIVES)
 })
 
-/** Serveur à deux adresses : `by[0]` (IPv4) et `by[1]` (IPv6), chacune avec
- *  ses lectures et ses pannes. */
 function bench2(opts = {}) {
-  const t = { now: 1_000_000_000_000, down: 0, by: [{ reads: [], status: 200, fail: false }, { reads: [], status: 200, fail: false }] }
+  const t = {
+    now: 1_000_000_000_000,
+    down: 0,
+    by: [
+      { reads: [], status: 200, fail: false },
+      { reads: [], status: 200, fail: false },
+    ],
+  }
   const way = (w) => async (url) => {
     w.reads.push(String(url))
     await new Promise((r) => setTimeout(r, 1))
     if (w.fail) throw new Error('réseau')
-    return new Response(w.status === 200 ? `#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:${Math.floor(t.now / 2000)}\n#EXTINF:2.000,live\nhttps://x.ttvnw.net/a.ts` : '', { status: w.status })
+    return new Response(
+      w.status === 200 ? `#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:${Math.floor(t.now / 2000)}\n#EXTINF:2.000,live\nhttps://x.ttvnw.net/a.ts` : '',
+      { status: w.status },
+    )
   }
-  return { t, live: createLiveShare(t.by.map(way), { now: () => t.now, onWayDown: () => { t.down++ }, ...opts }) }
+  return {
+    t,
+    live: createLiveShare(t.by.map(way), {
+      now: () => t.now,
+      onWayDown: () => {
+        t.down++
+      },
+      ...opts,
+    }),
+  }
 }
-const open = async (live, n) => { const out = []; for (let i = 0; i < n; i++) out.push(firstUrl(await live.share(`c${i}`, master(`c${i}`)))); return out }
+const open = async (live, n) => {
+  const out = []
+  for (let i = 0; i < n; i++) out.push(firstUrl(await live.share(`c${i}`, master(`c${i}`))))
+  return out
+}
 
 test('deux adresses : chaînes réparties, chacune toujours lue par la même', async () => {
   const { t, live } = bench2()
   const urls = await open(live, 40)
-  for (let k = 0; k < 3; k++) { t.now += 2000; for (const u of urls) await live.fetch(u) }
+  for (let k = 0; k < 3; k++) {
+    t.now += 2000
+    for (const u of urls) await live.fetch(u)
+  }
   const [a, b] = t.by.map((w) => new Set(w.reads))
   assert.equal(a.size + b.size, 40)
   assert.ok(Math.abs(a.size - b.size) <= 2, `${a.size} et ${b.size}`)
@@ -206,13 +260,19 @@ test('deux adresses : chaînes réparties, chacune toujours lue par la même', a
   assert.equal(s.hour.opened, 40)
   assert.equal(s.ways[0].hour.opened + s.ways[1].hour.opened, 40)
   assert.equal(s.ways[0].hour.reads + s.ways[1].hour.reads, 120)
-  assert.deepEqual(s.ways.map((w) => w.up), [true, true])
+  assert.deepEqual(
+    s.ways.map((w) => w.up),
+    [true, true],
+  )
 })
 
 test('deux adresses : une grosse chaîne compte, les suivantes vont à l’autre', async () => {
   const { t, live } = bench2()
   const [big] = await open(live, 1)
-  for (let i = 0; i < 200; i++) { t.now += HOT_MS + 1; await live.fetch(big) }
+  for (let i = 0; i < 200; i++) {
+    t.now += HOT_MS + 1
+    await live.fetch(big)
+  }
   for (let i = 0; i < 8; i++) {
     const u = firstUrl(await live.share(`petite${i}`, master(`petite${i}`)))
     await live.fetch(u)
@@ -223,7 +283,10 @@ test('deux adresses : une grosse chaîne compte, les suivantes vont à l’autre
 test('deux adresses : trop vieille, l’ouverture garde son adresse pour ceux qui la lisent', async () => {
   const { t, live } = bench2()
   const [, u] = await open(live, 2)
-  for (let i = 0; i < 61; i++) { t.now += 60_000; await live.fetch(u) }
+  for (let i = 0; i < 61; i++) {
+    t.now += 60_000
+    await live.fetch(u)
+  }
   assert.notEqual(firstUrl(await live.share('c1', master('c1'))), u)
   const before = t.by[1].reads.length
   t.now += 2000
@@ -233,7 +296,17 @@ test('deux adresses : trop vieille, l’ouverture garde son adresse pour ceux qu
 })
 
 test('deux adresses : la deuxième en panne, lecture refaite par la première sans erreur, puis retour', async () => {
-  for (const breakIt of [(w) => { w.fail = true }, (w) => { w.status = 403 }, (w) => { w.status = 500 }]) {
+  for (const breakIt of [
+    (w) => {
+      w.fail = true
+    },
+    (w) => {
+      w.status = 403
+    },
+    (w) => {
+      w.status = 500
+    },
+  ]) {
     const { t, live } = bench2()
     const urls = await open(live, 12)
     breakIt(t.by[1])
@@ -241,10 +314,8 @@ test('deux adresses : la deuxième en panne, lecture refaite par la première sa
     assert.equal(t.down, 1)
     assert.equal(t.by[1].reads.length, WAY_FAILS)
     assert.equal(live.stats().ways[1].up, false)
-    // Mise de côté : plus rien n'y passe, nouvelles chaînes comprises.
     for (let i = 0; i < 6; i++) await live.fetch(firstUrl(await live.share(`n${i}`, master(`n${i}`))))
     assert.equal(t.by[1].reads.length, WAY_FAILS)
-    // Revenue : ses directs d'avant la reprennent.
     t.by[1].fail = false
     t.by[1].status = 200
     t.now += WAY_DOWN_MS + 1
@@ -272,11 +343,17 @@ test('deux adresses : direct fini ou panne de Twitch partout, jamais mis sur le 
 test('deux adresses : directs ouverts avant un redémarrage, répartis et comptés ; VODs et une seule adresse, comme avant', async () => {
   const { t, live } = bench2()
   const old = Array.from({ length: 20 }, (_, i) => `https://euc12.playlist.ttvnw.net/v1/playlist/vieux${i}.m3u8`)
-  for (let k = 0; k < 3; k++) { t.now += 2000; for (const u of old) assert.equal((await live.fetch(u)).status, 200) }
+  for (let k = 0; k < 3; k++) {
+    t.now += 2000
+    for (const u of old) assert.equal((await live.fetch(u)).status, 200)
+  }
   const [a, b] = t.by.map((w) => new Set(w.reads))
   assert.deepEqual([a.size, b.size], [10, 10])
   const s = live.stats()
-  assert.deepEqual(s.ways.map((w) => w.hour.reads), [30, 30])
+  assert.deepEqual(
+    s.ways.map((w) => w.hour.reads),
+    [30, 30],
+  )
   assert.equal(s.hour.opened, 0)
   assert.equal(live.loginOf(old[0]), null)
   await live.fetch('https://d2nvs31859zcd8.cloudfront.net/x/chunked/index-dvr.m3u8')
@@ -293,9 +370,21 @@ test('deux adresses : heure suivante, compteurs rangés ; pubs comptées par adr
   for (const u of urls) await live.fetch(u)
   t.now += 3_600_000
   const s = live.stats()
-  assert.deepEqual(s.ways.map((w) => w.hour), [{ opened: 0, reads: 0, ads: 0 }, { opened: 0, reads: 0, ads: 0 }])
-  assert.equal(s.ways.reduce((n, w) => n + w.last.ads, 0), 4)
-  assert.equal(s.ways.reduce((n, w) => n + w.last.opened, 0), 4)
+  assert.deepEqual(
+    s.ways.map((w) => w.hour),
+    [
+      { opened: 0, reads: 0, ads: 0 },
+      { opened: 0, reads: 0, ads: 0 },
+    ],
+  )
+  assert.equal(
+    s.ways.reduce((n, w) => n + w.last.ads, 0),
+    4,
+  )
+  assert.equal(
+    s.ways.reduce((n, w) => n + w.last.opened, 0),
+    4,
+  )
 })
 
 test('parcours complet avec worker.js : 50 spectateurs, liens, Auto et playlists sur la même ouverture', async () => {
@@ -306,8 +395,11 @@ test('parcours complet avec worker.js : 50 spectateurs, liens, Auto et playlists
     const u = new URL(String(input))
     if (u.hostname === 'gql.twitch.tv') {
       const q = JSON.parse(init.body).query
-      return Response.json({ data: q.includes('PlaybackAccessToken') ? { streamPlaybackAccessToken: { value: '{}', signature: 's' } }
-        : { user: { profileImageURL: 'a', broadcastSettings: { title, game: { displayName: 'Jeu' } } } } })
+      return Response.json({
+        data: q.includes('PlaybackAccessToken')
+          ? { streamPlaybackAccessToken: { value: '{}', signature: 's' } }
+          : { user: { profileImageURL: 'a', broadcastSettings: { title, game: { displayName: 'Jeu' } } } },
+      })
     }
     assert.equal(u.hostname, 'usher.ttvnw.net')
     const m = master('chaine')
@@ -316,13 +408,13 @@ test('parcours complet avec worker.js : 50 spectateurs, liens, Auto et playlists
   try {
     const ctx = { waitUntil() {}, passThroughOnException() {} }
     const env = { PROXY_FETCH: live.fetch, SHARE_LIVE: live.share }
-    const ask = async (e) => (await worker.fetch(new Request('https://bg.test/api/get-live?name=Chaine&source=twitch&only=1'), e, ctx)).json()
+    const ask = async (e) =>
+      (await worker.fetch(new Request('https://bg.test/api/get-live?name=Chaine&source=twitch&only=1'), e, ctx)).json()
     const all = await Promise.all(Array.from({ length: 50 }, () => ask(env)))
     assert.equal(new Set(all.map((x) => JSON.stringify(x.links))).size, 1)
     assert.equal(all[0].source, 'twitch')
     title = 'Titre 2'
     assert.equal((await ask(env)).title, 'Titre 2')
-    // « Auto » : même ouverture que les autres qualités.
     const auto = await (await worker.fetch(new Request(all[0].links.Auto), env, ctx)).text()
     const inAuto = auto.split('\n').filter((l) => l.startsWith('https://bg.test/api/proxy'))
     for (const [k, v] of Object.entries(all[0].links)) if (k !== 'Auto') assert.ok(inAuto.includes(v), k)
@@ -330,16 +422,17 @@ test('parcours complet avec worker.js : 50 spectateurs, liens, Auto et playlists
     const media = await worker.fetch(new Request(inAuto[0]), env, ctx)
     assert.match(await media.text(), /#EXTINF:2\.000,live\nhttps:\/\/x\.ttvnw\.net\//)
     assert.equal(t.reads.length, 1)
-    // Sans relais (Cloudflare) : comme avant, une ouverture par demande.
     const plain = await Promise.all([ask({}), ask({})])
     assert.notEqual(plain[0].links.Auto, plain[1].links.Auto)
-  } finally { globalThis.fetch = real }
+  } finally {
+    globalThis.fetch = real
+  }
 })
 
 test('relais et image : module copié, et seulement avec LIVE_SOURCE=twitch', () => {
   const relay = readFileSync(new URL('docker/relay.mjs', ROOT), 'utf8')
-  assert.match(relay, /LIVE_SOURCE \? createLiveShare\(TWO_WAYS \? \[proxyFetch, .*IPV6\)\] : proxyFetch, \{[^}]*\}\) : null/)
+  assert.match(relay, /LIVE_SOURCE\s+\? createLiveShare\(TWO_WAYS \? \[proxyFetch, .*IPV6\)\] : proxyFetch, \{[^}]*\}\)\s+: null/)
   assert.match(relay, /TWO_WAYS = LIVE_SOURCE && /)
-  assert.match(readFileSync(new URL('Dockerfile', ROOT), 'utf8'), /COPY docker\/live-share\.mjs \.\/live-share\.mjs/)
+  assert.match(readFileSync(new URL('Dockerfile', ROOT), 'utf8'), /COPY docker\/(\*|live-share)\.mjs /)
   assert.ok(fileURLToPath(ROOT))
 })

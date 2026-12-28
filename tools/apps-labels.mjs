@@ -1,11 +1,4 @@
-// Refait public/assets/js/apps/tour-app.js : les libellés de l'app iPhone dont
-// le téléphone de la page des apps (phone.js) a besoin, dans les 7 langues du
-// site, repris tels quels des textes de l'app.
-//
-//   node tools/apps-labels.mjs <dossier Sources de l'app iPhone>
-//
-// Une clé sans traduction prend l'anglais, comme dans l'app. Une clé absente
-// partout arrête tout.
+// node tools/apps-labels.mjs <Sources folder of the iPhone app> rewrites tour-app.js
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -49,7 +42,12 @@ const block = (code) => {
   return constants.slice(start, constants.indexOf('\n    ]', start))
 }
 const T = { fr: table(block('fr')), en: table(block('en')), es: table(block('es')) }
-for (const [code, file] of [['it', 'ItalianStrings'], ['ru', 'RussianStrings'], ['zh-Hant', 'TraditionalChineseStrings'], ['ar', 'ArabicStrings']]) {
+for (const [code, file] of [
+  ['it', 'ItalianStrings'],
+  ['ru', 'RussianStrings'],
+  ['zh-Hant', 'TraditionalChineseStrings'],
+  ['ar', 'ArabicStrings'],
+]) {
   T[code] = table(readFileSync(join(src, 'Localization', `${file}.swift`), 'utf8'))
 }
 
@@ -63,6 +61,9 @@ for (const code of ['fr', 'en', 'es', 'it', 'ru', 'zh-Hant', 'ar']) {
     out[code][k] = T[code][k] || T.en[k]
   }
 }
-const head = "// Généré par tools/apps-labels.mjs à partir des textes de l'app iPhone :\n// les libellés exacts de l'app pour le téléphone de la page des apps (phone.js).\n// Une clé sans traduction prend l'anglais, comme dans l'app.\n"
-writeFileSync(new URL('../public/assets/js/apps/tour-app.js', import.meta.url), `${head}export const APP = ${JSON.stringify(out, null, 1)}\n`)
+const head = '// written by tools/apps-labels.mjs from the texts of the iPhone app\n'
+writeFileSync(
+  new URL('../public/assets/js/apps/tour-app.js', import.meta.url),
+  `${head}export const APP = ${JSON.stringify(out, null, 1)}\n`,
+)
 console.log(`tour-app.js refait. En anglais faute de traduction : ${missing.join(' ') || 'aucune'}`)

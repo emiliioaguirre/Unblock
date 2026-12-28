@@ -1,11 +1,14 @@
-// Vérifications de la sonde « VOD sans son chez Twitch »
-// (public/assets/js/silence.js), sans réseau : segments TS et fMP4 fabriqués
-// ici, faux fetch. Lancer : node tools/silence-check.mjs (Node 22 ou plus).
-// Sur de vraies VODs, par le CDN : node tools/silence-check.mjs --live <id>…
+// node tools/silence-check.mjs, or with --live <id>… on real VODs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  SILENT_FRAME_BYTES, fmp4SampleSizes, probeVodSilence, silenceSegments, silenceTargets, silentVerdict, tsAudioFrameSizes,
+  SILENT_FRAME_BYTES,
+  fmp4SampleSizes,
+  probeVodSilence,
+  silenceSegments,
+  silenceTargets,
+  silentVerdict,
+  tsAudioFrameSizes,
 } from '../public/assets/js/silence.js'
 
 const live = process.argv.indexOf('--live')
@@ -19,7 +22,10 @@ if (live >= 0) {
     const v = (await r.json())?.data?.video
     const parts = (v?.seekPreviewsURL ?? '').split('/')
     const i = parts.indexOf('storyboards')
-    if (i < 0) { console.log(id, 'pas d’aperçu'); continue }
+    if (i < 0) {
+      console.log(id, 'pas d’aperçu')
+      continue
+    }
     const raw = `https://${new URL(v.seekPreviewsURL).host}/${parts[i - 1]}/chunked/index-dvr.m3u8`
     const t0 = Date.now()
     console.log(id, v.owner?.login, await probeVodSilence({ raw }), `${Date.now() - t0} ms`)
@@ -27,16 +33,16 @@ if (live >= 0) {
   process.exit(0)
 }
 
-// ── Fabrication de segments ───────────────────────────────────────────────
-
 const concat = (...parts) => {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
   let k = 0
-  for (const p of parts) { out.set(p, k); k += p.length }
+  for (const p of parts) {
+    out.set(p, k)
+    k += p.length
+  }
   return out
 }
 
-/** Paquets TS de 188 octets (bourrage par le champ d'adaptation). */
 function packets(pid, payload) {
   const out = []
   let rest = payload
@@ -54,7 +60,10 @@ function packets(pid, payload) {
       const stuff = 184 - rest.length
       p[3] = 0x30
       p[4] = stuff - 1
-      if (stuff > 1) { p[5] = 0; p.fill(0xff, 6, 4 + stuff) }
+      if (stuff > 1) {
+        p[5] = 0
+        p.fill(0xff, 6, 4 + stuff)
+      }
       p.set(rest, 4 + stuff)
       rest = new Uint8Array(0)
     }
@@ -71,8 +80,6 @@ const adts = (size) => {
   return f
 }
 
-/** Segment TS : PAT, PMT (AAC en 256, H.264 en 257 si `video`), puis les
- *  trames audio par PES de 8 trames. `audioType` : autre type de piste. */
 function tsSegment(frameSizes, { video = false, audioType = 0x0f } = {}) {
   const pat = Uint8Array.from([0, 0x00, 0xb0, 0x0d, 0, 1, 0xc1, 0, 0, 0, 1, 0xf0, 0x00, 0, 0, 0, 0])
   const es = [audioType, 0xe1, 0x00, 0xf0, 0x00, ...(video ? [0x1b, 0xe1, 0x01, 0xf0, 0x00] : [])]
@@ -93,7 +100,6 @@ const box = (type, ...body) => {
   return concat(u32(inner.length + 8), new TextEncoder().encode(type), inner)
 }
 
-/** Début de segment fMP4 : styp, moof (une traf par piste), en-tête de mdat. */
 function fmp4Segment(trackSizes, { defaultSize = 0 } = {}) {
   const trafs = trackSizes.map((sizes, t) => {
     const tfhd = defaultSize ? box('tfhd', u32(0x10), u32(t + 1), u32(defaultSize)) : box('tfhd', u32(0), u32(t + 1))
@@ -102,18 +108,30 @@ function fmp4Segment(trackSizes, { defaultSize = 0 } = {}) {
       : box('trun', u32(0x301), u32(sizes.length), u32(0), ...sizes.flatMap((s) => [u32(1024), u32(s)]))
     return box('traf', tfhd, trun)
   })
-  return concat(box('styp', new TextEncoder().encode('msdh')), box('moof', box('mfhd', u32(0), u32(1)), ...trafs), u32(1_000_000), new TextEncoder().encode('mdat'))
+  return concat(
+    box('styp', new TextEncoder().encode('msdh')),
+    box('moof', box('mfhd', u32(0), u32(1)), ...trafs),
+    u32(1_000_000),
+    new TextEncoder().encode('mdat'),
+  )
 }
 
-/** Segment fMP4 comme ceux de Twitch : un emsg, puis des fragments (moof +
- *  mdat) de `per` échantillons chacun. */
 function fmp4Fragments(sizes, per = 5) {
   const out = [box('emsg', new Uint8Array(404))]
   for (let i = 0; i < sizes.length; i += per) {
     const part = sizes.slice(i, i + per)
-    out.push(box('moof', box('mfhd', u32(0), u32(i / per + 1)),
-      box('traf', box('tfhd', u32(0x20000), u32(1)), box('tfdt', u32(0), u32(i * 1024)),
-        box('trun', u32(0x301), u32(part.length), u32(0), ...part.flatMap((s) => [u32(1024), u32(s)])))))
+    out.push(
+      box(
+        'moof',
+        box('mfhd', u32(0), u32(i / per + 1)),
+        box(
+          'traf',
+          box('tfhd', u32(0x20000), u32(1)),
+          box('tfdt', u32(0), u32(i * 1024)),
+          box('trun', u32(0x301), u32(part.length), u32(0), ...part.flatMap((s) => [u32(1024), u32(s)])),
+        ),
+      ),
+    )
     out.push(box('mdat', new Uint8Array(part.reduce((n, s) => n + s, 0))))
   }
   return concat(...out)
@@ -122,12 +140,13 @@ function fmp4Fragments(sizes, per = 5) {
 const SILENT = Array(469).fill(6)
 const SOUND = Array.from({ length: 469 }, (_, i) => 315 + ((i * 37) % 380))
 
-// ── Adresses ──────────────────────────────────────────────────────────────
-
 test('playlists sondées : audio seul puis l’original, d’après n’importe quelle qualité', () => {
   const root = 'https://d2vi6trrdongqn.cloudfront.net/abc_login_1_2'
   assert.deepEqual(silenceTargets(`${root}/720p60/index-dvr.m3u8`), [`${root}/audio_only/index-dvr.m3u8`, `${root}/chunked/index-dvr.m3u8`])
-  assert.deepEqual(silenceTargets(`${root}/chunked/highlight-123.m3u8?x=1`), [`${root}/audio_only/highlight-123.m3u8`, `${root}/chunked/highlight-123.m3u8`])
+  assert.deepEqual(silenceTargets(`${root}/chunked/highlight-123.m3u8?x=1`), [
+    `${root}/audio_only/highlight-123.m3u8`,
+    `${root}/chunked/highlight-123.m3u8`,
+  ])
   assert.deepEqual(silenceTargets('https://usher.ttvnw.net/vod/2928522226.m3u8?sig=1'), [])
   assert.deepEqual(silenceTargets('https://production.assets.clips.twitchcdn.net/abc.mp4'), [])
   assert.deepEqual(silenceTargets(undefined), [])
@@ -138,17 +157,20 @@ test('segments sondés : 10, 50 et 90 %, à côté des passages coupés', () => 
   for (let i = 0; i < 100; i++) lines.push('#EXTINF:10.000,', i === 49 || i === 50 ? `${i}-muted.ts` : `${i}.ts`)
   const { urls, fmp4 } = silenceSegments(lines.join('\n'), 'https://cdn.example/f/audio_only/index-dvr.m3u8')
   assert.equal(fmp4, false)
-  // 50 % tombe sur 49 (coupé) ; 50 l'est aussi : 48.
-  assert.deepEqual(urls, ['https://cdn.example/f/audio_only/9.ts', 'https://cdn.example/f/audio_only/48.ts', 'https://cdn.example/f/audio_only/89.ts'])
+  assert.deepEqual(urls, [
+    'https://cdn.example/f/audio_only/9.ts',
+    'https://cdn.example/f/audio_only/48.ts',
+    'https://cdn.example/f/audio_only/89.ts',
+  ])
   const proxied = 'https://w.example/api/proxy?url=https%3A%2F%2Fcdn.example%2Ff%2Faudio_only%2F0.mp4&isVod=true'
-  const one = silenceSegments(`#EXTM3U\n#EXT-X-MAP:URI="init-0.mp4"\n#EXTINF:10.000,\n${proxied}\n#EXT-X-ENDLIST`, 'https://cdn.example/f/audio_only/index-dvr.m3u8')
+  const one = silenceSegments(
+    `#EXTM3U\n#EXT-X-MAP:URI="init-0.mp4"\n#EXTINF:10.000,\n${proxied}\n#EXT-X-ENDLIST`,
+    'https://cdn.example/f/audio_only/index-dvr.m3u8',
+  )
   assert.equal(one.fmp4, true)
   assert.deepEqual(one.urls, [proxied])
-  // Rien que des passages coupés : rien à sonder.
   assert.deepEqual(silenceSegments('#EXTINF:10,\n0-muted.ts\n#EXTINF:10,\n1-unmuted.ts', 'https://cdn.example/x/').urls, [])
 })
-
-// ── Trames ────────────────────────────────────────────────────────────────
 
 test('TS : trames de silence (6 octets) ou de son, audio seul et original', () => {
   assert.deepEqual(tsAudioFrameSizes(tsSegment([6, 6, 23])), [6, 6, 23])
@@ -156,7 +178,6 @@ test('TS : trames de silence (6 octets) ou de son, audio seul et original', () =
   assert.equal(silentVerdict(tsSegment(SOUND), false), false)
   assert.equal(silentVerdict(tsSegment(SILENT.slice(0, 120), { video: true }), false), true)
   assert.equal(silentVerdict(tsSegment(SOUND.slice(0, 120), { video: true }), false), false)
-  // Quelques trames plus grosses au milieu du silence : muet quand même.
   assert.equal(silentVerdict(tsSegment(SILENT.map((s, i) => (i % 20 === 0 ? 23 : s))), false), true)
   assert.ok(SILENT_FRAME_BYTES >= 6 && SILENT_FRAME_BYTES < 128)
 })
@@ -178,21 +199,21 @@ test('fMP4 : tailles des échantillons de la seule piste, ou taille par défaut'
   assert.equal(silentVerdict(fmp4Segment([SILENT]), true), true)
   assert.equal(silentVerdict(fmp4Segment([SOUND]), true), false)
   assert.equal(silentVerdict(fmp4Segment([SILENT], { defaultSize: 6 }), true), true)
-  // Image et son mêlés (l'original) : on ne sait pas quelle piste lire.
   assert.equal(fmp4SampleSizes(fmp4Segment([SILENT, SOUND])), null)
-  // moof coupée par la lecture partielle.
   const seg = fmp4Segment([SILENT])
   assert.equal(fmp4SampleSizes(seg.subarray(0, 200)), null)
 })
 
 test('octets abîmés au hasard : jamais d’exception ni de boucle sans fin', () => {
   let seed = 42n
-  const next = () => { seed = (seed * 6364136223846793005n + 1442695040888963407n) & 0xffffffffffffffffn; return Number(seed >> 17n) }
+  const next = () => {
+    seed = (seed * 6364136223846793005n + 1442695040888963407n) & 0xffffffffffffffffn
+    return Number(seed >> 17n)
+  }
   const sources = [tsSegment(SILENT), tsSegment(SOUND.slice(0, 120), { video: true }), fmp4Fragments(SILENT), fmp4Segment([SOUND])]
   for (let round = 0; round < 300; round++) {
     const junk = sources[round % sources.length].slice()
     for (let k = 0; k < 40; k++) junk[next() % junk.length] = next() & 0xff
-    // Une boîte trun qui annoncerait 4 milliards d'échantillons sans tailles.
     if (round % 7 === 0) junk.set(concat(u32(28), new TextEncoder().encode('trun'), u32(0x001), u32(0xffffffff), u32(0)), 0)
     for (const fmp4 of [false, true]) {
       const v = silentVerdict(junk, fmp4)
@@ -206,18 +227,19 @@ test('fMP4 de Twitch : fragments de 5 échantillons, additionnés sur le morceau
   assert.equal(fmp4SampleSizes(fmp4Fragments([400, 410, 420, 430, 440, 450])).length, 6)
   assert.equal(silentVerdict(sound.subarray(0, 64 * 1024), true), false)
   assert.equal(silentVerdict(fmp4Fragments(SILENT).subarray(0, 64 * 1024), true), true)
-  // Le fragment coupé en fin de lecture est laissé de côté.
   const n = fmp4SampleSizes(sound.subarray(0, 64 * 1024)).length
   assert.ok(n >= 40 && n % 5 === 0 && n < SOUND.length)
 })
 
-// ── Parcours complet (faux fetch) ─────────────────────────────────────────
-
 const ROOT = 'https://d2vi6trrdongqn.cloudfront.net/abc_login_1_2'
-const playlist = (n, ext = 'ts') => ['#EXTM3U', ...(ext === 'mp4' ? ['#EXT-X-MAP:URI="init-0.mp4"'] : []),
-  ...Array.from({ length: n }, (_, i) => [`#EXTINF:10.000,`, `${i}.${ext}`]).flat(), '#EXT-X-ENDLIST'].join('\n')
+const playlist = (n, ext = 'ts') =>
+  [
+    '#EXTM3U',
+    ...(ext === 'mp4' ? ['#EXT-X-MAP:URI="init-0.mp4"'] : []),
+    ...Array.from({ length: n }, (_, i) => [`#EXTINF:10.000,`, `${i}.${ext}`]).flat(),
+    '#EXT-X-ENDLIST',
+  ].join('\n')
 
-/** Faux CDN derrière un faux relais : `files` adresse directe → contenu. */
 function fakeNet(files) {
   const calls = []
   const relay = 'https://relay.example'
@@ -229,8 +251,10 @@ function fakeNet(files) {
     const body = direct ? files[direct] : undefined
     if (body === undefined) return new Response('', { status: 404 })
     if (typeof body === 'string') {
-      // Le relais réécrit les segments en adresses relayées, comme le Worker.
-      const text = body.split('\n').map((l) => (l && !l.startsWith('#') ? wrap(new URL(l, direct).href) : l)).join('\n')
+      const text = body
+        .split('\n')
+        .map((l) => (l && !l.startsWith('#') ? wrap(new URL(l, direct).href) : l))
+        .join('\n')
       return new Response(text, { status: 200 })
     }
     return new Response(body, { status: 200 })
@@ -245,7 +269,10 @@ test('VOD muette : silence aux trois points → « silent », par le relais, ave
   assert.equal(await probeVodSilence({ raw: `${ROOT}/480p30/index-dvr.m3u8`, wrap: net.wrap, fetchImpl: net.fetchImpl }), 'silent')
   assert.equal(net.calls.length, 4)
   assert.ok(net.calls.every((c) => c.url.startsWith('https://relay.example/api/proxy?url=')))
-  assert.deepEqual(net.calls.slice(1).map((c) => c.range), Array(3).fill('bytes=0-65535'))
+  assert.deepEqual(
+    net.calls.slice(1).map((c) => c.range),
+    Array(3).fill('bytes=0-65535'),
+  )
 })
 
 test('du son à un seul des points → « sound », sans lire la suite', async () => {
@@ -281,7 +308,15 @@ test('rien de lisible, adresse inconnue ou réseau en panne → « unknown »', 
   const net = fakeNet(files)
   assert.equal(await probeVodSilence({ raw: `${ROOT}/chunked/index-dvr.m3u8`, wrap: net.wrap, fetchImpl: net.fetchImpl }), 'unknown')
   assert.equal(await probeVodSilence({ raw: 'https://usher.ttvnw.net/vod/1.m3u8', fetchImpl: net.fetchImpl }), 'unknown')
-  assert.equal(await probeVodSilence({ raw: `${ROOT}/chunked/index-dvr.m3u8`, fetchImpl: async () => { throw new Error('hors ligne') } }), 'unknown')
+  assert.equal(
+    await probeVodSilence({
+      raw: `${ROOT}/chunked/index-dvr.m3u8`,
+      fetchImpl: async () => {
+        throw new Error('hors ligne')
+      },
+    }),
+    'unknown',
+  )
 })
 
 test('VOD courte (un segment) : un seul point suffit', async () => {

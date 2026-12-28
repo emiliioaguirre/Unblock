@@ -1,6 +1,4 @@
-// Vérifications de la connexion à Kick côté Worker (/api/kick), sans réseau ni
-// compte : un faux id.kick.com répond à la place du vrai.
-// Lancer : node tools/kick-check.mjs
+// node tools/kick-check.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { copyFileSync, mkdtempSync, rmSync } from 'node:fs'
@@ -17,12 +15,23 @@ const { default: worker } = await import(pathToFileURL(join(tmp, 'worker.mjs')))
 const env = { KICK_CLIENT_ID: 'app', KICK_CLIENT_SECRET: 'cle-secrete' }
 let calls = []
 let answer = () => Response.json({ access_token: 'a', refresh_token: 'r', expires_in: 7200, scope: 'user:read', token_type: 'Bearer' })
-globalThis.fetch = async (url, init) => { calls.push({ url: String(url), ...init, body: Object.fromEntries(init.body) }); return answer() }
+globalThis.fetch = async (url, init) => {
+  calls.push({ url: String(url), ...init, body: Object.fromEntries(init.body) })
+  return answer()
+}
 
 let ip = 0
 const ask = (body, { e = env, method = 'POST', from = `10.0.0.${++ip}` } = {}) => {
   calls = []
-  return worker.fetch(new Request('https://w.example/api/kick', { method, headers: { 'CF-Connecting-IP': from }, body: method === 'POST' ? JSON.stringify(body) : undefined }), e, { waitUntil() {} })
+  return worker.fetch(
+    new Request('https://w.example/api/kick', {
+      method,
+      headers: { 'CF-Connecting-IP': from },
+      body: method === 'POST' ? JSON.stringify(body) : undefined,
+    }),
+    e,
+    { waitUntil() {} },
+  )
 }
 const LOGIN = { code: 'c', verifier: 'v', redirectUri: 'https://site.example/' }
 
@@ -40,7 +49,14 @@ test('échange du code : la clé part chez Kick, jamais au site', async () => {
   assert.deepEqual(JSON.parse(text), { access_token: 'a', refresh_token: 'r', expires_in: 7200 })
   assert.ok(!text.includes('cle-secrete'))
   assert.equal(calls[0].url, 'https://id.kick.com/oauth/token')
-  assert.deepEqual(calls[0].body, { grant_type: 'authorization_code', code: 'c', code_verifier: 'v', redirect_uri: 'https://site.example/', client_id: 'app', client_secret: 'cle-secrete' })
+  assert.deepEqual(calls[0].body, {
+    grant_type: 'authorization_code',
+    code: 'c',
+    code_verifier: 'v',
+    redirect_uri: 'https://site.example/',
+    client_id: 'app',
+    client_secret: 'cle-secrete',
+  })
 })
 
 test('renouvellement et révocation', async () => {
@@ -59,18 +75,25 @@ test('demandes invalides : refusées sans appeler Kick', async () => {
     assert.equal(calls.length, 0)
   }
   assert.equal((await ask(null, { method: 'GET' })).status, 405)
-  // sans Content-Length : la taille se voit après lecture
   assert.equal((await ask({ refresh: 'x'.repeat(100000) })).status, 413)
   assert.equal(calls.length, 0)
 })
 
 test('refus de Kick : 400 et 401 tels quels, le reste en 502', async () => {
   const good = answer
-  for (const [from, to] of [[400, 400], [401, 401], [403, 502], [429, 502], [500, 502]]) {
+  for (const [from, to] of [
+    [400, 400],
+    [401, 401],
+    [403, 502],
+    [429, 502],
+    [500, 502],
+  ]) {
     answer = () => new Response('{"error":"x"}', { status: from })
     assert.equal((await ask(LOGIN)).status, to)
   }
-  answer = () => { throw new Error('coupé') }
+  answer = () => {
+    throw new Error('coupé')
+  }
   assert.equal((await ask(LOGIN)).status, 502)
   answer = good
 })

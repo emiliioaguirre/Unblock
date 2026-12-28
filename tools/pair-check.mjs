@@ -1,15 +1,4 @@
-// Vérifications de l'envoi de la session web de l'iPhone à l'app TV LG, sans
-// réseau ni appareil :
-//  - la route /api/pair du Worker (worker.js copié en .mjs, avec une fausse
-//    base D1 en mémoire sur node:sqlite : le même SQL qu'en production) ;
-//  - le protocole côté TV (webos/src/pairing.js) et l'AES-GCM de secours
-//    (webos/src/lib/aesgcm.js), contre WebCrypto et les vecteurs du NIST ;
-//  - les codes QR (webos/src/lib/qr.js), relus par OpenCV s'il est installé
-//    (python + cv2 ; sinon ce test est sauté) ;
-//  - le direct par le compte (webos/src/playback.js).
-// L'iPhone est joué ici avec le WebCrypto de Node, comme CryptoKit : blob =
-// base64url(nonce ‖ chiffré ‖ étiquette).
-// Lancer : node tools/pair-check.mjs (Node 22.13 ou plus).
+// node tools/pair-check.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -20,32 +9,39 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { aesEncryptBlock, aesGcmDecrypt, aesGcmEncrypt } from '../webos/src/lib/aesgcm.js'
 import { dataCapacity, qrEncode, qrSvg } from '../webos/src/lib/qr.js'
 import {
-  PAIR_ID_RE, PAIR_TTL_MS, b64urlDecode, b64urlEncode, forgetPairing, newPairing, openBlob, pairAad, parsePayload,
+  PAIR_ID_RE,
+  PAIR_TTL_MS,
+  b64urlDecode,
+  b64urlEncode,
+  forgetPairing,
+  newPairing,
+  openBlob,
+  pairAad,
+  parsePayload,
 } from '../webos/src/pairing.js'
 import { masterLinks, proxyLink, readPlaybackToken, usherLiveUrl } from '../webos/src/playback.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const WORKER_BASE = 'https://test2.kurzmathis4.workers.dev'
+const WORKER_BASE = 'https://unblock.emilioaguirre.dev'
 const hex = (s) => Uint8Array.from((s.match(/../g) || []).map((h) => parseInt(h, 16)))
 const toHex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
 const { subtle } = globalThis.crypto
 
-// node:sqlite est encore « expérimental » : son avertissement est tu.
 const warn = process.emitWarning
 process.emitWarning = (w, ...rest) => (String(w).includes('SQLite') ? undefined : warn.call(process, w, ...rest))
 const { DatabaseSync } = await import('node:sqlite')
 
-// ── Le Worker, avec une fausse D1 ─────────────────────────────────────────
 const tmp = mkdtempSync(join(tmpdir(), 'tu-pair-'))
-process.on('exit', () => { try { rmSync(tmp, { recursive: true, force: true }) } catch {} })
+process.on('exit', () => {
+  try {
+    rmSync(tmp, { recursive: true, force: true })
+  } catch {}
+})
 const workerFile = join(tmp, 'worker.mjs')
 copyFileSync(join(ROOT, 'worker.js'), workerFile)
 let imports = 0
-/** Une instance neuve du Worker (limites, schéma, réglages en mémoire). */
 const freshWorker = async () => (await import(`${pathToFileURL(workerFile).href}?n=${++imports}`)).default
 
-/** Base D1 en mémoire : prepare/bind/first/all/run et batch (transaction),
- *  sur un vrai SQLite. */
 function fakeD1() {
   const db = new DatabaseSync(':memory:')
   const plain = (args) => args.map((v) => (typeof v === 'boolean' ? Number(v) : v === undefined ? null : v))
@@ -99,26 +95,31 @@ function call(worker, env, method, path, { body, ip = '198.51.100.1' } = {}) {
   return worker.fetch(new Request(`${WORKER_BASE}${path}`, init), env, ctx)
 }
 
-/** Ce que les tests écrivent au journal (console), pour vérifier qu'aucun
- *  paquet, identifiant ni jeton n'y passe. */
 const logged = []
 for (const level of ['log', 'info', 'warn', 'error', 'debug']) {
   const orig = console[level]
-  console[level] = (...a) => { logged.push(a.map(String).join(' ')); return orig.apply(console, a) }
+  console[level] = (...a) => {
+    logged.push(a.map(String).join(' '))
+    return orig.apply(console, a)
+  }
 }
 
-// ── L'iPhone (WebCrypto de Node, comme CryptoKit) ─────────────────────────
 async function iphoneBlob(id, keyB64, payload) {
   const key = await subtle.importKey('raw', b64urlDecode(keyB64), { name: 'AES-GCM' }, false, ['encrypt'])
   const nonce = crypto.getRandomValues(new Uint8Array(12))
-  const sealed = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: new TextEncoder().encode(`tupair/1/${id}`) }, key, new TextEncoder().encode(JSON.stringify(payload))))
+  const sealed = new Uint8Array(
+    await subtle.encrypt(
+      { name: 'AES-GCM', iv: nonce, additionalData: new TextEncoder().encode(`tupair/1/${id}`) },
+      key,
+      new TextEncoder().encode(JSON.stringify(payload)),
+    ),
+  )
   const combined = new Uint8Array(12 + sealed.length)
   combined.set(nonce)
   combined.set(sealed, 12)
   return b64urlEncode(combined)
 }
 
-/** Ce que l'iPhone lit dans le QR code. */
 function scanQrText(text) {
   const u = new URL(text)
   assert.equal(u.protocol, 'tupair:')
@@ -129,18 +130,23 @@ function scanQrText(text) {
 const TOKEN = 'abcdefghij0123456789klmnopqrst'
 const PAYLOAD = { v: 1, token: TOKEN, login: 'viewer_one', userId: '123456789', displayName: 'Viewer One', sentAt: 1763500000000 }
 
-// ── AES et AES-GCM ─────────────────────────────────────────────────────────
 test('AES : vecteurs de FIPS-197 (128, 192, 256 bits)', () => {
   const pt = hex('00112233445566778899aabbccddeeff')
   assert.equal(toHex(aesEncryptBlock(hex('000102030405060708090a0b0c0d0e0f'), pt)), '69c4e0d86a7b0430d8cdb78070b4c55a')
   assert.equal(toHex(aesEncryptBlock(hex('000102030405060708090a0b0c0d0e0f1011121314151617'), pt)), 'dda97ca4864cdfe06eaf70a0ec0d7191')
-  assert.equal(toHex(aesEncryptBlock(hex('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'), pt)), '8ea2b7ca516745bfeafc49904b496089')
+  assert.equal(
+    toHex(aesEncryptBlock(hex('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'), pt)),
+    '8ea2b7ca516745bfeafc49904b496089',
+  )
 })
 
 test('AES-GCM : vecteurs du NIST (cas 13, 14, 16, AES-256)', () => {
   const zero = (n) => new Uint8Array(n)
   assert.equal(toHex(aesGcmEncrypt(zero(32), zero(12), zero(0), zero(0))), '530f8afbc74536b9a963b4f1c4cb738b')
-  assert.equal(toHex(aesGcmEncrypt(zero(32), zero(12), zero(16), zero(0))), 'cea7403d4d606b6e074ec5d3baf39d18d0d1c8a799996bf0265b98b5d48ab919')
+  assert.equal(
+    toHex(aesGcmEncrypt(zero(32), zero(12), zero(16), zero(0))),
+    'cea7403d4d606b6e074ec5d3baf39d18d0d1c8a799996bf0265b98b5d48ab919',
+  )
   const K = hex('feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308')
   const IV = hex('cafebabefacedbaddecaf888')
   const P = hex('d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39')
@@ -169,7 +175,6 @@ test('AES-GCM : comme WebCrypto, et rien ne s’ouvre une fois touché', async (
   }
 })
 
-// ── Codes QR ───────────────────────────────────────────────────────────────
 test('QR : capacités de la norme (mode octets)', () => {
   const known = {
     L: { 1: 17, 2: 32, 5: 106, 7: 154, 8: 192, 10: 271, 20: 858, 27: 1465, 40: 2953 },
@@ -191,8 +196,11 @@ test('QR : motifs fixes et information de format', () => {
   const qr = qrEncode(p.qrText, { ecl: 'M' })
   assert.equal(qr.size, qr.version * 4 + 17)
   assert.ok(qr.version >= 7 && qr.version <= 9, `version ${qr.version}`)
-  // Repérage : 7 × 7, anneau clair, centre 3 × 3, aux trois coins.
-  for (const [cx, cy] of [[3, 3], [qr.size - 4, 3], [3, qr.size - 4]]) {
+  for (const [cx, cy] of [
+    [3, 3],
+    [qr.size - 4, 3],
+    [3, qr.size - 4],
+  ]) {
     for (let dy = -3; dy <= 3; dy++) {
       for (let dx = -3; dx <= 3; dx++) {
         const d = Math.max(Math.abs(dx), Math.abs(dy))
@@ -205,7 +213,6 @@ test('QR : motifs fixes et information de format', () => {
     assert.equal(qr.isDark(6, i), i % 2 === 0)
   }
   assert.equal(qr.isDark(8, qr.size - 8), true)
-  // Les deux copies du format disent la même chose : niveau et masque.
   const first = []
   for (let i = 0; i <= 5; i++) first.push(qr.isDark(8, i))
   first.push(qr.isDark(8, 7), qr.isDark(8, 8), qr.isDark(7, 8))
@@ -220,9 +227,7 @@ test('QR : motifs fixes et information de format', () => {
   assert.throws(() => qrEncode('x'.repeat(3000), { ecl: 'L' }), RangeError)
 })
 
-/** Python avec OpenCV, s'il est là : une fonction qui relit des images PGM.
- *  Lancé depuis le dossier temporaire de ce test (rien d'autre n'y est),
- *  sans -I : OpenCV est souvent installé dans les paquets de l'utilisateur. */
+// run from this test's own folder, where nothing else can be imported
 function opencvReader() {
   const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
   const run = (code, input) => spawnSync(py, ['-c', code], { cwd: tmp, input, encoding: 'utf8' })
@@ -246,14 +251,14 @@ print(json.dumps(out))`
 }
 const readQr = opencvReader()
 
-/** Image PGM d'un code (marge de 4 modules), `scale` pixels par module. */
 function pgm(qr, file, scale) {
   const n = (qr.size + 8) * scale
   const px = Buffer.alloc(n * n, 255)
   for (let y = 0; y < qr.size; y++) {
     for (let x = 0; x < qr.size; x++) {
       if (!qr.isDark(x, y)) continue
-      for (let dy = 0; dy < scale; dy++) px.fill(0, ((y + 4) * scale + dy) * n + (x + 4) * scale, ((y + 4) * scale + dy) * n + (x + 5) * scale)
+      for (let dy = 0; dy < scale; dy++)
+        px.fill(0, ((y + 4) * scale + dy) * n + (x + 4) * scale, ((y + 4) * scale + dy) * n + (x + 5) * scale)
     }
   }
   writeFileSync(file, Buffer.concat([Buffer.from(`P5\n${n} ${n}\n255\n`), px]))
@@ -265,14 +270,21 @@ test('QR : relu par un vrai lecteur (OpenCV)', { skip: readQr ? false : 'python 
     newPairing(WORKER_BASE).qrText,
     newPairing('https://my-own-worker.example.workers.dev').qrText,
     newPairing('http://localhost:8787').qrText,
-    rnd(10), rnd(60), rnd(250), rnd(700),
+    rnd(10),
+    rnd(60),
+    rnd(250),
+    rnd(700),
   ]
   const cases = []
   for (const text of texts) {
     for (const ecl of ['L', 'M', 'Q', 'H']) {
       const qr = qrEncode(text, { ecl, boost: false })
-      // Deux tailles par code : le lecteur d'OpenCV en rate parfois une.
-      const files = [4, 7].map((scale) => { const f = join(tmp, `qr${cases.length}-${scale}.pgm`); pgm(qr, f, scale); return f })
+      // OpenCV's reader sometimes misses one size
+      const files = [4, 7].map((scale) => {
+        const f = join(tmp, `qr${cases.length}-${scale}.pgm`)
+        pgm(qr, f, scale)
+        return f
+      })
       cases.push({ text, ecl, version: qr.version, files })
     }
   }
@@ -282,7 +294,6 @@ test('QR : relu par un vrai lecteur (OpenCV)', { skip: readQr ? false : 'python 
   })
 })
 
-// ── Protocole côté TV ─────────────────────────────────────────────────────
 test('appairage : identifiant, clé, texte du QR code', () => {
   const a = newPairing(WORKER_BASE, 1000)
   const b = newPairing(WORKER_BASE, 1000)
@@ -317,7 +328,6 @@ test('base64url sans « = »', () => {
 test('contenu : champs contrôlés, userId vide accepté, jamais le jeton dans une erreur', () => {
   const ok = parsePayload(JSON.stringify(PAYLOAD))
   assert.deepEqual(ok, { token: TOKEN, login: 'viewer_one', userId: '123456789', displayName: 'Viewer One', sentAt: PAYLOAD.sentAt })
-  // Twitch injoignable depuis l'iPhone : userId vide, nom = login.
   const noId = parsePayload(JSON.stringify({ ...PAYLOAD, userId: '', displayName: 'viewer_one' }))
   assert.equal(noId.userId, '')
   assert.equal(noId.displayName, 'viewer_one')
@@ -326,12 +336,19 @@ test('contenu : champs contrôlés, userId vide accepté, jamais le jeton dans u
   assert.equal(parsePayload(JSON.stringify({ ...PAYLOAD, displayName: '  ' })).displayName, 'viewer_one')
   assert.equal(parsePayload(JSON.stringify({ ...PAYLOAD, displayName: 'a\nb\u0007c' })).displayName, 'abc')
   const bad = [
-    { ...PAYLOAD, v: 2 }, { ...PAYLOAD, token: `${TOKEN}\r\nX-Evil: 1` }, { ...PAYLOAD, token: 'short' },
-    { ...PAYLOAD, token: `${TOKEN} x` }, { ...PAYLOAD, login: 'not a login' }, { ...PAYLOAD, userId: '12a' },
+    { ...PAYLOAD, v: 2 },
+    { ...PAYLOAD, token: `${TOKEN}\r\nX-Evil: 1` },
+    { ...PAYLOAD, token: 'short' },
+    { ...PAYLOAD, token: `${TOKEN} x` },
+    { ...PAYLOAD, login: 'not a login' },
+    { ...PAYLOAD, userId: '12a' },
     { ...PAYLOAD, token: undefined },
   ]
   for (const o of bad) {
-    assert.throws(() => parsePayload(JSON.stringify(o)), (e) => !String(e.message).includes(TOKEN.slice(0, 10)))
+    assert.throws(
+      () => parsePayload(JSON.stringify(o)),
+      (e) => !String(e.message).includes(TOKEN.slice(0, 10)),
+    )
   }
   assert.throws(() => parsePayload('not json'))
   assert.throws(() => parsePayload('[1]'))
@@ -346,7 +363,6 @@ test('ouverture du paquet : WebCrypto et secours JavaScript, falsification refus
   assert.deepEqual(viaSubtle, viaJs)
   assert.equal(viaSubtle.token, TOKEN)
   assert.equal(viaSubtle.displayName, 'Viewer One')
-  // Un octet changé, n'importe où : refusé, par les deux chemins.
   const raw = b64urlDecode(blob)
   for (const at of [0, 11, 12, raw.length - 17, raw.length - 1]) {
     const bad = raw.slice()
@@ -354,19 +370,16 @@ test('ouverture du paquet : WebCrypto et secours JavaScript, falsification refus
     await assert.rejects(openBlob(p, b64urlEncode(bad)))
     await assert.rejects(openBlob(p, b64urlEncode(bad), { subtle: null }))
   }
-  // Chiffré pour un autre identifiant (données associées) : refusé.
   const other = newPairing(WORKER_BASE)
   other.key.set(p.key)
   await assert.rejects(openBlob(other, blob))
   await assert.rejects(openBlob(other, blob, { subtle: null }))
   await assert.rejects(openBlob(p, 'AAAA'))
   await assert.rejects(openBlob(p, 'not base64url!'))
-  // Clé effacée (code abandonné) : plus rien ne s'ouvre.
   forgetPairing(p)
   await assert.rejects(openBlob(p, blob))
 })
 
-// ── Worker : /api/pair ─────────────────────────────────────────────────────
 const validBlob = () => b64urlEncode(crypto.getRandomValues(new Uint8Array(200)))
 const validId = () => newPairing(WORKER_BASE).id
 
@@ -392,15 +405,12 @@ test('Worker : dépôt, relève unique, en-têtes CORS', async () => {
   assert.equal(got.headers.get('Access-Control-Allow-Origin'), '*')
   assert.equal(got.headers.get('Cache-Control'), 'no-store')
   assert.deepEqual(await got.json(), { blob })
-  // Une seule fois : ensuite 404, et l'identifiant ne resert pas (409).
   assert.equal((await call(worker, env, 'GET', `/api/pair?id=${id}`, { ip })).status, 404)
   assert.equal((await call(worker, env, 'POST', '/api/pair', { body: { id, blob: validBlob() }, ip })).status, 409)
   assert.equal((await call(worker, env, 'GET', `/api/pair?id=${id}`, { ip })).status, 404)
-  // Le paquet est vraiment effacé de la base, pas seulement caché.
   const row = env.DB.sqlite.prepare('SELECT value, meta FROM kv WHERE key = ?').get(`tvpair_${id}`)
   assert.equal(row.value, '')
   assert.equal(env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM kv WHERE value LIKE '%' || ? || '%'").get(blob.slice(0, 40)).n, 0)
-  // Même identifiant déposé deux fois avant la relève : 409, le premier reste.
   const id2 = validId()
   assert.equal((await call(worker, env, 'POST', '/api/pair', { body: { id: id2, blob }, ip })).status, 200)
   assert.equal((await call(worker, env, 'POST', '/api/pair', { body: { id: id2, blob: validBlob() }, ip })).status, 409)
@@ -422,15 +432,14 @@ test('Worker : requêtes invalides (400, 405, 413)', async () => {
   assert.equal((await post({ id, blob: `${validBlob()}=` })).status, 400)
   assert.equal((await post({ id, blob: `a+b/${validBlob()}` })).status, 400)
   assert.equal((await post({ id, blob: 'A'.repeat(37) })).status, 400)
-  assert.equal((await post({ id, blob: 'A'.repeat(41) })).status, 400)   // longueur ≡ 1 (mod 4)
+  assert.equal((await post({ id, blob: 'A'.repeat(41) })).status, 400)
   assert.equal((await post({ id, blob: 'A'.repeat(4097) })).status, 413)
   assert.equal((await post(`{"id":"${id}","blob":"${'A'.repeat(4096)}","pad":"${'x'.repeat(400)}"}`)).status, 413)
-  assert.equal((await post({ id, blob: 'A'.repeat(4096) })).status, 200)   // la limite exacte passe
+  assert.equal((await post({ id, blob: 'A'.repeat(4096) })).status, 200)
   assert.equal((await call(worker, env, 'GET', '/api/pair?id=short', { ip: newIp() })).status, 400)
   assert.equal((await call(worker, env, 'GET', '/api/pair', { ip: newIp() })).status, 400)
   assert.equal((await call(worker, env, 'PUT', '/api/pair', { body: { id, blob: validBlob() }, ip: newIp() })).status, 405)
   assert.equal((await call(worker, env, 'DELETE', `/api/pair?id=${id}`, { ip: newIp() })).status, 405)
-  // Sans base D1 (Worker de secours) : 503, rien d'écrit nulle part.
   assert.equal((await call(worker, {}, 'POST', '/api/pair', { body: { id: validId(), blob: validBlob() }, ip: newIp() })).status, 503)
   assert.equal((await call(worker, {}, 'GET', `/api/pair?id=${validId()}`, { ip: newIp() })).status, 503)
 })
@@ -452,11 +461,9 @@ test('Worker : 5 minutes au plus', async () => {
     assert.equal((await call(worker, env, 'GET', `/api/pair?id=${a}`, { ip })).status, 200)
     offset = 301_000
     assert.equal((await call(worker, env, 'GET', `/api/pair?id=${b}`, { ip })).status, 404)
-    // Le ménage du dépôt suivant efface les paquets et marques expirés.
     assert.equal((await call(worker, env, 'POST', '/api/pair', { body: { id: validId(), blob }, ip })).status, 200)
     const left = env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM kv WHERE key >= 'tvpair_' AND key < 'tvpair`'").get().n
     assert.equal(left, 1)
-    // Expiré, l'identifiant peut resservir (la TV l'a abandonné depuis longtemps).
     assert.equal((await call(worker, env, 'POST', '/api/pair', { body: { id: b, blob }, ip })).status, 200)
   } finally {
     Date.now = realNow
@@ -472,16 +479,13 @@ test('Worker : limites par adresse et plafond global (429)', async () => {
   }
   assert.equal((await call(worker, env, 'POST', '/api/pair', { body: { id: validId(), blob: validBlob() }, ip })).status, 429)
   assert.equal((await call(worker, env, 'POST', '/api/pair', { body: { id: validId(), blob: validBlob() }, ip: newIp() })).status, 200)
-  // IPv6 : tout le /64 compte pour une seule adresse.
   const v6 = (n) => `2001:db8:1:2::${n.toString(16)}`
   for (let i = 0; i < 10; i++) await call(worker, env, 'POST', '/api/pair', { body: { id: validId(), blob: validBlob() }, ip: v6(i + 1) })
   assert.equal((await call(worker, env, 'POST', '/api/pair', { body: { id: validId(), blob: validBlob() }, ip: v6(99) })).status, 429)
-  // Relèves : 75 par minute (la TV en fait 30).
   const tv = newIp()
   const id = validId()
   for (let i = 0; i < 75; i++) assert.equal((await call(worker, env, 'GET', `/api/pair?id=${id}`, { ip: tv })).status, 404)
   assert.equal((await call(worker, env, 'GET', `/api/pair?id=${id}`, { ip: tv })).status, 429)
-  // Plafond de paquets en attente pour tout le Worker.
   const db = env.DB.sqlite
   const insert = db.prepare('INSERT INTO kv (key, value, expires) VALUES (?, ?, ?)')
   for (let i = 0; i < 500; i++) insert.run(`tvpair_${String(i).padStart(22, '0')}`, 'x', Date.now() + 60_000)
@@ -501,12 +505,10 @@ test('Worker : deux relèves en même temps, un seul gagnant', async () => {
 test('de bout en bout : la TV montre le code, l’iPhone l’envoie, la TV l’ouvre', async () => {
   const worker = await freshWorker()
   const env = { DB: fakeD1() }
-  // La TV : nouveau code, et sa première relève (rien encore).
   const tv = newPairing(WORKER_BASE)
   const tvIp = newIp()
   const poll = () => call(worker, env, 'GET', `/api/pair?id=${encodeURIComponent(tv.id)}`, { ip: tvIp })
   assert.equal((await poll()).status, 404)
-  // L'iPhone lit le QR code (relu par OpenCV quand il est là), chiffre et dépose.
   let text = tv.qrText
   if (readQr) {
     const f = join(tmp, 'e2e.pgm')
@@ -516,38 +518,45 @@ test('de bout en bout : la TV montre le code, l’iPhone l’envoie, la TV l’o
   }
   const scan = scanQrText(text)
   assert.equal(scan.w, WORKER_BASE)
-  // userId vide : envoyé quand Twitch ne répondait pas à l'iPhone.
   const payload = { ...PAYLOAD, userId: '', displayName: PAYLOAD.login, sentAt: Date.now() }
   const blob = await iphoneBlob(scan.id, scan.k, payload)
   const put = await call(worker, env, 'POST', '/api/pair', { body: { id: scan.id, blob }, ip: newIp() })
   assert.equal(put.status, 200)
-  // La TV relève, ouvre, et le code ne sert plus.
   const got = await poll()
   assert.equal(got.status, 200)
   const session = await openBlob(tv, (await got.json()).blob)
   assert.deepEqual(session, { token: TOKEN, login: PAYLOAD.login, userId: '', displayName: PAYLOAD.login, sentAt: payload.sentAt })
   forgetPairing(tv)
   assert.equal((await poll()).status, 404)
-  // Jamais au journal : ni paquet, ni identifiant, ni clé, ni jeton.
   const all = logged.join('\n')
   for (const secret of [blob.slice(0, 30), scan.id, scan.k, TOKEN]) assert.ok(!all.includes(secret), 'trouvé au journal')
 })
 
-// ── Direct par le compte ───────────────────────────────────────────────────
 test('jeton de lecture du compte : sans pub, abonné, anonyme, refusé', () => {
-  const sub = readPlaybackToken(JSON.stringify({ user_id: 123, subscriber: true, turbo: false, hide_ads: true, show_ads: false, authorization: { forbidden: false, reason: '' }, maximum_resolution: 'FULL_HD' }))
+  const sub = readPlaybackToken(
+    JSON.stringify({
+      user_id: 123,
+      subscriber: true,
+      turbo: false,
+      hide_ads: true,
+      show_ads: false,
+      authorization: { forbidden: false, reason: '' },
+      maximum_resolution: 'FULL_HD',
+    }),
+  )
   assert.equal(sub.adFree, true)
   assert.equal(sub.subscriber, true)
   assert.equal(sub.anonymous, false)
   assert.equal(sub.forbidden, false)
   assert.equal(sub.maxResolution, 'FULL_HD')
-  // Turbo seul, pubs annoncées : pas sans pub (la chaîne peut refuser Turbo).
   const turbo = readPlaybackToken(JSON.stringify({ user_id: 123, subscriber: false, turbo: true, hide_ads: false, show_ads: true }))
   assert.equal(turbo.adFree, false)
   assert.equal(readPlaybackToken(JSON.stringify({ user_id: 123, show_ads: false })).adFree, true)
   const anon = readPlaybackToken(JSON.stringify({ user_id: null, hide_ads: false, show_ads: true }))
   assert.equal(anon.anonymous, true)
-  const geo = readPlaybackToken(JSON.stringify({ user_id: 1, hide_ads: true, authorization: { forbidden: true, reason: 'Content geo restricted' } }))
+  const geo = readPlaybackToken(
+    JSON.stringify({ user_id: 1, hide_ads: true, authorization: { forbidden: true, reason: 'Content geo restricted' } }),
+  )
   assert.equal(geo.forbidden, true)
   assert.equal(geo.geo, 'Content geo restricted')
   assert.equal(readPlaybackToken('{broken').adFree, false)
@@ -571,7 +580,8 @@ test('adresse d’usher et liens par le proxy', () => {
 })
 
 test('liste maîtresse du compte → qualités nommées comme le Worker', () => {
-  const p = (q) => `https://relais.example/api/proxy?url=${encodeURIComponent(`https://video-weaver.example.hls.ttvnw.net/v1/playlist/${q}.m3u8`)}&isVod=false`
+  const p = (q) =>
+    `https://relais.example/api/proxy?url=${encodeURIComponent(`https://video-weaver.example.hls.ttvnw.net/v1/playlist/${q}.m3u8`)}&isVod=false`
   const master = [
     '#EXTM3U',
     '#EXT-X-TWITCH-INFO:NODE="video-edge-x",MANIFEST-NODE-TYPE="weaver_cluster"',
@@ -595,7 +605,6 @@ test('liste maîtresse du compte → qualités nommées comme le Worker', () => 
   assert.equal(links.Source, p('chunked'))
   assert.deepEqual(variants.Source, { h: 1080, fps: 60, bw: 8000000 })
   assert.deepEqual(variants['720p60'], { h: 720, fps: 60, bw: 3400000 })
-  // Format IVS (STABLE-VARIANT-ID) : une seule variante « source ».
   const ivs = [
     '#EXTM3U',
     '#EXT-X-STREAM-INF:BANDWIDTH=6000000,RESOLUTION=1920x1080,FRAME-RATE=60.0,STABLE-VARIANT-ID="1080p60",IVS-VARIANT-SOURCE="source"',
