@@ -38,7 +38,11 @@ const originOf = (u) => {
 export const WORKER_BASES = [
   ...new Set([API_URL, OFFICIAL_URL, ...FALLBACK_URLS.map(originOf).filter(Boolean), ...(CUSTOM ? [CUSTOM] : [])]),
 ]
-const LOOKUP_BASES = CUSTOM ? [CUSTOM, ...WORKER_BASES.filter((b) => b !== CUSTOM)] : [...WORKER_BASES.slice(1), WORKER_BASES[0]]
+const OWN_BASES = CUSTOM ? [CUSTOM, ...WORKER_BASES.filter((b) => b !== CUSTOM)] : [...WORKER_BASES.slice(1), WORKER_BASES[0]]
+// run by others: asked last, for public video only, never with an account's token
+const BACKUP_BASES = (CFG.backupApiUrls ?? []).map(originOf).filter((b) => b && !WORKER_BASES.includes(b))
+const LOOKUP_BASES = [...OWN_BASES, ...BACKUP_BASES]
+export const isWorker = (base) => LOOKUP_BASES.includes(base)
 
 // run by the same people as the first source, so only this one falls back to it
 const PARTNER_RELAY = 'https://relais.mxfia19.duckdns.org'
@@ -63,7 +67,7 @@ function proxyTokenGroup(url) {
   if (CUSTOM && base === CUSTOM) return { group: `custom ${CUSTOM}`, base }
   if (base !== u.origin) return null
   // each operator signs its own tokens, so ours never reach the others
-  if (seenRelays.has(base) || base === PARTNER_RELAY) return { group: 'partner', base }
+  if (seenRelays.has(base) || base === PARTNER_RELAY || BACKUP_BASES.includes(base)) return { group: 'partner', base }
   if (base === RELAY_BASE || WORKER_BASES.includes(base)) return { group: `own ${OFFICIAL_URL}`, base }
   return null
 }
@@ -117,7 +121,7 @@ export function quotaPaused() {
   return Math.max(stored, quotaPauseMem) > Date.now()
 }
 
-export const hasOtherWorker = (base) => WORKER_BASES.length > 1 && WORKER_BASES.includes(base)
+export const hasOtherWorker = (base) => LOOKUP_BASES.length > 1 && isWorker(base)
 
 export function markWorkerDown(base) {
   const relay = Boolean(base) && (base === RELAY_BASE || isSofia(base))
@@ -170,7 +174,7 @@ function watchRelayBack() {
 
 export function proxyBaseOf(url) {
   const o = originOf(url)
-  return o && (o === RELAY_BASE || WORKER_BASES.includes(o)) ? o : null
+  return o && (o === RELAY_BASE || isWorker(o)) ? o : null
 }
 
 function moveLinks(links, from, to) {
@@ -186,12 +190,13 @@ function moveLinks(links, from, to) {
   return out
 }
 const firstWorker = () => LOOKUP_BASES.find((b) => !isDown(b)) ?? LOOKUP_BASES[0]
+const firstOwnWorker = () => OWN_BASES.find((b) => !isDown(b)) ?? OWN_BASES[0]
 const sofiaUp = () => (SOFIA_BASE && !isDown(SOFIA_BASE) ? SOFIA_BASE : null)
 
 const viaRelay = (data) => {
   if (!RELAY_BASE || !data?.links) return data
   const to = isDown(RELAY_BASE) ? sofiaUp() : RELAY_BASE
-  return to ? { ...data, links: moveLinks(data.links, (o) => WORKER_BASES.includes(o), to) } : data
+  return to ? { ...data, links: moveLinks(data.links, isWorker, to) } : data
 }
 
 export const relayFallback = () => sofiaUp() ?? firstWorker()
@@ -199,13 +204,17 @@ export const withoutRelay = (links) => moveLinks(links, (o) => o === RELAY_BASE,
 
 export const playbackBase = () => (RELAY_BASE && !isDown(RELAY_BASE) ? RELAY_BASE : relayFallback())
 
+// an account's stream carries its token, so it stays on our own servers
+export const accountBase = () => (RELAY_BASE && !isDown(RELAY_BASE) ? RELAY_BASE : (sofiaUp() ?? firstOwnWorker()))
+
 export const backToRelay = (links, { keepSofia = false } = {}) => {
   if (!RELAY_BASE) return links
-  return moveLinks(links, (o) => WORKER_BASES.includes(o) || (!keepSofia && isSofia(o)), RELAY_BASE)
+  return moveLinks(links, (o) => isWorker(o) || (!keepSofia && isSofia(o)), RELAY_BASE)
 }
 
-export function linksAvoiding(links, base) {
-  const to = LOOKUP_BASES.find((b) => b !== base && !isDown(b)) ?? LOOKUP_BASES.find((b) => b !== base)
+export function linksAvoiding(links, base, { own = false } = {}) {
+  const others = (own ? OWN_BASES : LOOKUP_BASES).filter((b) => b !== base)
+  const to = others.find((b) => !isDown(b)) ?? others[0]
   return to ? moveLinks(links, (o) => o === base, to) : null
 }
 
@@ -257,10 +266,11 @@ async function checkRelay(again = true) {
 checkRelay()
 
 // a Worker is down only on network failure, 429 or non-json 5xx: its json errors are answers
-export async function workerJson(path, { timeout = 0, avoid = null } = {}) {
-  const bases = LOOKUP_BASES.filter((b) => !isDown(b) && b !== avoid)
+export async function workerJson(path, { timeout = 0, avoid = null, own = false } = {}) {
+  const all = own ? OWN_BASES : LOOKUP_BASES
+  const bases = all.filter((b) => !isDown(b) && b !== avoid)
   const failed = []
-  for (const base of [...bases, ...LOOKUP_BASES.filter((b) => !bases.includes(b))]) {
+  for (const base of [...bases, ...all.filter((b) => !bases.includes(b))]) {
     const ctrl = timeout ? new AbortController() : null
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeout) : null
     let res
@@ -877,6 +887,7 @@ export async function getLive(login, { avoid = null } = {}) {
       await workerJson(`/api/get-live?name=${encodeURIComponent(login)}&proxy=true&source=${order[0]}&order=${order.join(',')}${custom}`, {
         avoid,
         timeout: LIVE_TIMEOUT,
+        own: Boolean(custom),
       }),
     )
   } catch (e) {
@@ -964,7 +975,7 @@ export async function autoplayLive(login) {
     token: tok.value,
   })
   const usher = `https://usher.ttvnw.net/api/channel/hls/${encodeURIComponent(login)}.m3u8?${q}`
-  const auto = viaRelay({ links: { Auto: proxyLink(API_URL, usher) } }).links.Auto
+  const auto = viaRelay({ links: { Auto: proxyLink(firstWorker(), usher) } }).links.Auto
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 5000)
   let text = ''

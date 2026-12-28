@@ -124,12 +124,13 @@ function switchWorker(base) {
   lastWorkerSwitch = Date.now()
   // asking a Worker again would bring the usual sources
   if (w.kind === 'live' && w.source === 'account') {
-    const moved = api.linksAvoiding(w.links, base)
-    if (!moved) return false
-    api.markWorkerDown(base)
-    w.links = moved
-    player.swapLinks(w.links, w.variants)
-    return true
+    const moved = api.linksAvoiding(w.links, base, { own: true })
+    if (moved) {
+      api.markWorkerDown(base)
+      w.links = moved
+      player.swapLinks(w.links, w.variants)
+      return true
+    }
   }
   const request = w.kind === 'live' ? api.getLive(w.login, { avoid: base }) : api.getVodLinks(w.id, { avoid: base })
   request

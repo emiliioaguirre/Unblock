@@ -40,6 +40,7 @@ A cron runs every minute. It sends live notifications and reads the relays' coun
 | `kickClientId` | Your Kick app's client ID, never its secret |
 | `relayUrl` | Your [video relay](relay.md), if you have one |
 | `fallbackApiUrls` | Your second Workers, if you have any |
+| `backupApiUrls` | Workers run by others, asked for public video only when yours don't answer |
 
 **A second Worker (optional).** The free plan allows 100,000 requests a day per account. On another account, run `npx wrangler deploy --env fallback`, which leaves out the database, and list its address in `fallbackApiUrls`.
 The site then asks it first for playback and keeps the main one as a last resort. A Worker that fails is skipped for 30 minutes.

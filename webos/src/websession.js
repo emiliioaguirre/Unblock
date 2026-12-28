@@ -291,7 +291,7 @@ async function getMaster(base, usher) {
 export async function accountLive(login, { lowLatency = true } = {}) {
   const s = webSession
   if (!s || s.expired) return null
-  const proxyReady = api.proxyTokenReady(api.playbackBase())
+  const proxyReady = api.proxyTokenReady(api.accountBase())
   const r = await sessionGql(PAT_QUERY, { l: login }, 6000)
   if (!r.status) {
     note(login, 'jeton du compte sans réponse (réseau ou plus de 6 s)')
@@ -323,10 +323,10 @@ export async function accountLive(login, { lowLatency = true } = {}) {
   const usher = usherLiveUrl(login, pat, { lowLatency })
   if (!usher) return null
   await proxyReady
-  let base = api.playbackBase()
+  let base = api.accountBase()
   let got = await getMaster(base, usher)
   if (!got.ok && got.network && base === api.RELAY_BASE && api.markWorkerDown(base)) {
-    base = api.playbackBase()
+    base = api.accountBase()
     got = await getMaster(base, usher)
   }
   if (webSession !== s) return null

@@ -2,7 +2,6 @@ import { lang, sourceName, t } from './i18n.js'
 import {
   API_URL,
   RELAY_BASE,
-  WORKER_BASES,
   directUrl,
   paintStoryboard,
   fixProxiedUrl,
@@ -79,11 +78,7 @@ function recheckDirect(url) {
 function isDirectSegment(u) {
   try {
     const h = new URL(u).hostname
-    return (
-      !WORKER_BASES.some((b) => new URL(b).hostname === h) &&
-      /(^|\.)(ttvnw\.net|twitchcdn\.net)$/.test(h) &&
-      !/(^|\.)playlist\.ttvnw\.net$/.test(h)
-    )
+    return /(^|\.)(ttvnw\.net|twitchcdn\.net)$/.test(h) && !/(^|\.)playlist\.ttvnw\.net$/.test(h)
   } catch {
     return false
   }
