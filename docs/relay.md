@@ -36,6 +36,7 @@ They go in `.env`, next to `docker-compose.yml`.
 | `RELAY_ALIASES` | Other domains for the same relay, separated by spaces |
 | `ALLOWED_ORIGINS` | The sites that can use it, separated by commas. Others get a 403, so they can't use your bandwidth. By default, ours |
 | `LIVE_SOURCE=twitch` | Also [opens lives](#lives-from-the-relay). Off by default |
+| `PLAYLISTS_ONLY=1` | Refuses all video, so only live playlists pass. Off by default |
 | `LIVE_IPV6=1` | Splits those lives between the server's IPv4 and IPv6 addresses. Off by default |
 | `NTFY_WORKER` | The Worker whose ntfy messages the relay sends. By default, ours. Empty turns it off |
 | `STATS_WORKER` | The Worker that can read the relay's counters. By default, ours. Empty turns it off |
@@ -67,6 +68,27 @@ networks:
   ipv6:
     enable_ipv6: true
 ```
+
+## Lives from several countries, on Modal
+
+[`relay/modal_app.py`](../relay/modal_app.py) runs one relay per region on [Modal](https://modal.com). They only pass live playlists. The first region is always on, about $10 a month of Modal's $30 in free credits. The others start when someone picks them, which takes 4 to 6 seconds, and stop 5 minutes after.
+
+1. Set `SITE` and `REGIONS` in the file, then run `modal deploy relay/modal_app.py`.
+2. List the addresses it prints in `liveSources`, in `public/config.js`, in the order to try them. `country` is a country code, and the site translates its name. The ids `euw`, `eus`, `eun` and `me` (Western, Southern and Northern Europe, Middle East) already have a name:
+
+   ```js
+   liveSources: [
+     { id: 'mx', url: 'https://….modal.run', country: 'MX', name: 'Mexico' },
+     { id: 'twitch' },
+     { id: 'euw', url: 'https://….modal.run' },
+   ]
+   ```
+
+3. Give the Worker the same list, as JSON, in the `LIVE_SOURCES` variable.
+
+Relays listed after `twitch` stay asleep until someone picks them or Twitch fails.
+
+Modal's terms don't allow media-serving platforms, so keep `PLAYLISTS_ONLY` on.
 
 ## What else it does
 

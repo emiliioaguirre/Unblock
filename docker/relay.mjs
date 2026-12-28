@@ -77,6 +77,17 @@ let proxyToken = null
 const TOKEN_KEY = /^[A-Za-z0-9_-]{43}$/
 const TOKEN_MODES = new Set(['count', 'enforce'])
 const TOKEN_STATUSES = new Set(['ok', 'none', 'bad', 'expired'])
+// keeps video off servers that may only carry text
+const PLAYLISTS_ONLY = process.env.PLAYLISTS_ONLY === '1'
+function isLivePlaylist(url) {
+  if (url.searchParams.get('isVod') === 'true') return false
+  try {
+    const u = new URL(url.searchParams.get('url'))
+    return u.hostname === 'usher.ttvnw.net' ? u.pathname.startsWith('/api/channel/hls/') : /(^|\.)playlist\.ttvnw\.net$/.test(u.hostname)
+  } catch {
+    return false
+  }
+}
 const tokenEnv = () => (proxyToken ? { PROXY_TOKEN: proxyToken } : {})
 const clients = createClients({ ourOrigin: (o, ua) => (ALLOWED.length ? ALLOWED.some((re) => re.test(o)) || tvAppOk(o, ua) : Boolean(o)) })
 
@@ -695,6 +706,10 @@ const server = http.createServer(async (req, res) => {
       return res.end('{"status":"online"}')
     }
     if (url.pathname.startsWith('/playlist/') && LIVE_SOURCE) return await handleMasterPlaylist(req, res, url)
+    if (PLAYLISTS_ONLY && !(url.pathname === '/api/proxy' && isLivePlaylist(url))) {
+      res.writeHead(403)
+      return res.end('Live playlists only')
+    }
     if (url.pathname === '/api/get-m3u8') return await handleVodLinks(req, res, url)
     if (url.pathname === '/api/vod-master') return await handleVodMaster(req, res, url)
     if (url.pathname === '/api/token') return await handleToken(req, res, url)
