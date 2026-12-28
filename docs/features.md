@@ -41,7 +41,7 @@ Sources are tried in your order until one answers. No source can promise a live 
 
 | Case | How it works | Code |
 |---|---|---|
-| An ad break starts | The player tries another source in your quality, then Twitch's preview stream (360p at most). It uses one only if it has no ad at that moment. | `js/adbackup.js`, `player/ad-backup.ts` |
+| An ad break starts | The player tries up to 3 other sources in your quality, then Twitch's preview stream (360p at most). It uses one only if it has no ad at that moment. | `js/adbackup.js`, `player/ad-backup.ts` |
 | Every source has an ad | A banner counts down and the sound is muted. The search goes on after 20 seconds, then 40, then every minute. | `js/adbackup.js` |
 | Ads come back within 30 seconds | Each return to your source waits one minute longer, five at most. | `js/adbackup.js` |
 | Ads inside a VOD | They are cut from the playlist before it plays or downloads, so times stay right. Safari's own player can't do it. | `js/vodads.js` |

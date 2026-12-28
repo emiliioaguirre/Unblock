@@ -28,7 +28,7 @@ const set = (name, source) => ({
 })
 const auto = () => ({ links: { Auto: 'auto/auto', '360p': 'auto/360' }, variants: { '360p': { h: 360 } } })
 
-function bench({ alternate = true } = {}) {
+function bench({ alternate = true, others = [['alt', 'twitch']] } = {}) {
   const t = { now: 1_000_000, timers: [], ads: {}, log: [], searches: 0, source: 'bg' }
   const iso = (ms) => new Date(ms).toISOString()
   const playlist = async (url) => {
@@ -66,9 +66,11 @@ function bench({ alternate = true } = {}) {
     enabled: () => true,
     playlist,
     t: (k) => k,
-    fetchAlternate: async () => {
+    fetchAlternate: async (tried = []) => {
+      const next = others.find(([, id]) => !tried.includes(id))
+      if (!next) return null
       t.searches++
-      return alternate ? set('alt', 'twitch') : null
+      return alternate ? set(...next) : null
     },
     fetchBackup: async () => auto(),
     onSource: (id) => {
@@ -173,6 +175,33 @@ test("pub sur le flux de secours et la source habituelle : l'autre flux de secou
   await t.ad(30)
   assert.equal(playing(), 'alt')
   assert.equal(player.quality, '720p60', "qualité d'avant retrouvée sur l'autre source")
+})
+
+const THREE = [
+  ['us', 'us'],
+  ['eu', 'euw'],
+  ['alt', 'twitch'],
+]
+test('an ad on several sources: the first one without an ad plays, in the same quality', async () => {
+  const { t, playing, player } = bench({ others: THREE })
+  t.ads.main = t.now + 60_000
+  t.ads.us = t.now + 60_000
+  await t.ad(60)
+  assert.equal(playing(), 'eu')
+  assert.equal(t.source, 'euw')
+  assert.equal(player.quality, '720p60')
+})
+
+test('an ad reaches the second source too: a third one, not the 360p stream', async () => {
+  const { t, playing, player } = bench({ others: THREE })
+  t.ads.main = t.now + 600_000
+  await t.ad(30)
+  assert.equal(playing(), 'us')
+  await t.wait(5000)
+  t.ads.us = t.now + 600_000
+  await t.ad(30)
+  assert.equal(playing(), 'eu')
+  assert.equal(player.quality, '720p60')
 })
 
 test('pubs répétées après le retour : séjours plus longs, jamais abandonné', async () => {

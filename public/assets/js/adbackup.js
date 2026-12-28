@@ -7,6 +7,8 @@ const QUICK_AD_MS = 30_000
 const STAY_MS = 60_000
 const STAY_MAX_MS = 5 * 60_000
 const MAX_CHECKS = 20
+// asking every relay would take longer than the ad
+const MAX_SOURCES = 3
 const UNREADABLE_MS = 5000
 const READ_TIMEOUT_MS = 4000
 
@@ -78,12 +80,17 @@ export class AdBackup {
   }
 
   async cleanAlternate() {
-    const other = this.o.fetchAlternate ? await this.o.fetchAlternate().catch(() => null) : null
-    const url = other && edgeLink(other, this.current?.quality ?? this.o.player.quality)
-    if (!url || this.destroyed) return null
-    const w = edgeAdWait(await this.playlist(url), EDGE_WINDOW)
-    if (w === 0) return { ...other, alt: other.source || 'twitch' }
-    this.o.log?.(w === null ? 'Pause pub : autre source injoignable' : "Pause pub : pub aussi sur l'autre source")
+    const tried = this.current?.alt ? [this.current.alt] : []
+    for (let n = 0; n < MAX_SOURCES; n++) {
+      const other = this.o.fetchAlternate ? await this.o.fetchAlternate(tried).catch(() => null) : null
+      const url = other && edgeLink(other, this.current?.quality ?? this.o.player.quality)
+      if (!url || this.destroyed) return null
+      const alt = other.source || 'twitch'
+      const w = edgeAdWait(await this.playlist(url), EDGE_WINDOW)
+      if (w === 0) return { ...other, alt }
+      this.o.log?.(w === null ? 'Pause pub : autre source injoignable' : "Pause pub : pub aussi sur l'autre source")
+      tried.push(alt)
+    }
     return null
   }
 
@@ -191,7 +198,8 @@ export class AdBackup {
       const now = this.clock()
       if (!back && this.current === cur && now - this.lastBackupTry >= RETRY_MS) {
         this.lastBackupTry = now
-        next = cur.alt ? await this.cleanAutoplay() : await this.cleanAlternate()
+        next = await this.cleanAlternate()
+        if (!next && cur.alt) next = await this.cleanAutoplay()
       }
     } catch {
       next = null

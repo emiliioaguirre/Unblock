@@ -25,7 +25,7 @@ export function dodgeAds(player: EnginePlayer, login: string, current: LiveLinks
     player,
     // a copy: it compares the links to know whether they changed
     main: () => ({ ...current }),
-    fetchAlternate: () => api.alternateLive(login, current.source),
+    fetchAlternate: (tried: string[]) => api.alternateLive(login, current.source, tried),
     fetchBackup: () => api.autoplayLive(login),
     // the relay's pass may have expired since the stream opened
     playlist: (url: string) => fetchPlaylist(api.withProxyToken(url)),

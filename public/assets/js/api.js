@@ -939,12 +939,14 @@ async function relayLive(id, login) {
   }
 }
 
-export async function alternateLive(login, current) {
-  if (current === 'twitch') {
-    const id = liveSourceOrder().find((x) => isRelaySource(x) && !isDown(relayOf(x)))
-    const got = id ? await relayLive(id, login) : null
-    return got?.links ? got : null
+// the other relays first: Twitch goes through the Worker, which has a daily limit
+export async function alternateLive(login, current, tried = []) {
+  const skip = [current, ...tried]
+  for (const id of liveSourceOrder().filter((x) => isRelaySource(x) && !isDown(relayOf(x)) && !skip.includes(x))) {
+    const got = await relayLive(id, login)
+    if (got?.links) return got
   }
+  if (skip.includes('twitch')) return null
   try {
     const data = viaRelay(
       await workerJson(`/api/get-live?name=${encodeURIComponent(login)}&proxy=true&source=twitch&order=twitch`, { timeout: 8000 }),
