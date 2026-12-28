@@ -4,6 +4,7 @@ import { t, ui } from '../i18n'
 import { cn } from '../lib/cn'
 import { hideCard } from '../lib/hideCard'
 import { moveItems } from '../lib/moveItems'
+import { sourceMark } from '../lib/sourceMark'
 import { ownWorker, removeOwnWorker } from '../own-worker'
 import { addSource, closeSources, hasRoom, moveSource, ownAddress, removeSource, useSources, useSourcesOpen } from '../sources'
 import { Dialog } from './Dialog'
@@ -18,6 +19,7 @@ export function SourcesDialog() {
         {order.map((id, i) => (
           <li key={id} className="source-row flex h-11 items-center gap-3 pl-2.5 pr-1 text-sm">
             <span className="w-4 text-center tabular-nums text-muted">{i + 1}</span>
+            <span className="contents" dangerouslySetInnerHTML={{ __html: sourceMark(id) }} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{sourceName(id)}</span>
               <Address id={id} />

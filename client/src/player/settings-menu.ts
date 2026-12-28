@@ -2,6 +2,7 @@
 import { ICONS, type IconName } from '../icons'
 import { ui } from '../i18n'
 import { hoverBackground } from '../lib/hoverBackground'
+import { sourceMark } from '../lib/sourceMark'
 import type { EnginePlayer } from './engine-player'
 import { isLiveBarOn, setLiveBar } from './live-bar'
 
@@ -210,5 +211,6 @@ function asOption(b: HTMLButtonElement) {
   b.setAttribute('role', 'menuitemradio')
   b.setAttribute('aria-checked', String(isOn))
   b.replaceChildren(span(`flex-1 truncate tabular-nums ${isOn ? '' : 'font-normal'}`, label))
+  if (b.dataset.src) b.insertAdjacentHTML('afterbegin', sourceMark(b.dataset.src))
   if (isOn) b.insertAdjacentHTML('beforeend', svg('check', 'size-4 text-accent-hi'))
 }

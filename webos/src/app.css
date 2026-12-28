@@ -1087,6 +1087,25 @@ img {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+.src-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 18px;
+  overflow: hidden;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.src-mark.twitch {
+  background: #9146ff;
+  color: #fff;
+}
+.src-mark.twitch svg {
+  width: 22px;
+}
 .src-name {
   width: 320px;
   font-size: 26px;

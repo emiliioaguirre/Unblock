@@ -1,6 +1,7 @@
 import * as api from '../../../public/assets/js/api.js'
 import { store } from '../../../public/assets/js/store.js'
 import { LANGS, sourceName, t } from '../../../public/assets/js/i18n.js'
+import { sourceFlag } from '../../../public/assets/js/flags.js'
 import { QUALITY_PREFS, validQualityPref } from '../../../public/assets/js/player.js'
 import { esc, icon, toast } from '../../../public/assets/js/util.js'
 import { logout, onAuthChange, removeAccount, savedAccounts, switchAccount, user } from '../auth.js'
@@ -14,6 +15,12 @@ import { deviceTopLang } from './home.js'
 
 const VERSION = typeof TU_TV_VERSION === 'string' ? TU_TV_VERSION : 'dev'
 const BUILD = typeof TU_TV_BUILD === 'string' ? TU_TV_BUILD : ''
+
+function sourceMark(id) {
+  const flag = sourceFlag(id)
+  if (flag) return `<img class="src-mark" src="${flag}" alt="">`
+  return `<span class="src-mark${id === 'twitch' ? ' twitch' : ''}">${id === 'twitch' ? siteIcon('twitch') : icon('globe', 26)}</span>`
+}
 
 const QUALITY_LABEL = { auto: () => t('q_auto'), source: () => t('q_source'), audio: () => t('q_audio') }
 
@@ -127,7 +134,7 @@ export function settingsScreen() {
         `<div class="sources">${order
           .map(
             (id, i) => `<div class="source" data-row>
-          <span class="rank">${i + 1}</span><span class="src-name">${esc(sourceName(id))}</span>
+          <span class="rank">${i + 1}</span>${sourceMark(id)}<span class="src-name">${esc(sourceName(id))}</span>
           <button class="choice sm" type="button" data-src-up="${esc(id)}" ${i === 0 ? 'disabled' : ''}>${icon('chevronUp', 26)}<span>${esc(t('src_up'))}</span></button>
           <button class="choice sm" type="button" data-src-down="${esc(id)}" ${i === order.length - 1 ? 'disabled' : ''}>${icon('chevronDown', 26)}<span>${esc(t('src_down'))}</span></button>
         </div>`,
