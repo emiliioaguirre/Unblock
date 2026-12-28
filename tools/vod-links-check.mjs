@@ -29,7 +29,7 @@ globalThis.localStorage = {
   },
 }
 globalThis.window = {
-  TU_CONFIG: { fallbackApiUrls: [FALLBACK] },
+  TU_CONFIG: { fallbackApiUrls: [FALLBACK], relayUrl: RELAY },
   addEventListener() {},
   removeEventListener() {},
   dispatchEvent() {

@@ -1,6 +1,6 @@
 # built packages
 /build/
 extension-firefox/
-amo-upload/
 # screenshots of reports, which are private
 report-photos/
+.wrangler/

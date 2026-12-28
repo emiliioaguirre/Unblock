@@ -21,7 +21,7 @@ const settle = async () => {
 }
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
-const RELAY = 'https://relais.mxfia19.duckdns.org'
+const RELAY = 'https://relay.example.com'
 const SOFIA = 'https://bg.twitchunblock.tech'
 const WORKER = 'https://unblock.emilioaguirre.dev'
 const FALLBACK = 'https://backup.example.workers.dev'
@@ -369,6 +369,7 @@ globalThis.localStorage = {
   },
 }
 globalThis.window = {
+  TU_CONFIG: { relayUrl: RELAY },
   addEventListener() {},
   removeEventListener() {},
   dispatchEvent() {
@@ -379,7 +380,7 @@ globalThis.window = {
 let net = 'token'
 let sent = []
 let workersDown = false
-const tokenOfBase = { [WORKER]: T1, [FALLBACK]: T1, [RELAY]: T1, [SOFIA]: T1 }
+const tokenOfBase = { [WORKER]: T1, [FALLBACK]: T1, [RELAY]: T1, [SOFIA]: T2 }
 globalThis.fetch = async (input) => {
   const url = new URL(String(input))
   sent.push(`${url.origin}${url.pathname}`)
@@ -429,10 +430,10 @@ test('api.js : jeton lu dans la réponse du Worker, gardé par les liens déplac
   const sub = api.fixProxiedUrl(LIVE_SUB, `${RELAY}/api/proxy?url=x&isVod=false`)
   assert.equal(tokenOf(sub), T1)
   assert.equal(new URL(sub).searchParams.get('url'), LIVE_SUB, 'adresse cible intacte')
-  assert.equal(api.proxyLink(SOFIA, VOD_PLAYLIST, true), `${proxied(SOFIA)}&tu=${T1}`)
+  assert.equal(api.proxyLink(SOFIA, VOD_PLAYLIST, true), proxied(SOFIA), 'jeton jamais donné à un autre opérateur')
   const moved = api.linkMoved(proxied(RELAY), RELAY, SOFIA)
-  assert.equal(moved, `${proxied(SOFIA)}&tu=${T1}`)
-  assert.equal(api.linkMoved(link, RELAY, SOFIA), link.replace(RELAY, SOFIA), 'pas de doublon')
+  assert.equal(moved, proxied(SOFIA))
+  assert.equal(tokenOf(api.linkMoved(link, RELAY, SOFIA)), null, 'retiré en changeant d’opérateur')
   assert.equal(api.withProxyToken(CDN_SEG), CDN_SEG)
   assert.equal(api.fixProxiedUrl(CDN_SEG, link), CDN_SEG)
   assert.equal(await api.proxyTokenReady(RELAY), T1)
@@ -445,8 +446,10 @@ test('api.js : jeton lu chez le relais d’un autre pays', async () => {
   assert.equal(new URL(live.links.Auto).origin, SOFIA)
   assert.ok(sent.includes(`${SOFIA}/api/get-live`))
   assert.ok(!sent.includes(`${WORKER}/api/get-live`) && !sent.includes(`${FALLBACK}/api/get-live`))
-  assert.equal(api.withProxyToken(proxied(RELAY)), `${proxied(RELAY)}&tu=${T1}`, 'gardé, valable chez les autres relais')
+  assert.equal(api.withProxyToken(proxied(SOFIA)), `${proxied(SOFIA)}&tu=${T2}`, 'gardé pour ce relais')
   assert.ok(!sent.some((x) => x.endsWith('/api/token')), 'pris dans la réponse, pas demandé à part')
+  assert.notEqual(tokenOf(api.withProxyToken(proxied(RELAY))), T2, 'jamais donné au nôtre')
+  await settle()
 })
 
 test('api.js : jeton lu dans les liens des VODs donnés par les relais (Workers injoignables)', async () => {
@@ -456,8 +459,10 @@ test('api.js : jeton lu dans les liens des VODs donnés par les relais (Workers 
     const data = await api.getVodLinks('123')
     assert.equal(new URL(data.links['1080p60']).origin, RELAY)
     assert.ok(sent.includes(`${RELAY}/api/get-m3u8`))
-    assert.equal(api.withProxyToken(proxied(SOFIA)), `${proxied(SOFIA)}&tu=${T1}`)
+    assert.equal(api.withProxyToken(proxied(RELAY)), `${proxied(RELAY)}&tu=${T1}`)
     assert.ok(!sent.some((x) => x.endsWith('/api/token')), 'pris dans la réponse, pas demandé à part')
+    assert.equal(api.withProxyToken(proxied(SOFIA)), proxied(SOFIA), 'jamais donné à un autre opérateur')
+    await settle()
   } finally {
     workersDown = false
   }

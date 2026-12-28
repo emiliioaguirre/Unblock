@@ -40,13 +40,14 @@ export const WORKER_BASES = [
 ]
 const LOOKUP_BASES = CUSTOM ? [CUSTOM, ...WORKER_BASES.filter((b) => b !== CUSTOM)] : [...WORKER_BASES.slice(1), WORKER_BASES[0]]
 
-const DEFAULT_RELAY_URL = 'https://relais.mxfia19.duckdns.org'
-export const RELAY_BASE = CUSTOM ? null : originOf(CFG.relayUrl ?? (CFG.apiUrl ? '' : DEFAULT_RELAY_URL))
+// run by the same people as the first source, so only this one falls back to it
+const PARTNER_RELAY = 'https://relais.mxfia19.duckdns.org'
+export const RELAY_BASE = CUSTOM ? null : originOf(CFG.relayUrl)
 let sourceList = storedSources().list
 const relayOf = (id) => sourceList.find((s) => s.id === id)?.url ?? null
 export const isRelaySource = (id) => Boolean(relayOf(id))
 const seenRelays = new Set(sourceList.map((s) => s.url).filter(Boolean))
-const backupRelay = () => (RELAY_BASE && RELAY_BASE === originOf(DEFAULT_RELAY_URL) ? (sourceList.find((s) => s.url)?.url ?? null) : null)
+const backupRelay = () => (RELAY_BASE && RELAY_BASE === PARTNER_RELAY ? (sourceList.find((s) => s.url)?.url ?? null) : null)
 export let SOFIA_BASE = backupRelay()
 const isSofia = (base) => Boolean(SOFIA_BASE) && seenRelays.has(base)
 
@@ -61,8 +62,9 @@ function proxyTokenGroup(url) {
   const base = u.origin + u.pathname.replace(/\/api\/proxy$/, '').replace(/\/+$/, '')
   if (CUSTOM && base === CUSTOM) return { group: `custom ${CUSTOM}`, base }
   if (base !== u.origin) return null
-  if (seenRelays.has(base)) return { group: 'official', base }
-  if (base === RELAY_BASE || WORKER_BASES.includes(base)) return { group: CFG.apiUrl ? `own ${OFFICIAL_URL}` : 'official', base }
+  // each operator signs its own tokens, so ours never reach the others
+  if (seenRelays.has(base) || base === PARTNER_RELAY) return { group: 'partner', base }
+  if (base === RELAY_BASE || WORKER_BASES.includes(base)) return { group: `own ${OFFICIAL_URL}`, base }
   return null
 }
 let tokenStorage = null

@@ -30,6 +30,7 @@ globalThis.localStorage = {
 }
 const events = []
 globalThis.window = {
+  TU_CONFIG: { relayUrl: RELAY },
   addEventListener() {},
   removeEventListener() {},
   dispatchEvent(e) {
