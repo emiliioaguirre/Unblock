@@ -1,31 +1,9 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Mode TV : le site à la télécommande. Activé sur les TV LG (webOS : agent
-//  « Web0S »), par l'app du dossier webos/ (?tv=webos), ou à la main avec
-//  ?tv=1 (gardé le temps de la session ; ?tv=0 le coupe).
-//  La classe « tv » de <html> et la feuille client/src/tv/tv.css font l'affichage
-//  (cibles et textes plus grands, repère de focus) : hors du mode TV, rien
-//  ne change.
-//  - Flèches : l'élément le plus proche dans la direction pressée.
-//  - OK / Entrée : l'active (un champ de texte s'ouvre à l'écriture).
-//  - Retour (461 sur webOS), Retour arrière, Échap : ferme ce qui est ouvert
-//    (champ en cours d'écriture, feuille, fiche du chat, menu du lecteur,
-//    plein écran, mosaïque, lecteur), sinon revient à la page précédente ;
-//    sur l'accueil, remonte en haut, puis quitte l'app.
-//  - Lecteur en grand, commandes masquées ou focus sur la vidéo : gauche /
-//    droite reculent ou avancent de 10 s, OK met en pause ou relance, haut /
-//    bas passent dans la barre (lecture, ±10 s, qualité, chat…).
-//  - Touches lecture, pause, retour et avance rapides, stop.
-//  Tout passe par le DOM du site (boutons cliqués, classes lues) : player.js
-//  n'en sait rien. client/src/tv/remote.ts dit ce qui est ouvert.
-// ═══════════════════════════════════════════════════════════════════════════
-
 import { t } from './i18n.js'
 import { toast } from './util.js'
 
 const KEY = 'tu_tv'
 const $ = (sel, root = document) => root.querySelector(sel)
 
-/** 'webos' (TV LG, ou ?tv=webos), 'tv' (?tv=1 ailleurs) ou null. */
 export const tvMode = detect()
 
 function detect() {
@@ -36,7 +14,6 @@ function detect() {
     if (q !== null) {
       saved = q === '0' ? 'off' : q === 'webos' ? 'webos' : 'tv'
       sessionStorage.setItem(KEY, saved)
-      // L'adresse garde le chemin seul : liens partagés, précédent / suivant.
       url.searchParams.delete('tv')
       history.replaceState(history.state, '', url.pathname + url.search + url.hash)
     } else saved = sessionStorage.getItem(KEY)
@@ -48,13 +25,10 @@ function detect() {
 
 if (tvMode) document.documentElement.classList.add('tv')
 
-/** the interface's own answers (client/src/tv/remote.ts) */
 let page = null
 
-/** two pages can share a path */
 const here = () => location.pathname + location.search
 
-/** Appelé une fois, au démarrage. */
 export function initTv(own) {
   if (!tvMode || initTv.done) return
   initTv.done = true
@@ -62,15 +36,15 @@ export function initTv(own) {
   window.addEventListener('keydown', onKey, true)
   document.addEventListener('focusin', remember)
   document.addEventListener('focusout', (e) => unlock(e.target))
-  // Pointeur de la Magic Remote sur un champ verrouillé : on y écrit.
   document.addEventListener('pointerdown', (e) => unlock(e.target.closest?.('[data-tv-lock]')), true)
   window.addEventListener('popstate', () => setTimeout(() => arrive(pages.get(here())), 80))
-  setInterval(() => { heal(); keepControls() }, 500)
+  setInterval(() => {
+    heal()
+    keepControls()
+  }, 500)
   if (tvMode === 'webos') guardExternal()
 }
 
-/** Dernière touche : la barre du lecteur reste affichée tant qu'on s'y
- *  promène (8 s sans touche, elle se masque comme d'habitude). */
 let lastKeyAt = 0
 function keepControls() {
   if (Date.now() - lastKeyAt > 8000) return
@@ -78,16 +52,38 @@ function keepControls() {
   if (p && $('.p-ui', p)?.contains(document.activeElement)) showControls(p)
 }
 
-// ── Touches ────────────────────────────────────────────────────────────────
 const CODES = {
-  37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 461: 'back', 27: 'back', 8: 'backspace',
-  415: 'play', 19: 'pause', 179: 'playpause', 412: 'rewind', 417: 'forward', 413: 'stop',
+  37: 'left',
+  38: 'up',
+  39: 'right',
+  40: 'down',
+  13: 'ok',
+  461: 'back',
+  27: 'back',
+  8: 'backspace',
+  415: 'play',
+  19: 'pause',
+  179: 'playpause',
+  412: 'rewind',
+  417: 'forward',
+  413: 'stop',
 }
 const KEYS = {
-  ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down', Enter: 'ok',
-  Escape: 'back', GoBack: 'back', BrowserBack: 'back', Backspace: 'backspace',
-  MediaPlay: 'play', MediaPause: 'pause', MediaPlayPause: 'playpause',
-  MediaRewind: 'rewind', MediaFastForward: 'forward', MediaStop: 'stop',
+  ArrowLeft: 'left',
+  ArrowUp: 'up',
+  ArrowRight: 'right',
+  ArrowDown: 'down',
+  Enter: 'ok',
+  Escape: 'back',
+  GoBack: 'back',
+  BrowserBack: 'back',
+  Backspace: 'backspace',
+  MediaPlay: 'play',
+  MediaPause: 'pause',
+  MediaPlayPause: 'playpause',
+  MediaRewind: 'rewind',
+  MediaFastForward: 'forward',
+  MediaStop: 'stop',
 }
 const MEDIA = new Set(['play', 'pause', 'playpause', 'rewind', 'forward', 'stop'])
 
@@ -100,7 +96,6 @@ function onKey(e) {
   e.stopImmediatePropagation()
 }
 
-/** true : touche prise ici (le site ne la voit pas). */
 function handle(e, k) {
   if (MEDIA.has(k)) return media(k)
   heal()
@@ -116,17 +111,27 @@ function handle(e, k) {
     stepSelect(a, k === 'left' ? -1 : 1, false)
     return true
   }
-  // Réglette (volume…) : gauche / droite changent sa valeur.
   if (a?.type === 'range' && (k === 'left' || k === 'right')) return false
   if (playerKey(k)) return true
   move(k)
   return true
 }
 
-// ── Champs de texte ────────────────────────────────────────────────────────
-// Atteint aux flèches, un champ est en lecture seule (le clavier de la TV ne
-// s'ouvre pas à chaque passage) ; OK l'ouvre à l'écriture, Retour en sort.
-const TEXT_TYPES = new Set(['text', 'search', 'url', 'email', 'password', 'tel', 'number', 'date', 'time', 'datetime-local', 'month', 'week'])
+// fields stay read-only until OK, or the TV keyboard opens at each pass
+const TEXT_TYPES = new Set([
+  'text',
+  'search',
+  'url',
+  'email',
+  'password',
+  'tel',
+  'number',
+  'date',
+  'time',
+  'datetime-local',
+  'month',
+  'week',
+])
 
 function isText(el) {
   if (!el || el.disabled) return false
@@ -147,19 +152,18 @@ function unlock(el) {
   delete el.dataset.tvLock
 }
 
-/** Suggestions ouvertes sous le champ (recherche, chat) : haut / bas et
- *  Échap sont pour elles. */
-const suggestBox = (el) => el.closest('form')?.querySelector('.suggest:not([hidden])')
-  || el.closest('.chat')?.querySelector('.chat-suggest:not([hidden])')
+const suggestBox = (el) =>
+  el.closest('form')?.querySelector('.suggest:not([hidden])') || el.closest('.chat')?.querySelector('.chat-suggest:not([hidden])')
 
-/** Une flèche dans un champ en cours d'écriture : le curseur bouge, sauf au
- *  bord du texte (ou haut / bas sur une seule ligne), où l'on en sort. */
 function leavesField(el, k) {
   if ((k === 'up' || k === 'down') && suggestBox(el)) return false
   if (el.tagName === 'TEXTAREA' || k === 'left' || k === 'right') {
     let start = null
     let len = 0
-    try { start = el.selectionStart; len = el.value.length } catch {}
+    try {
+      start = el.selectionStart
+      len = el.value.length
+    } catch {}
     if (typeof start !== 'number') return true
     if (k === 'left' || k === 'up') return start === 0 && el.selectionEnd === 0
     return start === len && el.selectionEnd === len
@@ -184,10 +188,9 @@ function stepSelect(sel, step, wrap) {
   sel.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
-// ── Où l'on peut aller ─────────────────────────────────────────────────────
-const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable="true"], [contenteditable=""]'
+const FOCUSABLE =
+  'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable="true"], [contenteditable=""]'
 
-// Une case ou un bouton radio caché (sr-only) se voit par son étiquette.
 const boxOf = (el) => ((el.matches('input.sr-only') && el.closest('label')) || el).getBoundingClientRect()
 
 export function visible(el) {
@@ -195,19 +198,14 @@ export function visible(el) {
   const r = boxOf(el)
   if (r.width < 2 || r.height < 2) return false
   const cs = getComputedStyle(el)
-  // pointer-events: none : commandes du lecteur masquées, avis cachés…
   return cs.visibility !== 'hidden' && cs.pointerEvents !== 'none' && cs.opacity !== '0'
 }
 
 export const candidates = (scope) => [...scope.querySelectorAll(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && !el.disabled)
 
-// Dernier élément choisi de chaque calque (page, lecteur, feuille, menu) et
-// de chaque page : Retour y ramène.
 const memory = new WeakMap()
 const pages = new Map()
-// Le site refait certaines listes (le top se relit chaque minute) : la carte
-// choisie est remplacée par une copie et le focus partait. Chaque élément
-// choisi garde de quoi retrouver sa copie.
+// some lists are rebuilt every minute, this helps find the copy of the focused card
 const signatures = new WeakMap()
 let last = null
 const SIGN_KEYS = ['live', 'vod', 'clip', 'channel', 'cat', 'category', 'pick', 'action', 'tab', 'home', 'ctab', 'q', 's', 'src', 'lang']
@@ -215,7 +213,6 @@ const SIGN_KEYS = ['live', 'vod', 'clip', 'channel', 'cat', 'category', 'pick', 
 function signature(el) {
   try {
     if (el.id) return `#${CSS.escape(el.id)}`
-    // a channel is a link in the page and in the sidebar too
     const box = el.parentElement?.closest('main, aside, [id]')
     const pre = box && box !== document.body ? `${box.id ? `#${CSS.escape(box.id)}` : box.tagName.toLowerCase()} ` : ''
     const tag = el.tagName.toLowerCase()
@@ -225,11 +222,14 @@ function signature(el) {
   return null
 }
 
-/** L'élément, ou sa copie quand le site a refait la liste. */
 function alive(el, scope = document) {
   if (!el || el.isConnected) return el
   const sig = signatures.get(el)
-  try { return sig ? scope.querySelector(sig) : null } catch { return null }
+  try {
+    return sig ? scope.querySelector(sig) : null
+  } catch {
+    return null
+  }
 }
 
 function remember(e) {
@@ -245,7 +245,6 @@ function remember(e) {
   if (pages.size > 40) pages.delete(pages.keys().next().value)
 }
 
-/** Focus parti avec un élément remplacé : sur sa copie. */
 function heal() {
   const a = document.activeElement
   if ((a && a !== document.body) || !last || last.isConnected) return
@@ -253,7 +252,6 @@ function heal() {
   if (twin && visible(twin)) focusEl(twin, { reveal: false })
 }
 
-/** Premier élément d'un calque : le dernier choisi, sinon le plus logique. */
 function initialIn(scope) {
   const kept = alive(memory.get(scope), scope)
   if (kept && scope.contains(kept) && visible(kept)) return kept
@@ -263,7 +261,11 @@ function initialIn(scope) {
 export function focusEl(el, { reveal = true } = {}) {
   if (!el) return false
   lock(el)
-  try { el.focus({ preventScroll: true }) } catch { el.focus() }
+  try {
+    el.focus({ preventScroll: true })
+  } catch {
+    el.focus()
+  }
   if (document.activeElement !== el) {
     unlock(el)
     return false
@@ -273,10 +275,11 @@ export function focusEl(el, { reveal = true } = {}) {
 }
 
 function revealEl(el) {
-  try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }) } catch {}
+  try {
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  } catch {}
 }
 
-/** Focus perdu ou hors du calque ouvert : on le remet au bon endroit. */
 function restore() {
   const scope = page.scope()
   const a = document.activeElement
@@ -287,7 +290,7 @@ export const later = (ms = 260) => setTimeout(restore, ms)
 
 const ARRIVE_MS = 4000
 
-/** a page draws as its data lands, so its element is awaited. a key ends the wait */
+// a page draws as its data lands, so its element is awaited
 function arrive(wanted) {
   const at = lastKeyAt
   const until = Date.now() + ARRIVE_MS
@@ -304,11 +307,6 @@ function arrive(wanted) {
   look()
 }
 
-// ── Déplacement ────────────────────────────────────────────────────────────
-// Le plus proche dans la direction : écart sur l'axe, plus l'écart sur
-// l'autre axe (fort à l'horizontale, pour rester sur la même ligne), plus un
-// peu de décalage des centres (le bouton en face plutôt que celui du coin),
-// moins un peu de recouvrement ; à égalité, l'ordre de lecture.
 const TOL = 4
 
 function nearest(from, list, dir) {
@@ -321,18 +319,15 @@ function nearest(from, list, dir) {
     if (el === from || el.contains(from) || from.contains(el)) continue
     const r = boxOf(el)
     if (r.width < 2 || r.height < 2) continue
-    const gap = dir === 'down' ? r.top - c.bottom
-      : dir === 'up' ? c.top - r.bottom
-        : dir === 'right' ? r.left - c.right
-          : c.left - r.right
+    const gap = dir === 'down' ? r.top - c.bottom : dir === 'up' ? c.top - r.bottom : dir === 'right' ? r.left - c.right : c.left - r.right
     if (gap < -TOL) continue
     const lo = horizontal ? Math.max(c.top, r.top) : Math.max(c.left, r.left)
     const hi = horizontal ? Math.min(c.bottom, r.bottom) : Math.min(c.right, r.right)
     const cross = Math.max(0, lo - hi)
     const overlap = Math.max(0, hi - lo)
     const offset = Math.abs((horizontal ? (r.top + r.bottom) / 2 : (r.left + r.right) / 2) - center)
-    const score = Math.max(0, gap) + cross * (horizontal ? 30 : 2) + offset * 0.25 - Math.min(overlap, 40) * 0.5
-      + (horizontal ? r.top : r.left) * 0.001
+    const score =
+      Math.max(0, gap) + cross * (horizontal ? 30 : 2) + offset * 0.25 - Math.min(overlap, 40) * 0.5 + (horizontal ? r.top : r.left) * 0.001
     if (score < bestScore && visible(el)) {
       best = el
       bestScore = score
@@ -344,35 +339,31 @@ function nearest(from, list, dir) {
 function move(dir) {
   const scope = page.scope()
   const a = document.activeElement
-  // Rien de choisi dans ce calque : le premier élément, sans bouger encore.
   if (!a || a === document.body || !scope.contains(a) || !visible(a)) return focusEl(initialIn(scope))
   const next = nearest(a, candidates(scope), dir)
   if (next) return focusEl(next)
-  // Plus rien dans cette direction : le texte qui reste se lit en défilant.
   if (dir === 'up' || dir === 'down') {
     page.scroller(a).scrollBy?.(0, (dir === 'down' ? 1 : -1) * Math.round(innerHeight / 3))
   }
   return false
 }
 
-// ── Lecteur ────────────────────────────────────────────────────────────────
-/** Commandes affichées comme au passage de la souris (player.js). */
 export function showControls(p) {
   if (!p) return
-  try { p.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' })) } catch {}
+  try {
+    p.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }))
+  } catch {}
 }
 
-/** Flèches et OK sur la vidéo (commandes masquées, ou focus sur la vidéo). */
 function playerKey(k) {
   const p = page.player()
   const scope = page.scope()
-  if (!p || !scope.contains(p)) return false   // menu du lecteur ouvert
+  if (!p || !scope.contains(p)) return false
   const a = document.activeElement
   const bar = $('.p-ui', p)
   const hidden = !p.classList.contains('ui') && !p.classList.contains('paused')
   const onVideo = a === p || a === document.body || !scope.contains(a) || (hidden && bar?.contains(a))
   if (!onVideo) {
-    // Dans la barre : elle reste affichée tant qu'on s'y promène.
     if (p.contains(a)) showControls(p)
     return false
   }
@@ -395,9 +386,6 @@ function playerKey(k) {
 }
 
 function media(k) {
-  // Mosaïque du multi-live ouverte (devant le lecteur) : les touches allaient
-  // au lecteur caché derrière, sans effet. La tuile qui a le focus, sinon
-  // celle qui a le son. Les directs n'ont pas de sauts.
   const multi = $('#multi')
   if (multi && !multi.hidden) {
     if (k === 'stop') return back()
@@ -419,10 +407,8 @@ function media(k) {
   return true
 }
 
-// ── OK ─────────────────────────────────────────────────────────────────────
 const NATIVE_ENTER = new Set(['button', 'submit', 'reset', 'image', 'file', 'color'])
 
-/** Ce qu'Entrée active déjà de lui-même (un clic). */
 function nativeEnter(el) {
   if (el.tagName === 'A') return el.hasAttribute('href')
   if (el.tagName === 'BUTTON' || el.tagName === 'SUMMARY') return true
@@ -433,20 +419,18 @@ function ok(a) {
   if (playerKey('ok')) return true
   if (!a || a === document.body || !page.scope().contains(a)) return focusEl(initialIn(page.scope())) || true
   if (a.dataset.tvLock) {
-    // Champ verrouillé : on y écrit (le clavier de la TV s'ouvre).
     unlock(a)
     a.blur()
     a.focus()
     return true
   }
-  if (editing(a)) return false   // Entrée envoie le formulaire, comme d'habitude
+  if (editing(a)) return false
   const from = here()
   let handled = true
   if (a.tagName === 'SELECT') stepSelect(a, 1, true)
   else if (a.tagName === 'INPUT' && (a.type === 'checkbox' || a.type === 'radio')) a.click()
   else if (nativeEnter(a)) handled = false
   else a.click()
-  // Ce qui s'est ouvert (feuille, menu, lecteur) prend le focus.
   setTimeout(() => (here() !== from ? arrive() : settle()), 80)
   return handled
 }
@@ -458,16 +442,13 @@ function settle() {
   focusEl(initialIn(scope))
 }
 
-// ── Retour ─────────────────────────────────────────────────────────────────
-/** Échap simulé, pour ce que le site ferme déjà sur Échap. Envoyé à un
- *  élément : le lecteur lit e.target.closest(), absent du document. */
+// sent to an element, the player calls e.target.closest(), which document doesn't have
 export function escape(target = document.activeElement || document.body) {
   target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }))
 }
 
 function back() {
   const a = document.activeElement
-  // Champ en cours d'écriture : on en sort, le focus y reste.
   if (editing(a)) {
     if (suggestBox(a)) escape(a)
     else lock(a)
@@ -476,11 +457,12 @@ function back() {
   return page.back()
 }
 
-/** Page précédente ; s'il n'y en a pas (première page de la visite), l'accueil. */
 export function historyBack() {
   const from = location.href
   let moved = false
-  const onPop = () => { moved = true }
+  const onPop = () => {
+    moved = true
+  }
   window.addEventListener('popstate', onPop, { once: true })
   history.back()
   setTimeout(() => {
@@ -490,8 +472,6 @@ export function historyBack() {
   }, 450)
 }
 
-/** Quitter l'app : comme Retour sur la première page d'une app webOS
- *  (question « Quitter ? » sur webOS 6 et plus, accueil avant). */
 export function exitApp() {
   const sys = window.webOSSystem || window.PalmSystem
   try {
@@ -500,24 +480,30 @@ export function exitApp() {
       return
     }
   } catch {}
-  try { window.close() } catch {}
+  try {
+    window.close()
+  } catch {}
 }
 
-// ── App webOS : rester sur le site ─────────────────────────────────────────
-// Un autre site ouvert dans l'app n'a pas ce module : Retour n'y ferait
-// rien. Ses liens sont refusés, avec un mot ; les fenêtres en plus (que
-// l'app n'affiche pas) aussi : la connexion Twitch passe alors par une
-// redirection dans la page, déjà prévue par le site.
+// Back wouldn't work on another site opened inside the webOS app
 function guardExternal() {
-  window.addEventListener('click', (e) => {
-    const link = e.target.closest?.('a[href]')
-    if (!link) return
-    let url
-    try { url = new URL(link.href, location.href) } catch { return }
-    if (url.origin === location.origin || !/^https?:$/.test(url.protocol)) return
-    e.preventDefault()
-    e.stopImmediatePropagation()
-    toast(t('tv_link_blocked'), 'info', 4000)
-  }, true)
+  window.addEventListener(
+    'click',
+    (e) => {
+      const link = e.target.closest?.('a[href]')
+      if (!link) return
+      let url
+      try {
+        url = new URL(link.href, location.href)
+      } catch {
+        return
+      }
+      if (url.origin === location.origin || !/^https?:$/.test(url.protocol)) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      toast(t('tv_link_blocked'), 'info', 4000)
+    },
+    true,
+  )
   window.open = () => null
 }

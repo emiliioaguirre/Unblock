@@ -1,7 +1,7 @@
 // the extension acts with this browser's Twitch session, so the token never gets here
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import {
-  canAccount, canIdentity, canRecap, connect as rawConnect, EVENTS_KEEP_EVERY, installUrlFor, proxySlots, updateFor,
+  canAccount, canIdentity, canRecap, connect as rawConnect, EVENTS_KEEP_EVERY, INSTALL_URL, proxySlots, updateFor,
 } from '../../public/assets/js/connect.js'
 import { errorText as rawErrorText, freshDrop } from '../../public/assets/js/chat/connect-live.js'
 import { setExtProxies } from '../../public/assets/js/api.js'
@@ -73,7 +73,7 @@ export function useConnect() {
     hasDrops: canAccount(s),
     hasBadge: canIdentity(s),
     hasRecap: canRecap(s),
-    installUrl: installUrlFor(s) as string,
+    installUrl: INSTALL_URL,
     update: updateFor(s) as { latest: string; current: string } | null,
   }
 }

@@ -1,52 +1,18 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  TwitchUnblock Connect : client du pont entre le site et l'extension.
-//  Le site ne peut pas se servir de la session web Twitch (cookie de
-//  twitch.tv) ; l'extension la garde chez elle et fait pour le site une
-//  liste fermée d'opérations : points gagnés en regardant, coffres,
-//  prédictions, sondages, bonus de raid, drops, récompenses de la chaîne.
-//  Protocole commun : extension/PROTOCOL.md (v1).
-//  Tout passe par window.postMessage vers la page elle-même (sa propre
-//  origine), que le content script de l'extension écoute : rien ne part
-//  vers le Worker ni le relais. Le comptage d'usage (usage.js) n'en dit que
-//  la version et le navigateur de l'extension, ou son absence (usageFields).
-//  Sans `window` (vérifications Node), le module se charge quand même :
-//  createConnect() prend une fausse fenêtre.
-// ═══════════════════════════════════════════════════════════════════════════
-
 export const PROTOCOL = 1
-// Dernière release (workflow « Extension » sur main) : les deux zips à
-// télécharger sans compte GitHub, et les étapes d'installation en anglais.
-export const INSTALL_URL = 'https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest'
-// Firefox : la page de l'extension sur Firefox Add-ons (AMO), où le workflow
-// envoie chaque version ; installée de là, elle se met à jour seule.
-export const AMO_URL = 'https://addons.mozilla.org/firefox/addon/twitchunblock-connect/'
-/** Extension du site lui-même (config.js, connectUrl) : l'officielle ne
- *  marche que sur les adresses officielles. */
+// the extension only talks to this address, any other site needs its own build in connectUrl
+export const SITE = 'https://unblock.emilioaguirre.dev'
 export const OWN_URL = globalThis.window?.TU_CONFIG?.connectUrl ?? null
+export const INSTALL_URL = OWN_URL ?? 'https://github.com/emiliioaguirre/Unblock/releases/latest/download/unblock-connect.zip'
 
-// ── Version publiée : mise à jour, comptage d'usage ────────────
-/** Dernière version publiée de l'extension : celle de extension/manifest.json
- *  (extension/dev/check-site-version.mjs le vérifie en CI). Installée à la
- *  main depuis GitHub (Chrome, Edge, Brave), l'extension ne se met jamais à
- *  jour seule : plus ancienne, le site le dit. */
+// must match extension/manifest.json, the CI checks it
 export const CONNECT_LATEST = '0.7.3'
-/** Première version qui suit une chaîne (follow.*) et dit si le compte est
- *  sans pub (hq.master `account`). */
 export const ACCOUNT_MIN_VERSION = '0.3.0'
-/** Première version qui lit et choisit le badge du chat (identity.*). */
 export const IDENTITY_MIN_VERSION = '0.5.0'
-/** Première version qui a Mon proxy (proxy.master, proxy.settings, `proxies`
- *  de hello). */
 export const PROXY_MIN_VERSION = '0.6.0'
-/** Première version qui lit la rétrospective annuelle de Twitch (recap.get). */
 export const RECAP_MIN_VERSION = '0.7.0'
-/** Première version qui donne les chaînes live recommandées au compte (recs.get). */
 export const RECS_MIN_VERSION = '0.7.3'
-/** Version comptée par /stats : trois nombres (« 0.1.0 »), comme le Worker. */
 export const USAGE_VERSION_RE = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/
 
-/** Compare deux versions nombre par nombre (« 0.10.0 » après « 0.9.1 »,
- *  « 1.0 » = « 1.0.0 ») : -1, 0 ou 1 ; NaN si l'une n'en est pas une. */
 export function compareVersions(a, b) {
   const parse = (v) => (typeof v === 'string' && /^\d{1,9}(\.\d{1,9}){0,3}$/.test(v) ? v.split('.').map(Number) : null)
   const x = parse(a)
@@ -59,135 +25,118 @@ export function compareVersions(a, b) {
   return 0
 }
 
-/** Navigateur de l'extension : celui que dit `hello` ; une annonce arrivée
- *  avant lui (ou après une installation, page ouverte), ou pas d'extension :
- *  celui de la page, le même (Edge, Brave… font tourner la version Chrome). */
 export function extBrowser(st, ua = globalThis.navigator?.userAgent ?? '') {
   return st?.browser ?? (/Firefox\//.test(ua) ? 'firefox' : /Chrom(e|ium)\//.test(ua) ? 'chrome' : 'other')
 }
 
-/** Où installer l'extension : Firefox Add-ons pour Firefox, la release GitHub
- *  pour les autres (Chrome, Edge, Brave). */
-export function installUrlFor(st, ua) {
-  return OWN_URL ?? (extBrowser(st, ua) === 'firefox' ? AMO_URL : INSTALL_URL)
-}
-
-/** Mise à jour à proposer : { latest, current } quand l'extension détectée
- *  (branchée ou connexion au site coupée) est plus ancienne que `latest` ;
- *  null sinon — absente, pas encore détectée, à jour, version illisible, et
- *  sur Firefox : celle d'AMO se met à jour seule, et la nouvelle version n'y
- *  est qu'une fois relue par Mozilla (le bandeau l'annoncerait trop tôt). */
-export function updateFor(st, latest = CONNECT_LATEST, ua) {
+export function updateFor(st, latest = CONNECT_LATEST) {
   if (st?.availability !== 'on' && st?.availability !== 'off') return null
-  if (extBrowser(st, ua) === 'firefox') return null
   return compareVersions(st.version, latest) < 0 ? { latest, current: st.version } : null
 }
 
-/** Ce que le signal d'usage (usage.js) dit de l'extension, rien d'autre (ni
- *  réglages ni session) : { ext: '0.1.0', extBrowser } si elle est là,
- *  { ext: 'none' } si elle est absente, {} tant que la détection n'a pas
- *  abouti. */
 export function usageFields(st, ua = globalThis.navigator?.userAgent ?? '') {
   if (st?.availability === 'absent') return { ext: 'none' }
   if (st?.availability !== 'on' && st?.availability !== 'off') return {}
   if (!USAGE_VERSION_RE.test(st.version ?? '')) return {}
   return { ext: st.version, extBrowser: extBrowser(st, ua) }
 }
-/** Liste fermée du protocole : rien d'autre ne part. `hq.*` : extension
- *  0.2.0 et plus seulement (qualités supérieures, hq.js) ; `follow.*`,
- *  `clips.create`, `drops.inventory` et `events.keep` : 0.3.0 ;
- *  `identity.*` (badge du chat) : 0.5.0 ; `proxy.*` (Mon proxy) : 0.6.0 ;
- *  `recap.get` (rétrospective de Twitch) : 0.7.0 ; `recs.get` (chaînes live
- *  pour toi) : 0.7.3. */
-export const OPS = Object.freeze(['hello', 'status', 'points.get', 'points.claim', 'watch.beat',
-  'predictions.get', 'predictions.bet', 'polls.get', 'polls.vote', 'raid.join',
-  'drops.get', 'drops.claim', 'drops.pulse', 'rewards.get', 'rewards.redeem',
-  'hq.master', 'hq.playlist', 'follow.get', 'follow.set', 'clips.create', 'drops.inventory', 'events.keep',
-  'identity.get', 'identity.channel', 'identity.setGlobal', 'identity.setChannel', 'proxy.master', 'proxy.settings',
-  'recap.get', 'recs.get'])
-/** Peuvent devoir obtenir un jeton d'intégrité Twitch : 45 s au lieu de 15.
- *  `drops.pulse` et `hq.master` aussi : le jeton de lecture du compte peut en
- *  demander un ; `proxy.master` : deux requêtes par un proxy (12 s chacune au
- *  plus chez l'extension) ; `recap.get` : plusieurs requêtes la première
- *  fois (0.7.0). */
-const SLOW_OPS = new Set(['points.claim', 'watch.beat', 'predictions.bet', 'polls.vote',
-  'raid.join', 'drops.claim', 'drops.pulse', 'rewards.redeem', 'hq.master', 'follow.set', 'clips.create',
-  'identity.setGlobal', 'identity.setChannel', 'proxy.master', 'recap.get'])
-/** Dépenses et actions du compte : refusées ici quand le compte twitch.tv de
- *  l'extension n'est pas celui du site (accountMismatch). Les points gagnés
- *  en regardant, les coffres et les drops vont au compte de l'extension :
- *  permis. */
-const GUARDED_OPS = new Set(['predictions.bet', 'polls.vote', 'rewards.redeem', 'follow.set', 'clips.create',
-  'identity.setGlobal', 'identity.setChannel'])
+export const OPS = Object.freeze([
+  'hello',
+  'status',
+  'points.get',
+  'points.claim',
+  'watch.beat',
+  'predictions.get',
+  'predictions.bet',
+  'polls.get',
+  'polls.vote',
+  'raid.join',
+  'drops.get',
+  'drops.claim',
+  'drops.pulse',
+  'rewards.get',
+  'rewards.redeem',
+  'hq.master',
+  'hq.playlist',
+  'follow.get',
+  'follow.set',
+  'clips.create',
+  'drops.inventory',
+  'events.keep',
+  'identity.get',
+  'identity.channel',
+  'identity.setGlobal',
+  'identity.setChannel',
+  'proxy.master',
+  'proxy.settings',
+  'recap.get',
+  'recs.get',
+])
+// these may need a Twitch integrity token first, which takes longer
+const SLOW_OPS = new Set([
+  'points.claim',
+  'watch.beat',
+  'predictions.bet',
+  'polls.vote',
+  'raid.join',
+  'drops.claim',
+  'drops.pulse',
+  'rewards.redeem',
+  'hq.master',
+  'follow.set',
+  'clips.create',
+  'identity.setGlobal',
+  'identity.setChannel',
+  'proxy.master',
+  'recap.get',
+])
+// refused when the extension and the site use different accounts
+const GUARDED_OPS = new Set([
+  'predictions.bet',
+  'polls.vote',
+  'rewards.redeem',
+  'follow.set',
+  'clips.create',
+  'identity.setGlobal',
+  'identity.setChannel',
+])
 
-/** Comptes différents : { ext, site } quand l'extension a une session à un
- *  autre pseudo que le compte connecté sur le site ; null sinon (pas de
- *  compte d'un côté ou de l'autre, ou le même). */
 export function accountMismatch(st, siteLogin) {
   const ext = typeof st?.session?.login === 'string' ? st.session.login.toLowerCase() : ''
   const site = typeof siteLogin === 'string' ? siteLogin.toLowerCase() : ''
   return ext && site && ext !== site ? { ext, site } : null
 }
 
-/** Actions du compte par l'extension (suivre une chaîne, créer un clip, page
- *  Drops, événements du compte) : 0.3.0, branchée, avec une session. */
-export const canAccount = (st) => st?.availability === 'on' && Boolean(st.session) &&
-  compareVersions(st.version, ACCOUNT_MIN_VERSION) >= 0
-/** Mon proxy : numéros des proxys que l'extension (0.6.0, branchée) dit
- *  utilisables, dans l'ordre ; [] sinon. Pas besoin de session twitch.tv. */
-export const proxySlots = (st) => (st?.availability === 'on' && compareVersions(st.version, PROXY_MIN_VERSION) >= 0 &&
-  Array.isArray(st.proxies) ? st.proxies : [])
+export const canAccount = (st) => st?.availability === 'on' && Boolean(st.session) && compareVersions(st.version, ACCOUNT_MIN_VERSION) >= 0
+export const proxySlots = (st) =>
+  st?.availability === 'on' && compareVersions(st.version, PROXY_MIN_VERSION) >= 0 && Array.isArray(st.proxies) ? st.proxies : []
 export const canProxy = (st) => proxySlots(st).length > 0
-/** Numéros de proxys relus (1 à 5, sans doublon, dans l'ordre). */
-export const cleanProxyList = (v) => (Array.isArray(v)
-  ? v.filter((n, i) => Number.isInteger(n) && n >= 1 && n <= 5 && v.indexOf(n) === i).sort((a, b) => a - b) : [])
-/** Identité dans le chat par l'extension : 0.5.0, branchée, avec une session. */
-export const canIdentity = (st) => st?.availability === 'on' && Boolean(st.session) &&
-  compareVersions(st.version, IDENTITY_MIN_VERSION) >= 0
-/** Rétrospective annuelle de Twitch par l'extension : 0.7.0, branchée, avec une session. */
-export const canRecap = (st) => st?.availability === 'on' && Boolean(st.session) &&
-  compareVersions(st.version, RECAP_MIN_VERSION) >= 0
-/** Chaînes live pour toi par l'extension : 0.7.3, branchée, et pas sans
- *  session — une session encore inconnue (`status` pas encore demandé) est
- *  tentée : l'extension répond `no_session` s'il n'y en a pas, et le site
- *  prend sa propre liste (recs.js). */
-export const canRecs = (st) => st?.availability === 'on' && st.session !== null &&
-  compareVersions(st.version, RECS_MIN_VERSION) >= 0
-/** Événements du compte : `events.keep` toutes les 25 s tant qu'une page en
- *  veut (l'extension garde la connexion 90 s après la dernière demande). */
+export const cleanProxyList = (v) =>
+  Array.isArray(v) ? v.filter((n, i) => Number.isInteger(n) && n >= 1 && n <= 5 && v.indexOf(n) === i).sort((a, b) => a - b) : []
+export const canIdentity = (st) =>
+  st?.availability === 'on' && Boolean(st.session) && compareVersions(st.version, IDENTITY_MIN_VERSION) >= 0
+export const canRecap = (st) => st?.availability === 'on' && Boolean(st.session) && compareVersions(st.version, RECAP_MIN_VERSION) >= 0
+export const canRecs = (st) => st?.availability === 'on' && st.session !== null && compareVersions(st.version, RECS_MIN_VERSION) >= 0
+// the extension closes the connection 90 s after the last request
 export const EVENTS_KEEP_EVERY = 25_000
 export const timeoutFor = (op) => (SLOW_OPS.has(op) ? 45_000 : 15_000)
 
-/** Détection : `hello` à 0 ; 0,5 ; 1,5 et 3 s, tant que rien n'a répondu. */
 export const HELLO_AT = Object.freeze([0, 500, 1500, 3000])
-/** Toujours rien 1,5 s après le dernier : absente. Une annonce plus tardive
- *  (extension installée ou rechargée entre-temps) la rend présente. */
 export const ABSENT_AFTER = 4500
 
-/** Mise d'une prédiction : entier de 1 à 250 000 (règle de Twitch). */
 export const MAX_BET = 250_000
 const LOGIN_RE = /^[a-z0-9_]{1,25}$/
 const RAID_ID_RE = /^[A-Za-z0-9-]{1,64}$/
 const DROP_INSTANCE_RE = /^[A-Za-z0-9#._:-]{1,200}$/
-/** Variante de la liste du compte : identifiant opaque de l'extension. */
 const HQ_ID_RE = /^[A-Za-z0-9]{22}$/
-/** Codecs annoncés à Twitch (hq.master), du plus efficace au plus courant. */
 export const HQ_CODECS = Object.freeze(['av1', 'h265', 'h264'])
-/** Texte d'une récompense qui en demande un : 1 à 200 caractères. */
 export const MAX_REWARD_INPUT = 200
-/** Clip créé : son identifiant dans clips.twitch.tv/<slug>. */
 const CLIP_SLUG_RE = /^[A-Za-z0-9_-]{3,120}$/
-/** Instant d'un clip (date de l'image affichée, en ms) : de 2017 à 2099. */
 const MOMENT_MIN = 1.5e12
 const MOMENT_MAX = 4.1e12
 const NUM_ID_RE = /^[0-9]{1,20}$/
-/** Badge du chat : son jeu (premium, subscriber…) et sa version (1, 3012…). */
 const BADGE_RE = /^[A-Za-z0-9_-]{1,64}$/
 
-/** Erreur d'une demande : `code` du protocole (disabled, no_session,
- *  needs_activation, spend_disabled, bad_args, unknown_op, rate_limited,
- *  integrity, twitch, offline, no_claim, timeout, internal) ; `detail` :
- *  le texte court de l'extension (pour `twitch`, le code de Twitch). */
 export class ConnectError extends Error {
   constructor(code, detail = '') {
     super(detail ? `${code}: ${detail}` : code)
@@ -197,29 +146,25 @@ export class ConnectError extends Error {
   }
 }
 
-// ── Formes des réponses ───────────────────────────────────────────────────
-// Chaque réponse est relue avant usage : un champ obligatoire absent ou du
-// mauvais type rend la réponse entière invalide (erreur `internal`), un
-// champ facultatif inconnu devient null — jamais inventé.
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const isStr = (v) => typeof v === 'string'
-/** Nombre de points ou de votes : entier positif ou nul. */
 const count = (v) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : null)
-/** Comme `count`, mais null permis ; `undefined` si la valeur est invalide. */
-const countOrNull = (v) => (v == null ? null : count(v) ?? undefined)
+const countOrNull = (v) => (v == null ? null : (count(v) ?? undefined))
 const text = (v, max = 300) => (isStr(v) ? v.slice(0, max) : null)
 const ident = (v) => (isStr(v) && v.length > 0 && v.length <= 128 ? v : null)
 function time(v) {
   const ms = isStr(v) ? Date.parse(v) : v
   return Number.isFinite(ms) && ms > 0 ? ms : null
 }
-/** Adresse d'image : https seulement (elle finit dans un <img>). */
+// https only, it ends up in an img
 function httpsUrl(v) {
   if (!isStr(v) || v.length > 1000) return null
   try {
     const u = new URL(v)
     return u.protocol === 'https:' ? u.href : null
-  } catch { return null }
+  } catch {
+    return null
+  }
 }
 
 const PRED_STATUS = new Set(['ACTIVE', 'LOCKED', 'RESOLVE_PENDING', 'RESOLVED', 'CANCELED'])
@@ -232,7 +177,6 @@ function normHello(d) {
     version: text(d.version, 40),
     enabled: d.enabled,
     browser: d.browser === 'chrome' || d.browser === 'firefox' ? d.browser : null,
-    // 0.6.0 : numéros des proxys utilisables ; [] avant.
     proxies: d.enabled ? cleanProxyList(d.proxies) : [],
   }
 }
@@ -260,7 +204,6 @@ function normPoints(d) {
     claimAvailable: d.claimAvailable,
     pointsName: text(d.pointsName, 60) || null,
     pointsIconUrl: httpsUrl(d.pointsIconUrl),
-    // Série de visionnage sur la chaîne : facultative (null si inconnue).
     watchStreak: count(d.watchStreak),
   }
 }
@@ -278,7 +221,6 @@ function normBeat(d) {
   return claim && { live: d.live, ...claim }
 }
 
-/** Mise de l'utilisateur : null (aucune), ou `undefined` si mal formée. */
 function normSelfBet(s) {
   if (s == null) return null
   if (!isObj(s) || !ident(s.outcomeId) || count(s.points) === null) return undefined
@@ -288,13 +230,17 @@ function normSelfBet(s) {
 function normEvent(e) {
   if (e == null) return null
   if (!isObj(e) || !ident(e.id) || !PRED_STATUS.has(e.status) || !Array.isArray(e.outcomes)) return undefined
-  const outcomes = e.outcomes.slice(0, 10).map((o) => (isObj(o) && ident(o.id) ? {
-    id: o.id,
-    title: text(o.title, 200) ?? '',
-    color: o.color === 'PINK' ? 'PINK' : 'BLUE',
-    totalPoints: count(o.totalPoints),
-    totalUsers: count(o.totalUsers),
-  } : null))
+  const outcomes = e.outcomes.slice(0, 10).map((o) =>
+    isObj(o) && ident(o.id)
+      ? {
+          id: o.id,
+          title: text(o.title, 200) ?? '',
+          color: o.color === 'PINK' ? 'PINK' : 'BLUE',
+          totalPoints: count(o.totalPoints),
+          totalUsers: count(o.totalUsers),
+        }
+      : null,
+  )
   const self = normSelfBet(e.self)
   if (!outcomes.length || outcomes.includes(null) || self === undefined) return undefined
   return {
@@ -310,7 +256,6 @@ function normEvent(e) {
 }
 
 function normPrediction(d) {
-  // `event` est toujours là (null sans prédiction) : absent, la réponse est mal formée.
   if (!Object.hasOwn(d, 'event')) return null
   const event = normEvent(d.event)
   const balance = countOrNull(d.balance)
@@ -328,9 +273,9 @@ function normBet(d) {
 function normPollObj(p) {
   if (p == null) return null
   if (!isObj(p) || !ident(p.id) || !POLL_STATUS.has(p.status) || !Array.isArray(p.choices)) return undefined
-  const choices = p.choices.slice(0, 10).map((c) => (isObj(c) && ident(c.id)
-    ? { id: c.id, title: text(c.title, 200) ?? '', votes: count(c.votes) }
-    : null))
+  const choices = p.choices
+    .slice(0, 10)
+    .map((c) => (isObj(c) && ident(c.id) ? { id: c.id, title: text(c.title, 200) ?? '', votes: count(c.votes) } : null))
   if (!choices.length || choices.includes(null)) return undefined
   let self = null
   if (p.self != null) {
@@ -361,10 +306,8 @@ function normRaid(d) {
   return typeof d.joined === 'boolean' ? { joined: d.joined } : null
 }
 
-/** Drop réclamable : identifiant de son instance, ou null. */
 const dropInstance = (v) => (isStr(v) && DROP_INSTANCE_RE.test(v) ? v : null)
 
-/** Campagne de drops (drops.get, drops.inventory) ; null si mal formée. */
 function normCampaign(c) {
   if (!isObj(c) || !ident(c.id) || !Array.isArray(c.drops)) return null
   const drops = []
@@ -383,10 +326,16 @@ function normCampaign(c) {
       dropInstanceId: dropInstance(x.dropInstanceId),
     })
   }
-  // 0.3.0 : compte de jeu à lier (rien de réclamable), et son adresse.
   const needsLink = c.needsLink === true
-  return { id: c.id, name: text(c.name, 200) ?? '', gameName: text(c.gameName, 200) || null, endsAt: time(c.endsAt), drops,
-    needsLink, linkUrl: needsLink ? httpsUrl(c.linkUrl) : null }
+  return {
+    id: c.id,
+    name: text(c.name, 200) ?? '',
+    gameName: text(c.gameName, 200) || null,
+    endsAt: time(c.endsAt),
+    drops,
+    needsLink,
+    linkUrl: needsLink ? httpsUrl(c.linkUrl) : null,
+  }
 }
 
 function normDrops(d) {
@@ -395,9 +344,6 @@ function normDrops(d) {
   return campaigns.includes(null) ? null : { channelHasDrops: d.channelHasDrops, campaigns }
 }
 
-/** Page Drops : toutes les campagnes du compte, commencées ou non ;
- *  `available` faux quand celles pas encore commencées n'ont pas pu être
- *  lues (jeton d'intégrité pas encore obtenu par l'extension). */
 function normDropsInventory(d) {
   if (!Array.isArray(d.campaigns) || typeof d.available !== 'boolean') return null
   const campaigns = []
@@ -415,10 +361,16 @@ function normDropClaim(d) {
 
 function normPulse(d) {
   if (typeof d.active !== 'boolean' || !Array.isArray(d.claimed)) return null
-  return { active: d.active, claimed: d.claimed.filter(isStr).slice(0, 20).map((n) => n.slice(0, 200)) }
+  return {
+    active: d.active,
+    claimed: d.claimed
+      .filter(isStr)
+      .slice(0, 20)
+      .map((n) => n.slice(0, 200)),
+  }
 }
 
-/** Couleur d'une récompense (elle finit dans un style) : #rgb à #rrggbbaa. */
+// checked, it ends up in a style
 const color = (v) => (isStr(v) && /^#[0-9a-f]{3,8}$/i.test(v) ? v : null)
 
 export function normRewards(d) {
@@ -451,8 +403,6 @@ function normRedeem(d) {
   return balance === undefined ? null : { balance }
 }
 
-/** Variantes de la liste du compte : identifiant, nom, original ou non,
- *  taille, cadence, débit, codecs — jamais d'adresse (PROTOCOL.md). */
 function normHqMaster(d) {
   if (!Array.isArray(d.variants) || !d.variants.length) return null
   const variants = []
@@ -474,30 +424,24 @@ function normHqMaster(d) {
       codecs: v.codecs,
     })
   }
-  // 0.3.0 : ce que Twitch a écrit dans le jeton du compte (sans pub : abonné,
-  // ou Turbo que la chaîne accepte) ; null avant.
   const account = isObj(d.account) ? { adFree: d.account.adFree === true, subscriber: d.account.subscriber === true } : null
   return { variants, account }
 }
 
-/** Liste d'un direct par Mon proxy : mêmes variantes que hq.master, sans compte. */
 function normProxyMaster(d) {
   const r = normHqMaster(d)
   return r ? { variants: r.variants } : null
 }
 
-/** Suivi de la chaîne par le compte de l'extension. */
 function normFollow(d) {
   if (typeof d.following !== 'boolean') return null
   return { following: d.following, followedAt: time(d.followedAt) }
 }
 
-/** Playlist d'une variante, réécrite par l'extension (texte HLS). */
 function normHqPlaylist(d) {
   return isStr(d.playlist) && d.playlist.startsWith('#EXTM3U') && d.playlist.length <= 2_000_000 ? { playlist: d.playlist } : null
 }
 
-/** Clip créé : l'adresse est refaite d'après l'identifiant relu. */
 function normClip(d) {
   return isStr(d.slug) && CLIP_SLUG_RE.test(d.slug) ? { slug: d.slug, url: `https://clips.twitch.tv/${d.slug}` } : null
 }
@@ -506,15 +450,12 @@ function normEventsKeep(d) {
   return typeof d.connected === 'boolean' ? { connected: d.connected } : null
 }
 
-/** Badge choisi, « jeu/version », ou null. */
 function badgeKey(v) {
   if (!isStr(v)) return null
   const parts = v.split('/')
   return parts.length === 2 && BADGE_RE.test(parts[0]) && BADGE_RE.test(parts[1]) ? v : null
 }
 
-/** Badges du chat (identity.get, identity.channel) : jeu et version relus,
- *  sans doublon, image https ; `key` = « jeu/version ». */
 function normIdentity(d) {
   if (!Array.isArray(d.available)) return null
   const seen = new Set()
@@ -524,7 +465,13 @@ function normIdentity(d) {
     const key = `${b.badgeSet}/${b.badgeVersion}`
     if (seen.has(key)) continue
     seen.add(key)
-    available.push({ badgeSet: b.badgeSet, badgeVersion: b.badgeVersion, key, title: text(b.title, 100) || b.badgeSet, imageUrl: httpsUrl(b.imageUrl) })
+    available.push({
+      badgeSet: b.badgeSet,
+      badgeVersion: b.badgeVersion,
+      key,
+      title: text(b.title, 100) || b.badgeSet,
+      imageUrl: httpsUrl(b.imageUrl),
+    })
   }
   return { available, selected: badgeKey(d.selected) }
 }
@@ -537,15 +484,18 @@ function normIdentitySet(d) {
 const numId = (v) => (isStr(v) && NUM_ID_RE.test(v) ? v : null)
 const int = (v) => (Number.isFinite(v) ? Math.trunc(v) : null)
 
-/** Événement du compte (Hermes, relayé par l'extension 0.3.0) : liste
- *  fermée, champ par champ ; null pour tout le reste. */
 export function normAccountEvent(e) {
   if (!isObj(e)) return null
   const channelId = numId(e.channelId)
   if (e.type === 'points') {
     if (!channelId || count(e.balance) === null) return null
-    return { type: 'points', channelId, balance: count(e.balance), gain: int(e.gain),
-      reason: isStr(e.reason) && /^[A-Z_]{1,40}$/.test(e.reason) ? e.reason : null }
+    return {
+      type: 'points',
+      channelId,
+      balance: count(e.balance),
+      gain: int(e.gain),
+      reason: isStr(e.reason) && /^[A-Z_]{1,40}$/.test(e.reason) ? e.reason : null,
+    }
   }
   if (e.type === 'chest') return channelId ? { type: 'chest', channelId, claimed: e.claimed === true, balance: count(e.balance) } : null
   if (e.type === 'prediction') {
@@ -554,14 +504,21 @@ export function normAccountEvent(e) {
   }
   if (e.type === 'drop') {
     if (!ident(e.dropId)) return null
-    return { type: 'drop', dropId: e.dropId, channelId, current: count(e.current), required: count(e.required),
-      ready: e.ready === true, claimed: e.claimed === true, needsLink: e.needsLink === true, dropInstanceId: dropInstance(e.dropInstanceId) }
+    return {
+      type: 'drop',
+      dropId: e.dropId,
+      channelId,
+      current: count(e.current),
+      required: count(e.required),
+      ready: e.ready === true,
+      claimed: e.claimed === true,
+      needsLink: e.needsLink === true,
+      dropInstanceId: dropInstance(e.dropInstanceId),
+    }
   }
   return null
 }
 
-/** Rétrospective annuelle de Twitch (recap.get, 0.7.0) : nombres positifs ou
- *  null, images du CDN de Twitch seulement, 10 éléments au plus par liste. */
 const recapNum = (v) => (Number.isFinite(v) && v >= 0 ? v : null)
 function recapImg(v) {
   const u = httpsUrl(v)
@@ -570,22 +527,51 @@ function recapImg(v) {
 const RECAP_EMOTE_RE = /^[A-Za-z0-9_-]{1,64}$/
 const recapList = (v) => (Array.isArray(v) ? v.slice(0, 10) : [])
 function normRecapCategories(list) {
-  return recapList(list).filter((c) => isObj(c) && text(c.displayName, 100))
-    .map((c) => ({ id: ident(c.id), name: text(c.name, 100) || text(c.displayName, 100), displayName: text(c.displayName, 100), boxArt: recapImg(c.boxArt) }))
+  return recapList(list)
+    .filter((c) => isObj(c) && text(c.displayName, 100))
+    .map((c) => ({
+      id: ident(c.id),
+      name: text(c.name, 100) || text(c.displayName, 100),
+      displayName: text(c.displayName, 100),
+      boxArt: recapImg(c.boxArt),
+    }))
 }
 function normRecapViewer(v) {
   if (!isObj(v)) return null
   return {
-    hoursWatched: recapNum(v.hoursWatched), daysWatched: recapNum(v.daysWatched), chats: recapNum(v.chats),
-    subsGifted: recapNum(v.subsGifted), hypeTrains: recapNum(v.hypeTrains), clips: recapNum(v.clips),
-    channels: recapList(v.channels).filter((c) => isObj(c) && isStr(c.login) && LOGIN_RE.test(c.login))
-      .map((c) => ({ login: c.login, name: text(c.name, 64) || c.login, avatar: recapImg(c.avatar), hours: recapNum(c.hours), chats: recapNum(c.chats), points: recapNum(c.points) })),
+    hoursWatched: recapNum(v.hoursWatched),
+    daysWatched: recapNum(v.daysWatched),
+    chats: recapNum(v.chats),
+    subsGifted: recapNum(v.subsGifted),
+    hypeTrains: recapNum(v.hypeTrains),
+    clips: recapNum(v.clips),
+    channels: recapList(v.channels)
+      .filter((c) => isObj(c) && isStr(c.login) && LOGIN_RE.test(c.login))
+      .map((c) => ({
+        login: c.login,
+        name: text(c.name, 64) || c.login,
+        avatar: recapImg(c.avatar),
+        hours: recapNum(c.hours),
+        chats: recapNum(c.chats),
+        points: recapNum(c.points),
+      })),
     categories: normRecapCategories(v.categories),
-    emotes: recapList(v.emotes).filter((e) => isObj(e) && isStr(e.id) && RECAP_EMOTE_RE.test(e.id))
+    emotes: recapList(v.emotes)
+      .filter((e) => isObj(e) && isStr(e.id) && RECAP_EMOTE_RE.test(e.id))
       .map((e) => ({ id: e.id, text: text(e.text, 64) ?? '', count: recapNum(e.count) })),
   }
 }
-const RECAP_CREATOR_NUMS = ['hoursStreamed', 'streams', 'peakViewers', 'hoursWatchedByViewers', 'newFollowers', 'newSubs', 'chatMessages', 'clips', 'hypeTrains']
+const RECAP_CREATOR_NUMS = [
+  'hoursStreamed',
+  'streams',
+  'peakViewers',
+  'hoursWatchedByViewers',
+  'newFollowers',
+  'newSubs',
+  'chatMessages',
+  'clips',
+  'hypeTrains',
+]
 function normRecapCreator(c) {
   if (!isObj(c)) return null
   const out = {}
@@ -597,12 +583,13 @@ function normRecap(d) {
   const years = d.years.filter((y) => Number.isInteger(y) && y >= 2023 && y <= 2100).slice(0, 80)
   const year = Number.isInteger(d.year) && years.includes(d.year) ? d.year : null
   const r = isObj(d.recap) ? d.recap : null
-  return { year, years, recap: r ? { viewer: normRecapViewer(r.viewer), creator: normRecapCreator(r.creator), error: text(r.error, 64) || null } : null }
+  return {
+    year,
+    years,
+    recap: r ? { viewer: normRecapViewer(r.viewer), creator: normRecapCreator(r.creator), error: text(r.error, 64) || null } : null,
+  }
 }
 
-/** Chaînes live pour toi (recs.get, 0.7.3) : pseudo valable, image du CDN
- *  de Twitch seulement, 12 chaînes au plus, sans doublon ; un champ
- *  facultatif illisible devient null. */
 function normRecs(d) {
   if (!Array.isArray(d.channels)) return null
   const seen = new Set()
@@ -620,7 +607,13 @@ function normRecs(d) {
       gameId: isStr(c.gameId) && NUM_ID_RE.test(c.gameId) ? c.gameId : null,
       viewers: count(c.viewers),
       startedAt: at ? new Date(at).toISOString() : null,
-      tags: Array.isArray(c.tags) ? c.tags.filter(isStr).map((x) => x.slice(0, 40)).filter(Boolean).slice(0, 10) : [],
+      tags: Array.isArray(c.tags)
+        ? c.tags
+            .filter(isStr)
+            .map((x) => x.slice(0, 40))
+            .filter(Boolean)
+            .slice(0, 10)
+        : [],
     })
     if (channels.length >= 12) break
   }
@@ -660,28 +653,31 @@ const NORMALIZE = {
   'recs.get': normRecs,
 }
 
-/** Badge demandé : jeu et version, ou null. */
-const badgeArgs = (a) => (isStr(a.badgeSet) && BADGE_RE.test(a.badgeSet) && isStr(a.badgeVersion) && BADGE_RE.test(a.badgeVersion)
-  ? { badgeSet: a.badgeSet, badgeVersion: a.badgeVersion } : null)
+const badgeArgs = (a) =>
+  isStr(a.badgeSet) && BADGE_RE.test(a.badgeSet) && isStr(a.badgeVersion) && BADGE_RE.test(a.badgeVersion)
+    ? { badgeSet: a.badgeSet, badgeVersion: a.badgeVersion }
+    : null
 
-/** Relit une réponse `data` d'une opération : sa forme propre, ou null. */
 export function normalize(op, data) {
   return isObj(data) && NORMALIZE[op] ? NORMALIZE[op](data) : null
 }
 
-/** Arguments d'une demande, vérifiés comme le fera l'arrière-plan (le
- *  login de la chaîne en minuscules) : null s'ils ne passent pas. */
 export function cleanArgs(op, a) {
-  if (op === 'hello' || op === 'status' || op === 'drops.inventory' || op === 'events.keep' || op === 'identity.get' || op === 'proxy.settings' || op === 'recs.get') return {}
-  // Rétrospective : année 2023 à 2100, ou null pour la dernière.
+  if (
+    op === 'hello' ||
+    op === 'status' ||
+    op === 'drops.inventory' ||
+    op === 'events.keep' ||
+    op === 'identity.get' ||
+    op === 'proxy.settings' ||
+    op === 'recs.get'
+  )
+    return {}
   if (op === 'recap.get') {
     const y = isObj(a) ? a.year : null
     return y == null ? { year: null } : Number.isInteger(y) && y >= 2023 && y <= 2100 ? { year: y } : null
   }
   if (!isObj(a)) return null
-  // Sans chaîne : un drop se réclame par son instance, une playlist du
-  // compte se demande par l'identifiant de sa variante, le badge global
-  // par son jeu et sa version.
   if (op === 'drops.claim') return dropInstance(a.dropInstanceId) ? { dropInstanceId: a.dropInstanceId } : null
   if (op === 'hq.playlist') return isStr(a.id) && HQ_ID_RE.test(a.id) ? { id: a.id } : null
   if (op === 'identity.setGlobal') return badgeArgs(a)
@@ -691,12 +687,11 @@ export function cleanArgs(op, a) {
     const badge = badgeArgs(a)
     return badge ? { channel, ...badge } : null
   }
-  // Mon proxy : numéro 1 à 5 (réglé dans l'extension).
   if (op === 'proxy.master') return Number.isInteger(a.slot) && a.slot >= 1 && a.slot <= 5 ? { channel, slot: a.slot } : null
   if (op === 'hq.master') {
-    // Liste fermée, sans doublon, H.264 compris ; envoyée dans l'ordre de HQ_CODECS.
     const list = Array.isArray(a.codecs) ? a.codecs : []
-    if (!list.length || new Set(list).size !== list.length || !list.every((c) => HQ_CODECS.includes(c)) || !list.includes('h264')) return null
+    if (!list.length || new Set(list).size !== list.length || !list.every((c) => HQ_CODECS.includes(c)) || !list.includes('h264'))
+      return null
     return { channel, codecs: HQ_CODECS.filter((c) => list.includes(c)) }
   }
   if (op === 'predictions.bet') {
@@ -715,23 +710,19 @@ export function cleanArgs(op, a) {
   }
   if (op === 'follow.set') return typeof a.follow === 'boolean' ? { channel, follow: a.follow } : null
   if (op === 'clips.create') {
-    // Instant du clip : date de l'image affichée (ms entières).
     return Number.isInteger(a.at) && a.at >= MOMENT_MIN && a.at <= MOMENT_MAX ? { channel, at: a.at } : null
   }
   if (op === 'rewards.redeem') {
     const { rewardId, cost, title, prompt = null, input = null } = a
     if (!ident(rewardId) || !Number.isInteger(cost) || cost < 1 || cost > 1e9 || !isStr(title) || title.length > 200) return null
     if (prompt !== null && (!isStr(prompt) || prompt.length > 1000)) return null
-    // Texte demandé par la récompense : 1 à 200 caractères (rien sinon).
     if (input !== null && (!isStr(input) || !input.trim() || input.length > MAX_REWARD_INPUT)) return null
     return { channel, rewardId, cost, title, prompt, input }
   }
   return { channel }
 }
 
-// ── Client ────────────────────────────────────────────────────────────────
 let seq = 0
-/** Identifiant de demande (≤ 64 caractères), unique dans la page. */
 function newId() {
   seq = (seq + 1) % 1e9
   let rnd = ''
@@ -739,31 +730,30 @@ function newId() {
     const a = new Uint32Array(2)
     globalThis.crypto.getRandomValues(a)
     rnd = a[0].toString(36) + a[1].toString(36)
-  } catch { rnd = Math.random().toString(36).slice(2, 12) }
+  } catch {
+    rnd = Math.random().toString(36).slice(2, 12)
+  }
   return `tu-${seq.toString(36)}-${rnd}`
 }
 
-/**
- * @param {Window|null} win  la fenêtre de la page (une fausse dans les
- *   vérifications Node : addEventListener, removeEventListener,
- *   postMessage, location.origin)
- * @param {{setTimeout?: Function, clearTimeout?: Function}} [timers]
- */
 export function createConnect(win, timers = {}) {
   const setT = timers.setTimeout ?? ((fn, ms) => setTimeout(fn, ms))
   const clearT = timers.clearTimeout ?? ((id) => clearTimeout(id))
-  const pending = new Map()      // id → { op, resolve, reject, timer }
+  const pending = new Map()
   const listeners = new Set()
   const eventListeners = new Set()
   const detectTimers = []
   let started = false
   let answered = false
-  /** availability : idle (pas lancée), detecting, absent, off (présente mais
-   *  connexion au site coupée), on. session : undefined tant que `status`
-   *  n'a pas répondu, null sans session Twitch dans ce navigateur. events :
-   *  événements du compte reçus en direct (dernier `events.keep`). */
-  let st = Object.freeze({ availability: 'idle', version: null, browser: null, session: undefined, settings: null, events: false, proxies: [] })
-  /** Pseudo du compte connecté sur le site (main.js), pour accountMismatch. */
+  let st = Object.freeze({
+    availability: 'idle',
+    version: null,
+    browser: null,
+    session: undefined,
+    settings: null,
+    events: false,
+    proxies: [],
+  })
   let siteLogin = null
 
   function set(patch) {
@@ -771,15 +761,21 @@ export function createConnect(win, timers = {}) {
     if (Object.keys(next).every((k) => JSON.stringify(next[k]) === JSON.stringify(st[k]))) return
     st = Object.freeze(next)
     for (const fn of [...listeners]) {
-      try { fn(st) } catch { /* un abonné en erreur ne prive pas les autres */ }
+      try {
+        fn(st)
+      } catch {}
     }
   }
 
-  /** Réponse valide : elle prouve que l'extension est là et branchée. */
   function seen(op, data) {
     if (op === 'hello') {
       answered = true
-      set({ availability: data.enabled ? 'on' : 'off', version: data.version ?? st.version, browser: data.browser ?? st.browser, proxies: data.proxies ?? [] })
+      set({
+        availability: data.enabled ? 'on' : 'off',
+        version: data.version ?? st.version,
+        browser: data.browser ?? st.browser,
+        proxies: data.proxies ?? [],
+      })
     } else if (op === 'status') {
       answered = true
       set({ availability: data.enabled ? 'on' : 'off', session: data.session, settings: data.settings })
@@ -791,7 +787,6 @@ export function createConnect(win, timers = {}) {
     }
   }
 
-  /** Erreur rendue par l'extension : ce qu'elle dit de son état. */
   function failed(err, op) {
     answered = true
     if (err.code === 'disabled') return set({ availability: 'off', events: false, proxies: [] })
@@ -805,26 +800,31 @@ export function createConnect(win, timers = {}) {
   function onAnnounce(m) {
     if (m.protocol !== PROTOCOL || typeof m.enabled !== 'boolean') return
     answered = true
-    set({ availability: m.enabled ? 'on' : 'off', version: text(m.version, 40) ?? st.version, proxies: m.enabled ? cleanProxyList(m.proxies) : [], ...(m.enabled ? {} : { events: false }) })
+    set({
+      availability: m.enabled ? 'on' : 'off',
+      version: text(m.version, 40) ?? st.version,
+      proxies: m.enabled ? cleanProxyList(m.proxies) : [],
+      ...(m.enabled ? {} : { events: false }),
+    })
   }
 
-  /** Événement du compte relayé par le content script : relu, puis aux abonnés. */
   function onAccountEvent(raw) {
     const ev = normAccountEvent(raw)
     if (!ev) return
     for (const fn of [...eventListeners]) {
-      try { fn(ev) } catch { /* un abonné en erreur ne prive pas les autres */ }
+      try {
+        fn(ev)
+      } catch {}
     }
   }
 
   function onMessage(e) {
-    // Seulement la page elle-même, à sa propre origine, et nos messages.
+    // only this page, at its own origin
     if (!e || e.source !== win || e.origin !== win.location.origin) return
     const m = e.data
     if (!isObj(m) || m.tuConnect !== 1) return
     if (m.dir === 'hello') return onAnnounce(m)
     if (m.dir === 'event') return onAccountEvent(m.event)
-    // Nos propres demandes (dir « req ») reviennent aussi à la page : ignorées.
     if (m.dir !== 'res' || !isStr(m.id)) return
     const p = pending.get(m.id)
     if (!p) return
@@ -832,7 +832,11 @@ export function createConnect(win, timers = {}) {
     clearT(p.timer)
     if (m.ok === true) {
       const data = normalize(p.op, m.data)
-      if (data) { seen(p.op, data); p.resolve(data); return }
+      if (data) {
+        seen(p.op, data)
+        p.resolve(data)
+        return
+      }
     } else if (m.ok === false && isObj(m.error) && isStr(m.error.code) && m.error.code) {
       const err = new ConnectError(m.error.code.slice(0, 40), text(m.error.message, 200) ?? '')
       failed(err, p.op)
@@ -842,17 +846,11 @@ export function createConnect(win, timers = {}) {
     p.reject(new ConnectError('internal', 'malformed'))
   }
 
-  /**
-   * Demande une opération. La demande part TOUT DE SUITE (pas d'attente
-   * avant postMessage) : appelée dans un clic, elle arrive à l'extension
-   * pendant que le geste de l'utilisateur compte encore (dépenses).
-   * @returns {Promise<object>} la réponse relue (voir normalize)
-   */
+  // sent at once, so a click still counts as a user gesture in the extension
   function request(op, args = {}) {
     if (!OPS.includes(op)) return Promise.reject(new ConnectError('unknown_op'))
     const clean = cleanArgs(op, args)
     if (!clean) return Promise.reject(new ConnectError('bad_args'))
-    // Autre compte que celui du site : rien ne part sur le mauvais compte.
     if (GUARDED_OPS.has(op) && accountMismatch(st, siteLogin)) return Promise.reject(new ConnectError('account_mismatch'))
     if (!win) return Promise.reject(new ConnectError('internal', 'no window'))
     listen()
@@ -880,68 +878,75 @@ export function createConnect(win, timers = {}) {
     win.addEventListener('message', onMessage)
   }
 
-  /** Lance la détection (une fois) : écoute des annonces, et `hello` aux
-   *  instants de HELLO_AT tant que rien n'a répondu. */
   function start() {
     if (!win || st.availability !== 'idle') return
     listen()
     set({ availability: 'detecting' })
     for (const at of HELLO_AT) {
-      detectTimers.push(setT(() => { if (!answered) request('hello').catch(() => {}) }, at))
+      detectTimers.push(
+        setT(() => {
+          if (!answered) request('hello').catch(() => {})
+        }, at),
+      )
     }
-    detectTimers.push(setT(() => {
-      if (!answered && st.availability === 'detecting') set({ availability: 'absent' })
-    }, ABSENT_AFTER))
+    detectTimers.push(
+      setT(() => {
+        if (!answered && st.availability === 'detecting') set({ availability: 'absent' })
+      }, ABSENT_AFTER),
+    )
   }
 
-  /** Relit l'état de l'extension (session, réglages) ; null en cas d'échec. */
   function refreshStatus() {
     return request('status').catch(() => null)
   }
 
-  /** Abonnement aux changements d'état ; rend la fonction de désabonnement. */
   function onChange(fn) {
     listeners.add(fn)
     return () => listeners.delete(fn)
   }
 
-  /** Abonnement aux événements du compte (normAccountEvent) ; rend la
-   *  fonction de désabonnement. Ils n'arrivent que pendant les `events.keep`. */
   function onEvent(fn) {
     listen()
     eventListeners.add(fn)
     return () => eventListeners.delete(fn)
   }
 
-  /** Vérifications : tout arrêter, sans laisser de minuteur. */
   function destroy() {
     for (const id of detectTimers.splice(0)) clearT(id)
-    for (const [id, p] of pending) { clearT(p.timer); pending.delete(id); p.reject(new ConnectError('timeout')) }
+    for (const [id, p] of pending) {
+      clearT(p.timer)
+      pending.delete(id)
+      p.reject(new ConnectError('timeout'))
+    }
     if (started) win.removeEventListener('message', onMessage)
     started = false
     listeners.clear()
     eventListeners.clear()
   }
 
-  /** Compte connecté sur le site (null sans) : les dépenses le comparent à
-   *  celui de l'extension. */
   function setSiteLogin(login) {
     const next = typeof login === 'string' && login ? login.toLowerCase() : null
     if (next === siteLogin) return
     siteLogin = next
-    // Les abonnés repeignent leurs avis (garde-fou de compte).
     for (const fn of [...listeners]) {
-      try { fn(st) } catch { /* un abonné en erreur ne prive pas les autres */ }
+      try {
+        fn(st)
+      } catch {}
     }
   }
 
   return {
-    start, request, refreshStatus, onChange, onEvent, destroy, setSiteLogin,
+    start,
+    request,
+    refreshStatus,
+    onChange,
+    onEvent,
+    destroy,
+    setSiteLogin,
     state: () => st,
     mismatch: () => accountMismatch(st, siteLogin),
     pendingCount: () => pending.size,
   }
 }
 
-/** Le client de la page (aucun effet avant connect.start()). */
 export const connect = createConnect(typeof window === 'undefined' ? null : window)

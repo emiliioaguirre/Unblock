@@ -1,5 +1,4 @@
-import { OWN_URL } from '../../../public/assets/js/connect.js'
-import { SITES } from '../../../public/assets/js/move.js'
+import { OWN_URL, SITE } from '../../../public/assets/js/connect.js'
 import { closeConnect, showConnect, useConnect, useConnectDrawer, type ConnectView } from '../connect'
 import type { IconName } from '../icons'
 import { t, ui } from '../i18n'
@@ -36,12 +35,12 @@ const lightRows = (list: HTMLElement | null) => (list ? hoverBackground(list, 'i
 function Home() {
   const { availability, session, mismatch, update, installUrl, hasDrops, hasBadge, hasRecap } = useConnect()
   if (availability === 'idle' || availability === 'detecting') return <div className="grid h-24 place-items-center"><Spinner /></div>
-  if (availability === 'absent' && !OWN_URL && !SITES.includes(location.origin)) {
-    const site = new URL(SITES[0]).host
+  if (availability === 'absent' && !OWN_URL && location.origin !== SITE) {
+    const site = new URL(SITE).host
     return (
       <div className="grid gap-4">
         <p className="text-pretty text-sm text-muted">{ui('connectElsewhere', { site })}</p>
-        <a href={SITES[0] + location.pathname + location.search} target="_blank" rel="noopener" className={MAIN_LINK}>{ui('openSite', { site })}</a>
+        <a href={SITE + location.pathname + location.search} target="_blank" rel="noopener" className={MAIN_LINK}>{ui('openSite', { site })}</a>
       </div>
     )
   }
@@ -50,7 +49,7 @@ function Home() {
       <div className="grid gap-4">
         <p className="text-pretty text-sm text-muted">{ui('connectPitch')}</p>
         <a href={installUrl} target="_blank" rel="noopener noreferrer" className={MAIN_LINK}>{t('connect_install')}</a>
-        <p className="text-pretty text-center text-xs text-muted">{ui(OWN_URL ? 'connectLoad' : 'connectSafe')}</p>
+        <p className="text-pretty text-center text-xs text-muted">{ui('connectLoad')}</p>
       </div>
     )
   }

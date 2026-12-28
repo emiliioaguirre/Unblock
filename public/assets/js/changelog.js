@@ -1,53 +1,163 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Nouveautés du site, de la plus récente à la plus ancienne. La clé suit
-//  SITE_VERSION (usage.js) : à chaque nouvelle version, ajouter une entrée
-//  en tête. Le site montre celles qu'on n'a pas encore vues.
-// ═══════════════════════════════════════════════════════════════════════════
-
 export const CHANGELOG = [
   {
     version: '2026.12.24',
     items: {
-      it: ['Nuova interfaccia su computer, telefono e TV.', 'Kick: esplora, segui e guarda i canali di Kick accanto a quelli di Twitch.', 'Mini player: il video continua in un angolo mentre esplori il sito.', 'Segui le tue categorie preferite, su Twitch e Kick.', 'Punti canale: vedi le ricompense di ogni canale in chat. Ottieni e riscatta punti con TwitchUnblock Connect.', 'Multi-live: fino a 9 video insieme (4 sul telefono).', 'Dirette: se un server non risponde, il lettore passa a un altro.', 'Home: righe di canali e categorie che potrebbero piacerti.', 'Informazioni sul canale: classifiche, emoticon e orari di alcune estensioni si vedono qui.'],
-      fr: ['Nouvelle interface sur ordinateur, téléphone et TV.', 'Kick : parcours, suis et regarde des chaînes Kick à côté de celles de Twitch.', 'Mini-lecteur : la vidéo continue dans un coin pendant que tu parcours le site.', 'Suis tes catégories préférées, sur Twitch et Kick.', 'Points de chaîne : vois les récompenses de chaque chaîne dans le chat. Gagne et échange des points avec TwitchUnblock Connect.', 'Multi-live : jusqu’à 9 vidéos à la fois (4 sur téléphone).', 'Lives : si un serveur échoue, le lecteur passe à un autre.', 'Accueil : des chaînes et des catégories qui pourraient te plaire.', 'À propos : les classements, émoticônes et horaires de certaines extensions s’affichent ici.'],
-      en: ['New interface on computer, phone and TV.', 'Kick: browse, follow and watch Kick channels next to your Twitch ones.', 'Mini player: the video goes on in a corner while you browse.', 'Follow your favorite categories, on Twitch and Kick.', 'Channel points: see each channel’s rewards in the chat. Earn and redeem points with TwitchUnblock Connect.', 'Multi-live: up to 9 videos at once (4 on a phone).', 'Lives: if a server fails, the player switches to another.', 'Home: rows of channels and categories you might like.', 'About: the rankings, emotes and schedules of some extensions show here.'],
-      es: ['Nueva interfaz en PC, teléfono y TV.', 'Kick: explora, sigue y mira canales de Kick junto a los de Twitch.', 'Minirreproductor: el vídeo sigue en una esquina mientras navegas.', 'Sigue tus categorías favoritas, en Twitch y Kick.', 'Puntos de canal: ve las recompensas de cada canal en el chat. Gana y canjea puntos con TwitchUnblock Connect.', 'Multi-live: hasta 9 vídeos a la vez (4 en el teléfono).', 'Directos: si un servidor falla, el reproductor cambia a otro.', 'Inicio: canales y categorías que te podrían gustar.', 'Acerca de: las clasificaciones, emoticonos y horarios de algunas extensiones se ven aquí.'],
-      ru: ['Новый интерфейс на компьютере, телефоне и ТВ.', 'Kick: просматривайте каталог, отслеживайте и смотрите каналы Kick рядом с каналами Twitch.', 'Мини-плеер: видео продолжается в углу, пока вы просматриваете сайт.', 'Отслеживайте любимые категории на Twitch и Kick.', 'Баллы канала: награды каждого канала видны в чате. Получайте и тратьте баллы с TwitchUnblock Connect.', 'Мульти-просмотр: до 9 видео одновременно (4 на телефоне).', 'Трансляции: если сервер не отвечает, плеер переключается на другой.', 'Главная: каналы и категории, которые вам понравятся.', 'О канале: рейтинги, смайлики и расписание некоторых расширений видны прямо здесь.'],
-      'zh-Hant': ['電腦、手機和電視都有全新介面。', 'Kick：瀏覽、追隨並觀看 Kick 頻道，與 Twitch 頻道放在一起。', '迷你播放器：瀏覽網站時，影片會在角落繼續播放。', '追隨喜愛的分類，Twitch 和 Kick 都適用。', '頻道點數：在聊天室查看每個頻道的獎勵。用 TwitchUnblock Connect 賺取並兌換點數。', '多直播：最多同時觀看 9 部影片（手機為 4 部）。', '直播：伺服器沒有回應時，播放器會改用另一個。', '首頁：你可能會喜歡的頻道和分類。', '關於頻道：部分擴充功能的排行榜、表情符號和時段可直接在這裡查看。'],
-      ar: ['واجهة جديدة على الكمبيوتر والهاتف والتلفاز.', 'Kick: تصفّح قنوات Kick وتابعها وشاهدها بجانب قنوات Twitch.', 'المشغّل المصغّر: يستمر الفيديو في زاوية الشاشة أثناء تصفّحك للموقع.', 'تابع فئاتك المفضّلة على Twitch وKick.', 'نقاط القناة: شاهد مكافآت كل قناة في الدردشة. اكسب النقاط واستبدلها باستخدام TwitchUnblock Connect.', 'بث مباشر متعدد: حتى 9 فيديوهات في وقت واحد (4 على الهاتف).', 'البث المباشر: إذا تعطّل خادم، ينتقل المشغّل إلى آخر.', 'الرئيسية: قنوات وفئات قد تعجبك.', 'حول القناة: تظهر هنا تصنيفات بعض الإضافات وإيموتاتها ومواعيدها.'],
+      it: [
+        'Nuova interfaccia su computer, telefono e TV.',
+        'Kick: esplora, segui e guarda i canali di Kick accanto a quelli di Twitch.',
+        'Mini player: il video continua in un angolo mentre esplori il sito.',
+        'Segui le tue categorie preferite, su Twitch e Kick.',
+        'Punti canale: vedi le ricompense di ogni canale in chat. Ottieni e riscatta punti con Unblock Connect.',
+        'Multi-live: fino a 9 video insieme (4 sul telefono).',
+        'Dirette: se un server non risponde, il lettore passa a un altro.',
+        'Home: righe di canali e categorie che potrebbero piacerti.',
+        'Informazioni sul canale: classifiche, emoticon e orari di alcune estensioni si vedono qui.',
+      ],
+      fr: [
+        'Nouvelle interface sur ordinateur, téléphone et TV.',
+        'Kick : parcours, suis et regarde des chaînes Kick à côté de celles de Twitch.',
+        'Mini-lecteur : la vidéo continue dans un coin pendant que tu parcours le site.',
+        'Suis tes catégories préférées, sur Twitch et Kick.',
+        'Points de chaîne : vois les récompenses de chaque chaîne dans le chat. Gagne et échange des points avec Unblock Connect.',
+        'Multi-live : jusqu’à 9 vidéos à la fois (4 sur téléphone).',
+        'Lives : si un serveur échoue, le lecteur passe à un autre.',
+        'Accueil : des chaînes et des catégories qui pourraient te plaire.',
+        'À propos : les classements, émoticônes et horaires de certaines extensions s’affichent ici.',
+      ],
+      en: [
+        'New interface on computer, phone and TV.',
+        'Kick: browse, follow and watch Kick channels next to your Twitch ones.',
+        'Mini player: the video goes on in a corner while you browse.',
+        'Follow your favorite categories, on Twitch and Kick.',
+        'Channel points: see each channel’s rewards in the chat. Earn and redeem points with Unblock Connect.',
+        'Multi-live: up to 9 videos at once (4 on a phone).',
+        'Lives: if a server fails, the player switches to another.',
+        'Home: rows of channels and categories you might like.',
+        'About: the rankings, emotes and schedules of some extensions show here.',
+      ],
+      es: [
+        'Nueva interfaz en PC, teléfono y TV.',
+        'Kick: explora, sigue y mira canales de Kick junto a los de Twitch.',
+        'Minirreproductor: el vídeo sigue en una esquina mientras navegas.',
+        'Sigue tus categorías favoritas, en Twitch y Kick.',
+        'Puntos de canal: ve las recompensas de cada canal en el chat. Gana y canjea puntos con Unblock Connect.',
+        'Multi-live: hasta 9 vídeos a la vez (4 en el teléfono).',
+        'Directos: si un servidor falla, el reproductor cambia a otro.',
+        'Inicio: canales y categorías que te podrían gustar.',
+        'Acerca de: las clasificaciones, emoticonos y horarios de algunas extensiones se ven aquí.',
+      ],
+      ru: [
+        'Новый интерфейс на компьютере, телефоне и ТВ.',
+        'Kick: просматривайте каталог, отслеживайте и смотрите каналы Kick рядом с каналами Twitch.',
+        'Мини-плеер: видео продолжается в углу, пока вы просматриваете сайт.',
+        'Отслеживайте любимые категории на Twitch и Kick.',
+        'Баллы канала: награды каждого канала видны в чате. Получайте и тратьте баллы с Unblock Connect.',
+        'Мульти-просмотр: до 9 видео одновременно (4 на телефоне).',
+        'Трансляции: если сервер не отвечает, плеер переключается на другой.',
+        'Главная: каналы и категории, которые вам понравятся.',
+        'О канале: рейтинги, смайлики и расписание некоторых расширений видны прямо здесь.',
+      ],
+      'zh-Hant': [
+        '電腦、手機和電視都有全新介面。',
+        'Kick：瀏覽、追隨並觀看 Kick 頻道，與 Twitch 頻道放在一起。',
+        '迷你播放器：瀏覽網站時，影片會在角落繼續播放。',
+        '追隨喜愛的分類，Twitch 和 Kick 都適用。',
+        '頻道點數：在聊天室查看每個頻道的獎勵。用 Unblock Connect 賺取並兌換點數。',
+        '多直播：最多同時觀看 9 部影片（手機為 4 部）。',
+        '直播：伺服器沒有回應時，播放器會改用另一個。',
+        '首頁：你可能會喜歡的頻道和分類。',
+        '關於頻道：部分擴充功能的排行榜、表情符號和時段可直接在這裡查看。',
+      ],
+      ar: [
+        'واجهة جديدة على الكمبيوتر والهاتف والتلفاز.',
+        'Kick: تصفّح قنوات Kick وتابعها وشاهدها بجانب قنوات Twitch.',
+        'المشغّل المصغّر: يستمر الفيديو في زاوية الشاشة أثناء تصفّحك للموقع.',
+        'تابع فئاتك المفضّلة على Twitch وKick.',
+        'نقاط القناة: شاهد مكافآت كل قناة في الدردشة. اكسب النقاط واستبدلها باستخدام Unblock Connect.',
+        'بث مباشر متعدد: حتى 9 فيديوهات في وقت واحد (4 على الهاتف).',
+        'البث المباشر: إذا تعطّل خادم، ينتقل المشغّل إلى آخر.',
+        'الرئيسية: قنوات وفئات قد تعجبك.',
+        'حول القناة: تظهر هنا تصنيفات بعض الإضافات وإيموتاتها ومواعيدها.',
+      ],
     },
   },
   {
     version: '2026.12.23b',
     items: {
-      it: ['Il sito invia meno richieste al nostro server, che ha un limite giornaliero: resta disponibile più facilmente nelle ore di punta.', 'Sicurezza: il codice temporaneo che accompagna i video non viene più inviato a un altro server se una richiesta del sito viene reindirizzata.'],
-      fr: ['Le site envoie moins de requêtes à notre serveur, qui a une limite par jour : il reste plus facilement disponible aux heures chargées.', 'Sécurité : le code temporaire qui accompagne les vidéos n’est plus envoyé à un autre serveur si une requête du site est redirigée.'],
-      en: ['The site sends fewer requests to our server, which has a daily limit: it stays available more easily at busy times.', 'Security: the temporary code that goes with videos is no longer sent to another server if one of the site’s requests is redirected.'],
-      es: ['El sitio envía menos solicitudes a nuestro servidor, que tiene un límite diario: sigue disponible con más facilidad en las horas punta.', 'Seguridad: el código temporal que acompaña a los vídeos ya no se envía a otro servidor si una solicitud del sitio se redirige.'],
-      ru: ['Сайт отправляет меньше запросов на наш сервер, у которого есть дневной лимит: в часы пик он реже оказывается недоступен.', 'Безопасность: временный код, который сопровождает видео, больше не отправляется на другой сервер, если запрос сайта перенаправлен.'],
-      'zh-Hant': ['網站傳送到我們的伺服器的請求變少了（伺服器有每日上限），尖峰時段更容易保持可用。', '安全性：網站的請求被重新導向時，影片附帶的臨時代碼不會再傳送到其他伺服器。'],
-      ar: ['يرسل الموقع طلبات أقل إلى خادمنا الذي له حد يومي: يبقى متاحًا بسهولة أكبر في أوقات الذروة.', 'الأمان: لم يعد الرمز المؤقت المرافق للفيديوهات يُرسل إلى خادم آخر إذا أُعيد توجيه أحد طلبات الموقع.'],
+      it: [
+        'Il sito invia meno richieste al nostro server, che ha un limite giornaliero: resta disponibile più facilmente nelle ore di punta.',
+        'Sicurezza: il codice temporaneo che accompagna i video non viene più inviato a un altro server se una richiesta del sito viene reindirizzata.',
+      ],
+      fr: [
+        'Le site envoie moins de requêtes à notre serveur, qui a une limite par jour : il reste plus facilement disponible aux heures chargées.',
+        'Sécurité : le code temporaire qui accompagne les vidéos n’est plus envoyé à un autre serveur si une requête du site est redirigée.',
+      ],
+      en: [
+        'The site sends fewer requests to our server, which has a daily limit: it stays available more easily at busy times.',
+        'Security: the temporary code that goes with videos is no longer sent to another server if one of the site’s requests is redirected.',
+      ],
+      es: [
+        'El sitio envía menos solicitudes a nuestro servidor, que tiene un límite diario: sigue disponible con más facilidad en las horas punta.',
+        'Seguridad: el código temporal que acompaña a los vídeos ya no se envía a otro servidor si una solicitud del sitio se redirige.',
+      ],
+      ru: [
+        'Сайт отправляет меньше запросов на наш сервер, у которого есть дневной лимит: в часы пик он реже оказывается недоступен.',
+        'Безопасность: временный код, который сопровождает видео, больше не отправляется на другой сервер, если запрос сайта перенаправлен.',
+      ],
+      'zh-Hant': [
+        '網站傳送到我們的伺服器的請求變少了（伺服器有每日上限），尖峰時段更容易保持可用。',
+        '安全性：網站的請求被重新導向時，影片附帶的臨時代碼不會再傳送到其他伺服器。',
+      ],
+      ar: [
+        'يرسل الموقع طلبات أقل إلى خادمنا الذي له حد يومي: يبقى متاحًا بسهولة أكبر في أوقات الذروة.',
+        'الأمان: لم يعد الرمز المؤقت المرافق للفيديوهات يُرسل إلى خادم آخر إذا أُعيد توجيه أحد طلبات الموقع.',
+      ],
     },
   },
   {
     version: '2026.12.22e',
     items: {
-      it: ['Chat: due nuove impostazioni, disattivate di default: «Nascondi le trasmissioni consecutive» e «Messaggi evidenziati senza colore». Sincronizzate con il tuo account Twitch.', 'Barra in alto: i pulsanti Discord, GitHub e Ko-fi si possono nascondere uno per uno in Impostazioni → Intestazione.'],
-      fr: ['Chat : deux nouveaux réglages, coupés par défaut : « Masquer les séries de visionnage » et « Messages mis en évidence sans couleur ». Synchronisés avec ton compte Twitch.', 'Barre du haut : les boutons Discord, GitHub et Ko-fi se masquent un par un dans Réglages → En-tête.'],
-      en: ['Chat: two new settings, off by default: “Hide watch streaks” and “Plain highlighted messages”. Synced with your Twitch account.', 'Top bar: the Discord, GitHub and Ko-fi buttons can each be hidden in Settings → Header.'],
-      es: ['Chat: dos ajustes nuevos, desactivados por defecto: «Ocultar rachas de visualizaciones» y «Mensajes destacados sin color». Se sincronizan con tu cuenta de Twitch.', 'Barra superior: los botones de Discord, GitHub y Ko-fi se pueden ocultar uno a uno en Ajustes → Encabezado.'],
-      ru: ['Чат: две новые настройки, по умолчанию выключены: «Скрывать серии просмотров» и «Выделенные сообщения без цвета». Синхронизируются с вашим аккаунтом Twitch.', 'Верхняя панель: кнопки Discord, GitHub и Ko-fi можно скрыть по отдельности в Настройки → Шапка.'],
-      'zh-Hant': ['聊天室：新增兩個設定，預設關閉：「隱藏連續觀賞」和「醒目訊息不加顏色」。會與你的 Twitch 帳號同步。', '頂端列：Discord、GitHub 和 Ko-fi 的按鈕可在「設定 → 頁首」中逐一隱藏。'],
-      ar: ['الدردشة: إعدادان جديدان، معطّلان افتراضيًا: «إخفاء سلاسل المشاهدات» و«الرسائل المميزة بلا لون». تتم مزامنتهما مع حسابك على Twitch.', 'الشريط العلوي: يمكن إخفاء أزرار Discord وGitHub وKo-fi واحدًا تلو الآخر من الإعدادات ← الشريط العلوي.'],
+      it: [
+        'Chat: due nuove impostazioni, disattivate di default: «Nascondi le trasmissioni consecutive» e «Messaggi evidenziati senza colore». Sincronizzate con il tuo account Twitch.',
+        'Barra in alto: i pulsanti Discord, GitHub e Ko-fi si possono nascondere uno per uno in Impostazioni → Intestazione.',
+      ],
+      fr: [
+        'Chat : deux nouveaux réglages, coupés par défaut : « Masquer les séries de visionnage » et « Messages mis en évidence sans couleur ». Synchronisés avec ton compte Twitch.',
+        'Barre du haut : les boutons Discord, GitHub et Ko-fi se masquent un par un dans Réglages → En-tête.',
+      ],
+      en: [
+        'Chat: two new settings, off by default: “Hide watch streaks” and “Plain highlighted messages”. Synced with your Twitch account.',
+        'Top bar: the Discord, GitHub and Ko-fi buttons can each be hidden in Settings → Header.',
+      ],
+      es: [
+        'Chat: dos ajustes nuevos, desactivados por defecto: «Ocultar rachas de visualizaciones» y «Mensajes destacados sin color». Se sincronizan con tu cuenta de Twitch.',
+        'Barra superior: los botones de Discord, GitHub y Ko-fi se pueden ocultar uno a uno en Ajustes → Encabezado.',
+      ],
+      ru: [
+        'Чат: две новые настройки, по умолчанию выключены: «Скрывать серии просмотров» и «Выделенные сообщения без цвета». Синхронизируются с вашим аккаунтом Twitch.',
+        'Верхняя панель: кнопки Discord, GitHub и Ko-fi можно скрыть по отдельности в Настройки → Шапка.',
+      ],
+      'zh-Hant': [
+        '聊天室：新增兩個設定，預設關閉：「隱藏連續觀賞」和「醒目訊息不加顏色」。會與你的 Twitch 帳號同步。',
+        '頂端列：Discord、GitHub 和 Ko-fi 的按鈕可在「設定 → 頁首」中逐一隱藏。',
+      ],
+      ar: [
+        'الدردشة: إعدادان جديدان، معطّلان افتراضيًا: «إخفاء سلاسل المشاهدات» و«الرسائل المميزة بلا لون». تتم مزامنتهما مع حسابك على Twitch.',
+        'الشريط العلوي: يمكن إخفاء أزرار Discord وGitHub وKo-fi واحدًا تلو الآخر من الإعدادات ← الشريط العلوي.',
+      ],
     },
   },
   {
     version: '2026.12.22d',
     items: {
       it: ['Italiano: corretti alcuni errori di traduzione (livello dell’Hype Train, tempo di follow richiesto in chat, notifiche).'],
-      fr: ['Italien : quelques erreurs de traduction corrigées (niveau du train de la Hype, durée de follow demandée dans le chat, notifications).'],
+      fr: [
+        'Italien : quelques erreurs de traduction corrigées (niveau du train de la Hype, durée de follow demandée dans le chat, notifications).',
+      ],
       en: ['Italian: a few translation mistakes fixed (Hype Train level, follow time required in chat, notifications).'],
-      es: ['Italiano: corregidos algunos errores de traducción (nivel del Tren del Hype, tiempo de seguimiento exigido en el chat, notificaciones).'],
+      es: [
+        'Italiano: corregidos algunos errores de traducción (nivel del Tren del Hype, tiempo de seguimiento exigido en el chat, notificaciones).',
+      ],
       ru: ['Итальянский: исправлено несколько ошибок перевода (уровень хайповоза, срок отслеживания для чата, уведомления).'],
       'zh-Hant': ['義大利文：修正了幾處翻譯錯誤（發燒列車等級、聊天室要求的追隨時間、通知）。'],
       ar: ['الإيطالية: تصحيح بعض أخطاء الترجمة (مستوى قطار الهايب، مدة المتابعة المطلوبة في الدردشة، الإشعارات).'],
@@ -56,85 +166,219 @@ export const CHANGELOG = [
   {
     version: '2026.12.22c',
     items: {
-      it: ['Traduzioni: sul sito e nell’estensione TwitchUnblock Connect, le funzioni di Twitch hanno ora gli stessi nomi che su Twitch, in tutte le lingue («Canali che segui», «Emoticon», «In evidenza», «Raccolte»…).'],
-      fr: ['Traductions : sur le site et dans l’extension TwitchUnblock Connect, les fonctionnalités de Twitch portent maintenant les mêmes noms que sur Twitch, dans toutes les langues (« Mode Studio », « Diffusions précédentes », « Émoticônes », « Prédictions »…).'],
-      en: ['Translations: on the website and in the TwitchUnblock Connect extension, Twitch features now use the same names as on Twitch, in every language (“Collections”, “Predictions”, “Emote-only chat”…).'],
-      es: ['Traducciones: en el sitio y en la extensión TwitchUnblock Connect, las funciones de Twitch llevan ahora los mismos nombres que en Twitch, en todos los idiomas («Emoticonos», «Emblemas», «Calendario», «Predicciones»…).'],
-      ru: ['Переводы: на сайте и в расширении TwitchUnblock Connect функции Twitch теперь называются так же, как на Twitch, на всех языках («Смайлики», «Drops», «Яркие моменты», «Коллекции»…).'],
-      'zh-Hant': ['翻譯：網站與 TwitchUnblock Connect 擴充功能中，各語言的 Twitch 功能名稱現在都與 Twitch 一致（「剪輯」、「影片選集」、「時間表」、「發言時間限制模式」…）。'],
-      ar: ['الترجمات: على الموقع وفي إضافة TwitchUnblock Connect، أصبحت ميزات Twitch تحمل الأسماء نفسها المستخدمة على Twitch، في جميع اللغات («الإيموتات»، «التصنيفات»، «وضع المسرح»، «مواعيد البث»…).'],
+      it: [
+        'Traduzioni: sul sito e nell’estensione Unblock Connect, le funzioni di Twitch hanno ora gli stessi nomi che su Twitch, in tutte le lingue («Canali che segui», «Emoticon», «In evidenza», «Raccolte»…).',
+      ],
+      fr: [
+        'Traductions : sur le site et dans l’extension Unblock Connect, les fonctionnalités de Twitch portent maintenant les mêmes noms que sur Twitch, dans toutes les langues (« Mode Studio », « Diffusions précédentes », « Émoticônes », « Prédictions »…).',
+      ],
+      en: [
+        'Translations: on the website and in the Unblock Connect extension, Twitch features now use the same names as on Twitch, in every language (“Collections”, “Predictions”, “Emote-only chat”…).',
+      ],
+      es: [
+        'Traducciones: en el sitio y en la extensión Unblock Connect, las funciones de Twitch llevan ahora los mismos nombres que en Twitch, en todos los idiomas («Emoticonos», «Emblemas», «Calendario», «Predicciones»…).',
+      ],
+      ru: [
+        'Переводы: на сайте и в расширении Unblock Connect функции Twitch теперь называются так же, как на Twitch, на всех языках («Смайлики», «Drops», «Яркие моменты», «Коллекции»…).',
+      ],
+      'zh-Hant': [
+        '翻譯：網站與 Unblock Connect 擴充功能中，各語言的 Twitch 功能名稱現在都與 Twitch 一致（「剪輯」、「影片選集」、「時間表」、「發言時間限制模式」…）。',
+      ],
+      ar: [
+        'الترجمات: على الموقع وفي إضافة Unblock Connect، أصبحت ميزات Twitch تحمل الأسماء نفسها المستخدمة على Twitch، في جميع اللغات («الإيموتات»، «التصنيفات»، «وضع المسرح»، «مواعيد البث»…).',
+      ],
     },
   },
   {
     version: '2026.12.22b',
     items: {
-      it: ['«Canali live per te»: sotto i canali seguiti, nella colonna e nella scheda Seguiti, circa dieci live consigliati da Twitch. Con l’estensione TwitchUnblock Connect 0.7.3, quelli del tuo account Twitch.', '«Gli spettatori di … guardano anche»: durante una live o nella pagina di un canale, la colonna mostra 5 live simili.', 'Si possono nascondere in Impostazioni → Generale → Consigli.'],
-      fr: ['« Chaînes live pour toi » : sous les chaînes suivies, dans la colonne et l’onglet Suivies, une dizaine de lives recommandés par Twitch. Avec l’extension TwitchUnblock Connect 0.7.3, ceux de ton compte Twitch.', '« Les spectateurs de … regardent aussi » : pendant un live ou sur la page d’une chaîne, la colonne montre 5 lives proches.', 'Masquables dans Réglages → Général → Recommandations.'],
-      en: ['“Live channels for you”: under your followed channels, in the column and the Following tab, about ten lives recommended by Twitch. With the TwitchUnblock Connect 0.7.3 extension, the ones for your Twitch account.', '“… viewers also watch”: during a live or on a channel page, the column shows 5 similar lives.', 'You can hide them in Settings → General → Recommendations.'],
-      es: ['«Canales en directo para ti»: bajo los canales que sigues, en la columna y en la pestaña Seguidos, una decena de directos recomendados por Twitch. Con la extensión TwitchUnblock Connect 0.7.3, los de tu cuenta de Twitch.', '«Los espectadores de … también ven»: durante un directo o en la página de un canal, la columna muestra 5 directos parecidos.', 'Se pueden ocultar en Ajustes → General → Recomendaciones.'],
-      ru: ['«Каналы в эфире для вас»: под отслеживаемыми каналами, в колонке и на вкладке «Отслеживаемые», около десяти трансляций, которые рекомендует Twitch. С расширением TwitchUnblock Connect 0.7.3 — подобранные для вашего аккаунта Twitch.', '«Зрители … также смотрят»: во время трансляции или на странице канала колонка показывает 5 похожих трансляций.', 'Их можно скрыть: Настройки → Основные → Рекомендации.'],
-      'zh-Hant': ['「為你推薦的直播頻道」：在側欄和「追隨中」分頁的追隨頻道下方，顯示約十個 Twitch 推薦的直播。搭配 TwitchUnblock Connect 0.7.3 擴充功能時，會依你的 Twitch 帳號推薦。', '「… 的觀眾也在看」：觀看直播或在頻道頁面時，側欄會顯示 5 個相似的直播。', '可在「設定 → 一般 → 推薦」中隱藏。'],
-      ar: ['«قنوات مباشرة لك»: أسفل القنوات التي تتابعها، في العمود وفي علامة التبويب «قنوات تتابعها»، نحو عشرة بثوث مباشرة يوصي بها Twitch. مع إضافة TwitchUnblock Connect 0.7.3، تُعرض توصيات حسابك على Twitch.', '«مشاهدو … يشاهدون أيضًا»: أثناء البث المباشر أو في صفحة القناة، يعرض العمود 5 بثوث مشابهة.', 'يمكن إخفاؤها من الإعدادات ← عام ← التوصيات.'],
+      it: [
+        '«Canali live per te»: sotto i canali seguiti, nella colonna e nella scheda Seguiti, circa dieci live consigliati da Twitch. Con l’estensione Unblock Connect 0.7.3, quelli del tuo account Twitch.',
+        '«Gli spettatori di … guardano anche»: durante una live o nella pagina di un canale, la colonna mostra 5 live simili.',
+        'Si possono nascondere in Impostazioni → Generale → Consigli.',
+      ],
+      fr: [
+        '« Chaînes live pour toi » : sous les chaînes suivies, dans la colonne et l’onglet Suivies, une dizaine de lives recommandés par Twitch. Avec l’extension Unblock Connect 0.7.3, ceux de ton compte Twitch.',
+        '« Les spectateurs de … regardent aussi » : pendant un live ou sur la page d’une chaîne, la colonne montre 5 lives proches.',
+        'Masquables dans Réglages → Général → Recommandations.',
+      ],
+      en: [
+        '“Live channels for you”: under your followed channels, in the column and the Following tab, about ten lives recommended by Twitch. With the Unblock Connect 0.7.3 extension, the ones for your Twitch account.',
+        '“… viewers also watch”: during a live or on a channel page, the column shows 5 similar lives.',
+        'You can hide them in Settings → General → Recommendations.',
+      ],
+      es: [
+        '«Canales en directo para ti»: bajo los canales que sigues, en la columna y en la pestaña Seguidos, una decena de directos recomendados por Twitch. Con la extensión Unblock Connect 0.7.3, los de tu cuenta de Twitch.',
+        '«Los espectadores de … también ven»: durante un directo o en la página de un canal, la columna muestra 5 directos parecidos.',
+        'Se pueden ocultar en Ajustes → General → Recomendaciones.',
+      ],
+      ru: [
+        '«Каналы в эфире для вас»: под отслеживаемыми каналами, в колонке и на вкладке «Отслеживаемые», около десяти трансляций, которые рекомендует Twitch. С расширением Unblock Connect 0.7.3 — подобранные для вашего аккаунта Twitch.',
+        '«Зрители … также смотрят»: во время трансляции или на странице канала колонка показывает 5 похожих трансляций.',
+        'Их можно скрыть: Настройки → Основные → Рекомендации.',
+      ],
+      'zh-Hant': [
+        '「為你推薦的直播頻道」：在側欄和「追隨中」分頁的追隨頻道下方，顯示約十個 Twitch 推薦的直播。搭配 Unblock Connect 0.7.3 擴充功能時，會依你的 Twitch 帳號推薦。',
+        '「… 的觀眾也在看」：觀看直播或在頻道頁面時，側欄會顯示 5 個相似的直播。',
+        '可在「設定 → 一般 → 推薦」中隱藏。',
+      ],
+      ar: [
+        '«قنوات مباشرة لك»: أسفل القنوات التي تتابعها، في العمود وفي علامة التبويب «قنوات تتابعها»، نحو عشرة بثوث مباشرة يوصي بها Twitch. مع إضافة Unblock Connect 0.7.3، تُعرض توصيات حسابك على Twitch.',
+        '«مشاهدو … يشاهدون أيضًا»: أثناء البث المباشر أو في صفحة القناة، يعرض العمود 5 بثوث مشابهة.',
+        'يمكن إخفاؤها من الإعدادات ← عام ← التوصيات.',
+      ],
     },
   },
   {
     version: '2026.12.22',
     items: {
-      it: ['Ricerca della home: trova anche le categorie, non solo gli streamer.', 'Una × nei campi di ricerca: svuota il testo e i risultati in un colpo.', 'File di esportazione: il nome contiene la versione del sito.'],
-      fr: ['Recherche de l’accueil : elle trouve aussi les catégories, pas seulement les streamers.', 'Un × dans les champs de recherche : il vide le texte et les résultats d’un coup.', 'Fichier d’export : son nom contient la version du site.'],
-      en: ['Home search: it finds categories too, not just streamers.', 'An × in search fields: it clears the text and the results in one go.', 'Export file: its name includes the site version.'],
-      es: ['Búsqueda de inicio: también encuentra categorías, no solo streamers.', 'Una × en los campos de búsqueda: borra el texto y los resultados de una vez.', 'Archivo de exportación: su nombre incluye la versión del sitio.'],
-      ru: ['Поиск на главной: теперь находит и категории, а не только стримеров.', 'Крестик в полях поиска: очищает текст и результаты одним нажатием.', 'Файл экспорта: в его имени есть версия сайта.'],
+      it: [
+        'Ricerca della home: trova anche le categorie, non solo gli streamer.',
+        'Una × nei campi di ricerca: svuota il testo e i risultati in un colpo.',
+        'File di esportazione: il nome contiene la versione del sito.',
+      ],
+      fr: [
+        'Recherche de l’accueil : elle trouve aussi les catégories, pas seulement les streamers.',
+        'Un × dans les champs de recherche : il vide le texte et les résultats d’un coup.',
+        'Fichier d’export : son nom contient la version du site.',
+      ],
+      en: [
+        'Home search: it finds categories too, not just streamers.',
+        'An × in search fields: it clears the text and the results in one go.',
+        'Export file: its name includes the site version.',
+      ],
+      es: [
+        'Búsqueda de inicio: también encuentra categorías, no solo streamers.',
+        'Una × en los campos de búsqueda: borra el texto y los resultados de una vez.',
+        'Archivo de exportación: su nombre incluye la versión del sitio.',
+      ],
+      ru: [
+        'Поиск на главной: теперь находит и категории, а не только стримеров.',
+        'Крестик в полях поиска: очищает текст и результаты одним нажатием.',
+        'Файл экспорта: в его имени есть версия сайта.',
+      ],
       'zh-Hant': ['首頁搜尋：除了實況主，也能找到分類。', '搜尋欄位多了 ×：一次清除文字和結果。', '匯出檔案：檔名包含網站版本。'],
-      ar: ['بحث الصفحة الرئيسية: يجد الفئات أيضًا، وليس منشئي المحتوى فقط.', 'علامة × في حقول البحث: تمسح النص والنتائج دفعة واحدة.', 'ملف التصدير: يتضمن اسمه إصدار الموقع.'],
+      ar: [
+        'بحث الصفحة الرئيسية: يجد الفئات أيضًا، وليس منشئي المحتوى فقط.',
+        'علامة × في حقول البحث: تمسح النص والنتائج دفعة واحدة.',
+        'ملف التصدير: يتضمن اسمه إصدار الموقع.',
+      ],
     },
   },
   {
     version: '2026.12.21',
     items: {
-      it: ['VOD riservati agli abbonati: «Automatica» può ora scendere di qualità quando la connessione non basta. Prima restava sull\'originale in 1440p e il video si bloccava ogni 10 secondi.'],
-      fr: ['VODs réservées aux abonnés : « Auto » peut maintenant baisser la qualité quand la connexion ne suit pas. Avant, il restait sur l’original en 1440p et la vidéo s’arrêtait toutes les 10 secondes.'],
-      en: ['Subscriber-only VODs: “Auto” can now lower the quality when your connection can’t keep up. Before, it stayed on the 1440p original and the video stopped every 10 seconds.'],
-      es: ['VODs solo para suscriptores: «Auto» ahora puede bajar la calidad cuando la conexión no da para más. Antes se quedaba en el original en 1440p y el vídeo se paraba cada 10 segundos.'],
-      ru: ['Записи только для подписчиков: «Авто» теперь может снижать качество, если соединение не справляется. Раньше оставался оригинал в 1440p, и видео останавливалось каждые 10 секунд.'],
+      it: [
+        "VOD riservati agli abbonati: «Automatica» può ora scendere di qualità quando la connessione non basta. Prima restava sull'originale in 1440p e il video si bloccava ogni 10 secondi.",
+      ],
+      fr: [
+        'VODs réservées aux abonnés : « Auto » peut maintenant baisser la qualité quand la connexion ne suit pas. Avant, il restait sur l’original en 1440p et la vidéo s’arrêtait toutes les 10 secondes.',
+      ],
+      en: [
+        'Subscriber-only VODs: “Auto” can now lower the quality when your connection can’t keep up. Before, it stayed on the 1440p original and the video stopped every 10 seconds.',
+      ],
+      es: [
+        'VODs solo para suscriptores: «Auto» ahora puede bajar la calidad cuando la conexión no da para más. Antes se quedaba en el original en 1440p y el vídeo se paraba cada 10 segundos.',
+      ],
+      ru: [
+        'Записи только для подписчиков: «Авто» теперь может снижать качество, если соединение не справляется. Раньше оставался оригинал в 1440p, и видео останавливалось каждые 10 секунд.',
+      ],
       'zh-Hant': ['訂閱者限定的 VOD：連線跟不上時，「自動」現在可以降低畫質。之前會停在 1440p 原始畫質，影片每 10 秒就卡住一次。'],
-      ar: ['مقاطع VOD المخصصة للمشتركين: يمكن لخيار «تلقائي» الآن خفض الجودة عندما لا يكفي الاتصال. في السابق كان يبقى على الأصل بدقة 1440p ويتوقف الفيديو كل 10 ثوانٍ.'],
+      ar: [
+        'مقاطع VOD المخصصة للمشتركين: يمكن لخيار «تلقائي» الآن خفض الجودة عندما لا يكفي الاتصال. في السابق كان يبقى على الأصل بدقة 1440p ويتوقف الفيديو كل 10 ثوانٍ.',
+      ],
     },
   },
   {
     version: '2026.12.20e',
     items: {
-      it: ['Modalità teatro: il pulsante in alto a sinistra apre i canali seguiti sopra il video, senza uscire dalla modalità teatro; si richiude con un clic accanto, Esc o scegliendo un canale.', 'Chat: tolto il titolo «Chat» in alto, che non serviva e prendeva spazio.', 'Italiano: il messaggio fissato si chiama ora «Fissato».'],
-      fr: ['Mode théâtre : le bouton en haut à gauche ouvre les chaînes suivies par-dessus la vidéo, sans quitter le mode théâtre ; un clic à côté, Échap ou une chaîne choisie le referme.', 'Chat : plus de titre « Chat » en haut, qui ne servait à rien et prenait de la place.', 'Italien : le message épinglé s’appelle maintenant « Fissato ».'],
-      en: ['Theatre mode: the button at the top left opens your followed channels over the video, without leaving theatre mode; a click beside it, Esc or picking a channel closes it.', 'Chat: the “Chat” title at the top is gone — it did nothing and took up room.', 'Italian: the pinned message now reads “Fissato”.'],
-      es: ['Modo teatro: el botón de arriba a la izquierda abre los canales seguidos sobre el vídeo, sin salir del modo teatro; se cierra con un clic al lado, Esc o al elegir un canal.', 'Chat: ya no está el título «Chat» arriba, que no servía y ocupaba espacio.', 'Italiano: el mensaje fijado ahora se llama «Fissato».'],
-      ru: ['Режим кинотеатра: кнопка слева вверху открывает отслеживаемые каналы поверх видео, не выходя из режима; закрывается щелчком рядом, Esc или выбором канала.', 'Чат: убран заголовок «Чат» вверху — он ничего не делал и занимал место.', 'Итальянский: закреплённое сообщение теперь называется «Fissato».'],
-      'zh-Hant': ['劇院模式：左上角的按鈕會在影片上方開啟追隨中的頻道，不必離開劇院模式；點旁邊、按 Esc 或選擇頻道即可關閉。', '聊天室：上方的「聊天室」標題已移除，它沒有作用又佔空間。', '義大利文：置頂訊息現在顯示為「Fissato」。'],
-      ar: ['وضع العرض المسرحي: الزر أعلى اليسار يفتح القنوات المتابَعة فوق الفيديو دون مغادرة وضع العرض المسرحي؛ ويُغلق بنقرة بجانبه أو بزر Esc أو باختيار قناة.', 'الدردشة: أُزيل عنوان «الدردشة» في الأعلى، فلم يكن له فائدة ويشغل مساحة.', 'الإيطالية: الرسالة المثبتة تُسمى الآن «Fissato».'],
+      it: [
+        'Modalità teatro: il pulsante in alto a sinistra apre i canali seguiti sopra il video, senza uscire dalla modalità teatro; si richiude con un clic accanto, Esc o scegliendo un canale.',
+        'Chat: tolto il titolo «Chat» in alto, che non serviva e prendeva spazio.',
+        'Italiano: il messaggio fissato si chiama ora «Fissato».',
+      ],
+      fr: [
+        'Mode théâtre : le bouton en haut à gauche ouvre les chaînes suivies par-dessus la vidéo, sans quitter le mode théâtre ; un clic à côté, Échap ou une chaîne choisie le referme.',
+        'Chat : plus de titre « Chat » en haut, qui ne servait à rien et prenait de la place.',
+        'Italien : le message épinglé s’appelle maintenant « Fissato ».',
+      ],
+      en: [
+        'Theatre mode: the button at the top left opens your followed channels over the video, without leaving theatre mode; a click beside it, Esc or picking a channel closes it.',
+        'Chat: the “Chat” title at the top is gone — it did nothing and took up room.',
+        'Italian: the pinned message now reads “Fissato”.',
+      ],
+      es: [
+        'Modo teatro: el botón de arriba a la izquierda abre los canales seguidos sobre el vídeo, sin salir del modo teatro; se cierra con un clic al lado, Esc o al elegir un canal.',
+        'Chat: ya no está el título «Chat» arriba, que no servía y ocupaba espacio.',
+        'Italiano: el mensaje fijado ahora se llama «Fissato».',
+      ],
+      ru: [
+        'Режим кинотеатра: кнопка слева вверху открывает отслеживаемые каналы поверх видео, не выходя из режима; закрывается щелчком рядом, Esc или выбором канала.',
+        'Чат: убран заголовок «Чат» вверху — он ничего не делал и занимал место.',
+        'Итальянский: закреплённое сообщение теперь называется «Fissato».',
+      ],
+      'zh-Hant': [
+        '劇院模式：左上角的按鈕會在影片上方開啟追隨中的頻道，不必離開劇院模式；點旁邊、按 Esc 或選擇頻道即可關閉。',
+        '聊天室：上方的「聊天室」標題已移除，它沒有作用又佔空間。',
+        '義大利文：置頂訊息現在顯示為「Fissato」。',
+      ],
+      ar: [
+        'وضع العرض المسرحي: الزر أعلى اليسار يفتح القنوات المتابَعة فوق الفيديو دون مغادرة وضع العرض المسرحي؛ ويُغلق بنقرة بجانبه أو بزر Esc أو باختيار قناة.',
+        'الدردشة: أُزيل عنوان «الدردشة» في الأعلى، فلم يكن له فائدة ويشغل مساحة.',
+        'الإيطالية: الرسالة المثبتة تُسمى الآن «Fissato».',
+      ],
     },
   },
   {
     version: '2026.12.20d',
     items: {
-      it: ['Chat: un messaggio inviato come risposta ora appare come risposta («Risposta a …» con il messaggio originale), come per gli altri; prima sembrava un messaggio normale, anche se su Twitch era una risposta.'],
-      fr: ['Chat : un message envoyé en réponse s’affiche maintenant comme une réponse (« Réponse à … » avec le message d’origine), comme ceux des autres ; avant, il ressemblait à un message ordinaire, même s’il partait bien en réponse sur Twitch.'],
-      en: ['Chat: a message you send as a reply now shows as a reply (“Replying to …” with the original message), like everyone else’s; before, it looked like an ordinary message, even though Twitch got it as a reply.'],
-      es: ['Chat: un mensaje enviado como respuesta ahora se ve como respuesta («Respondiendo a …» con el mensaje original), como los de los demás; antes parecía un mensaje normal, aunque en Twitch sí llegaba como respuesta.'],
-      ru: ['Чат: сообщение, отправленное как ответ, теперь и выглядит как ответ («Ответ …» с исходным сообщением), как у остальных; раньше оно казалось обычным сообщением, хотя в Twitch уходило как ответ.'],
-      'zh-Hant': ['聊天室：以回覆送出的訊息現在會顯示為回覆（「回覆 …」並附上原始訊息），和其他人的一樣；之前看起來像一般訊息，雖然在 Twitch 上確實是回覆。'],
-      ar: ['الدردشة: الرسالة التي ترسلها كرد تظهر الآن كرد («رد على …» مع الرسالة الأصلية)، مثل رسائل الآخرين؛ كانت تبدو من قبل كرسالة عادية، مع أنها كانت تصل إلى Twitch كرد.'],
+      it: [
+        'Chat: un messaggio inviato come risposta ora appare come risposta («Risposta a …» con il messaggio originale), come per gli altri; prima sembrava un messaggio normale, anche se su Twitch era una risposta.',
+      ],
+      fr: [
+        'Chat : un message envoyé en réponse s’affiche maintenant comme une réponse (« Réponse à … » avec le message d’origine), comme ceux des autres ; avant, il ressemblait à un message ordinaire, même s’il partait bien en réponse sur Twitch.',
+      ],
+      en: [
+        'Chat: a message you send as a reply now shows as a reply (“Replying to …” with the original message), like everyone else’s; before, it looked like an ordinary message, even though Twitch got it as a reply.',
+      ],
+      es: [
+        'Chat: un mensaje enviado como respuesta ahora se ve como respuesta («Respondiendo a …» con el mensaje original), como los de los demás; antes parecía un mensaje normal, aunque en Twitch sí llegaba como respuesta.',
+      ],
+      ru: [
+        'Чат: сообщение, отправленное как ответ, теперь и выглядит как ответ («Ответ …» с исходным сообщением), как у остальных; раньше оно казалось обычным сообщением, хотя в Twitch уходило как ответ.',
+      ],
+      'zh-Hant': [
+        '聊天室：以回覆送出的訊息現在會顯示為回覆（「回覆 …」並附上原始訊息），和其他人的一樣；之前看起來像一般訊息，雖然在 Twitch 上確實是回覆。',
+      ],
+      ar: [
+        'الدردشة: الرسالة التي ترسلها كرد تظهر الآن كرد («رد على …» مع الرسالة الأصلية)، مثل رسائل الآخرين؛ كانت تبدو من قبل كرسالة عادية، مع أنها كانت تصل إلى Twitch كرد.',
+      ],
     },
   },
   {
     version: '2026.12.20c',
     items: {
-      it: ['Chat stretta (telefono, multi-live, finestra piccola): la barra in alto della chat non spinge più fuori la croce di chiusura; quando manca spazio, spariscono prima la parola «Chat», la serie di punti e il testo del messaggio fissato.'],
-      fr: ['Chat étroit (téléphone, multi-live, petite fenêtre) : la barre du haut du chat ne pousse plus la croix de fermeture hors de vue ; quand la place manque, le mot « Chat », la série de points et le texte de l’épinglé s’effacent d’abord.'],
-      en: ['Narrow chat (phone, multi-live, small window): the bar at the top of the chat no longer pushes the close cross out of view; when space runs short, the word “Chat”, the points streak and the pinned label step aside first.'],
-      es: ['Chat estrecho (teléfono, multidirecto, ventana pequeña): la barra superior del chat ya no saca de la vista la cruz para cerrarlo; cuando falta espacio, primero desaparecen la palabra «Chat», la racha de puntos y el texto del mensaje fijado.'],
-      ru: ['Узкий чат (телефон, мульти-трансляция, маленькое окно): верхняя панель чата больше не выталкивает крестик закрытия за край; когда места мало, первыми скрываются слово «Чат», серия баллов и подпись закреплённого сообщения.'],
-      'zh-Hant': ['窄聊天室（手機、多重直播、小視窗）：聊天室上方的列不再把關閉的叉號擠出畫面；空間不足時，會先隱藏「聊天室」字樣、點數連續紀錄與置頂訊息的文字。'],
-      ar: ['الدردشة الضيقة (الهاتف، البث المتعدد، النافذة الصغيرة): لم يعد الشريط أعلى الدردشة يدفع علامة الإغلاق خارج العرض؛ وعند ضيق المساحة تختفي أولاً كلمة «الدردشة» وسلسلة النقاط ونص الرسالة المثبتة.'],
+      it: [
+        'Chat stretta (telefono, multi-live, finestra piccola): la barra in alto della chat non spinge più fuori la croce di chiusura; quando manca spazio, spariscono prima la parola «Chat», la serie di punti e il testo del messaggio fissato.',
+      ],
+      fr: [
+        'Chat étroit (téléphone, multi-live, petite fenêtre) : la barre du haut du chat ne pousse plus la croix de fermeture hors de vue ; quand la place manque, le mot « Chat », la série de points et le texte de l’épinglé s’effacent d’abord.',
+      ],
+      en: [
+        'Narrow chat (phone, multi-live, small window): the bar at the top of the chat no longer pushes the close cross out of view; when space runs short, the word “Chat”, the points streak and the pinned label step aside first.',
+      ],
+      es: [
+        'Chat estrecho (teléfono, multidirecto, ventana pequeña): la barra superior del chat ya no saca de la vista la cruz para cerrarlo; cuando falta espacio, primero desaparecen la palabra «Chat», la racha de puntos y el texto del mensaje fijado.',
+      ],
+      ru: [
+        'Узкий чат (телефон, мульти-трансляция, маленькое окно): верхняя панель чата больше не выталкивает крестик закрытия за край; когда места мало, первыми скрываются слово «Чат», серия баллов и подпись закреплённого сообщения.',
+      ],
+      'zh-Hant': [
+        '窄聊天室（手機、多重直播、小視窗）：聊天室上方的列不再把關閉的叉號擠出畫面；空間不足時，會先隱藏「聊天室」字樣、點數連續紀錄與置頂訊息的文字。',
+      ],
+      ar: [
+        'الدردشة الضيقة (الهاتف، البث المتعدد، النافذة الصغيرة): لم يعد الشريط أعلى الدردشة يدفع علامة الإغلاق خارج العرض؛ وعند ضيق المساحة تختفي أولاً كلمة «الدردشة» وسلسلة النقاط ونص الرسالة المثبتة.',
+      ],
     },
   },
   {
@@ -164,22 +408,42 @@ export const CHANGELOG = [
   {
     version: '2026.12.19g',
     items: {
-      it: ['Nuova pagina /apps: tutto quello che fa TwitchUnblock, un telefono da toccare per fare un giro nell’app, e come installarla su iPhone, iPad, Android, Apple TV, TV LG, Mac o nel browser. In Impostazioni → Informazioni.'],
-      fr: ['Nouvelle page /apps : tout ce que fait TwitchUnblock, un téléphone à toucher pour faire le tour de l’app, et comment l’installer sur iPhone, iPad, Android, Apple TV, TV LG, Mac ou dans le navigateur. Dans Réglages → À propos.'],
-      en: ['New /apps page: everything TwitchUnblock does, a phone you can tap to tour the app, and how to install it on iPhone, iPad, Android, Apple TV, LG TV, Mac or in the browser. In Settings → About.'],
-      es: ['Nueva página /apps: todo lo que hace TwitchUnblock, un teléfono que puedes tocar para recorrer la app y cómo instalarla en iPhone, iPad, Android, Apple TV, TV LG, Mac o en el navegador. En Ajustes → Acerca de.'],
-      ru: ['Новая страница /apps: всё, что умеет TwitchUnblock, телефон, на котором можно пройтись по приложению, и как установить его на iPhone, iPad, Android, Apple TV, LG TV, Mac или в браузере. В Настройки → О проекте.'],
-      'zh-Hant': ['新的 /apps 頁面：TwitchUnblock 的所有功能、一支可以點擊逛 App 的手機，以及在 iPhone、iPad、Android、Apple TV、LG 電視、Mac 或瀏覽器上的安裝方式。在「設定 → 關於」中。'],
-      ar: ['صفحة جديدة ‎/apps: كل ما يفعله TwitchUnblock، وهاتف تلمسه لتتجول في التطبيق، وطريقة تثبيته على iPhone وiPad وAndroid وApple TV وتلفاز LG وMac أو في المتصفح. في الإعدادات ← حول.'],
+      it: [
+        'Nuova pagina /apps: tutto quello che fa Unblock, un telefono da toccare per fare un giro nell’app, e come installarla su iPhone, iPad, Android, Apple TV, TV LG, Mac o nel browser. In Impostazioni → Informazioni.',
+      ],
+      fr: [
+        'Nouvelle page /apps : tout ce que fait Unblock, un téléphone à toucher pour faire le tour de l’app, et comment l’installer sur iPhone, iPad, Android, Apple TV, TV LG, Mac ou dans le navigateur. Dans Réglages → À propos.',
+      ],
+      en: [
+        'New /apps page: everything Unblock does, a phone you can tap to tour the app, and how to install it on iPhone, iPad, Android, Apple TV, LG TV, Mac or in the browser. In Settings → About.',
+      ],
+      es: [
+        'Nueva página /apps: todo lo que hace Unblock, un teléfono que puedes tocar para recorrer la app y cómo instalarla en iPhone, iPad, Android, Apple TV, TV LG, Mac o en el navegador. En Ajustes → Acerca de.',
+      ],
+      ru: [
+        'Новая страница /apps: всё, что умеет Unblock, телефон, на котором можно пройтись по приложению, и как установить его на iPhone, iPad, Android, Apple TV, LG TV, Mac или в браузере. В Настройки → О проекте.',
+      ],
+      'zh-Hant': [
+        '新的 /apps 頁面：Unblock 的所有功能、一支可以點擊逛 App 的手機，以及在 iPhone、iPad、Android、Apple TV、LG 電視、Mac 或瀏覽器上的安裝方式。在「設定 → 關於」中。',
+      ],
+      ar: [
+        'صفحة جديدة ‎/apps: كل ما يفعله Unblock، وهاتف تلمسه لتتجول في التطبيق، وطريقة تثبيته على iPhone وiPad وAndroid وApple TV وتلفاز LG وMac أو في المتصفح. في الإعدادات ← حول.',
+      ],
     },
   },
   {
     version: '2026.12.19d',
     items: {
-      it: ['Pagina di un canale in diretta: un’anteprima senza audio della diretta al posto della miniatura, come su Twitch. Si disattiva in Impostazioni → Lettore.'],
-      fr: ['Page d’une chaîne en direct : un aperçu muet du direct à la place de sa miniature, comme sur Twitch. Se coupe dans Réglages → Lecteur.'],
+      it: [
+        'Pagina di un canale in diretta: un’anteprima senza audio della diretta al posto della miniatura, come su Twitch. Si disattiva in Impostazioni → Lettore.',
+      ],
+      fr: [
+        'Page d’une chaîne en direct : un aperçu muet du direct à la place de sa miniature, comme sur Twitch. Se coupe dans Réglages → Lecteur.',
+      ],
       en: ['Live channel page: a muted preview of the live instead of its thumbnail, like on Twitch. Turn it off in Settings → Player.'],
-      es: ['Página de un canal en directo: una vista previa sin sonido del directo en lugar de su miniatura, como en Twitch. Se desactiva en Ajustes → Reproductor.'],
+      es: [
+        'Página de un canal en directo: una vista previa sin sonido del directo en lugar de su miniatura, como en Twitch. Se desactiva en Ajustes → Reproductor.',
+      ],
       ru: ['Страница канала в эфире: превью эфира без звука вместо миниатюры, как на Twitch. Отключается в Настройки → Плеер.'],
       'zh-Hant': ['直播中的頻道頁面：以靜音的直播預覽取代縮圖，和 Twitch 一樣。可在「設定 → 播放器」關閉。'],
       ar: ['صفحة قناة تبث مباشرة: معاينة مكتومة الصوت للبث بدل الصورة المصغّرة، كما في Twitch. يمكن إيقافها من الإعدادات ← المشغّل.'],
@@ -200,156 +464,380 @@ export const CHANGELOG = [
   {
     version: '2026.12.19b',
     items: {
-      it: ['Impostazioni → Chat → Disattiva la chat: solo video. La chat e il pulsante per riaprirla spariscono, anche il tasto C non la riapre.', 'Clip che non si avviavano più («Format error»): Twitch ha cambiato l’indirizzo dei file, il sito usa quello nuovo.', 'Lettore: il sito usa ora la propria copia del motore video. Con alcune reti o browser nessuna diretta partiva più.', 'Dirette riservate ad alcuni paesi (diritti di trasmissione): il messaggio lo dice, invece di «nessuna fonte risponde».', 'Qualità superiori: durante una pausa pubblicitaria, il menu delle qualità ha una riga «Torna a 1440p» per tornare subito al flusso del tuo account.'],
-      fr: ['Réglages → Chat → Couper le chat : vidéo seule. Le chat et le bouton pour le rouvrir disparaissent, et la touche C ne le rouvre plus.', 'Clips qui ne se lançaient plus (« Format error ») : Twitch a changé l’adresse de leurs fichiers, le site prend la nouvelle.', 'Lecteur : le site utilise maintenant sa propre copie du moteur vidéo. Sur certains réseaux ou navigateurs, plus aucun direct ne se lançait.', 'Directs réservés à certains pays (droits de diffusion) : le message le dit, au lieu de « aucune source ne répond ».', 'Qualités supérieures : pendant une pause pub, le menu des qualités a une ligne « Revenir en 1440p » pour retrouver tout de suite le flux de ton compte.'],
-      en: ['Settings → Chat → Turn off chat: video only. The chat and the button to reopen it disappear, and the C key no longer brings it back.', 'Clips that wouldn’t start anymore (“Format error”): Twitch changed where their files live, and the website now uses the new address.', 'Player: the website now uses its own copy of the video engine. On some networks or browsers, no live would start at all.', 'Lives kept to some countries (broadcast rights): the message now says so, instead of “no source is answering”.', 'Higher qualities: during an ad break, the quality menu has a “Back to 1440p” line to get your account’s stream back right away.'],
-      es: ['Ajustes → Chat → Desactivar el chat: solo vídeo. El chat y el botón para volver a abrirlo desaparecen, y la tecla C ya no lo vuelve a abrir.', 'Clips que ya no arrancaban («Format error»): Twitch cambió la dirección de sus archivos y el sitio usa la nueva.', 'Reproductor: el sitio usa ahora su propia copia del motor de vídeo. En algunas redes o navegadores no arrancaba ningún directo.', 'Directos reservados a algunos países (derechos de emisión): el mensaje lo dice, en vez de «ninguna fuente responde».', 'Calidades superiores: durante una pausa publicitaria, el menú de calidades tiene una línea «Volver a 1440p» para recuperar enseguida el flujo de tu cuenta.'],
-      ru: ['Настройки → Чат → Отключить чат: только видео. Чат и кнопка, чтобы снова его открыть, исчезают, и клавиша C его больше не открывает.', 'Клипы, которые перестали запускаться («Format error»): Twitch сменил адрес их файлов, сайт берёт новый.', 'Плеер: сайт теперь использует собственную копию видеодвижка. В некоторых сетях и браузерах не запускалась ни одна трансляция.', 'Трансляции только для некоторых стран (права на показ): сообщение говорит об этом, а не «ни один источник не отвечает».', 'Высокое качество: во время рекламной паузы в меню качества есть строка «Вернуться к 1440p», чтобы сразу вернуть поток вашего аккаунта.'],
-      'zh-Hant': ['設定 → 聊天室 → 關閉聊天室：只看影片。聊天室和重新開啟它的按鈕都會消失，按 C 鍵也不會再打開。', '短片無法播放（「Format error」）：Twitch 更換了短片檔案的網址，網站改用新的網址。', '播放器：網站現在使用自己的影片引擎副本。在某些網路或瀏覽器上，原本完全無法播放直播。', '僅限部分國家的直播（轉播權）：訊息會直接說明，不再顯示「沒有來源回應」。', '更高畫質：廣告時段中，畫質選單多了一行「切回 1440p」，可立即回到你帳號的串流。'],
-      ar: ['الإعدادات ← الدردشة ← إيقاف الدردشة: الفيديو فقط. تختفي الدردشة وزر إعادة فتحها، ولا يعيد زر C فتحها بعد الآن.', 'المقاطع التي لم تعد تعمل («Format error»): غيّر Twitch عنوان ملفاتها، والموقع يستخدم العنوان الجديد.', 'المشغّل: يستخدم الموقع الآن نسخته الخاصة من محرك الفيديو. على بعض الشبكات أو المتصفحات لم يكن أي بث مباشر يعمل.', 'البث المباشر المقتصر على بعض الدول (حقوق البث): تقول الرسالة ذلك الآن بدلاً من «لا يوجد مصدر يستجيب».', 'الجودة الأعلى: أثناء فاصل إعلاني، تحتوي قائمة الجودة على سطر «العودة إلى 1440p» لاستعادة بث حسابك فوراً.'],
+      it: [
+        'Impostazioni → Chat → Disattiva la chat: solo video. La chat e il pulsante per riaprirla spariscono, anche il tasto C non la riapre.',
+        'Clip che non si avviavano più («Format error»): Twitch ha cambiato l’indirizzo dei file, il sito usa quello nuovo.',
+        'Lettore: il sito usa ora la propria copia del motore video. Con alcune reti o browser nessuna diretta partiva più.',
+        'Dirette riservate ad alcuni paesi (diritti di trasmissione): il messaggio lo dice, invece di «nessuna fonte risponde».',
+        'Qualità superiori: durante una pausa pubblicitaria, il menu delle qualità ha una riga «Torna a 1440p» per tornare subito al flusso del tuo account.',
+      ],
+      fr: [
+        'Réglages → Chat → Couper le chat : vidéo seule. Le chat et le bouton pour le rouvrir disparaissent, et la touche C ne le rouvre plus.',
+        'Clips qui ne se lançaient plus (« Format error ») : Twitch a changé l’adresse de leurs fichiers, le site prend la nouvelle.',
+        'Lecteur : le site utilise maintenant sa propre copie du moteur vidéo. Sur certains réseaux ou navigateurs, plus aucun direct ne se lançait.',
+        'Directs réservés à certains pays (droits de diffusion) : le message le dit, au lieu de « aucune source ne répond ».',
+        'Qualités supérieures : pendant une pause pub, le menu des qualités a une ligne « Revenir en 1440p » pour retrouver tout de suite le flux de ton compte.',
+      ],
+      en: [
+        'Settings → Chat → Turn off chat: video only. The chat and the button to reopen it disappear, and the C key no longer brings it back.',
+        'Clips that wouldn’t start anymore (“Format error”): Twitch changed where their files live, and the website now uses the new address.',
+        'Player: the website now uses its own copy of the video engine. On some networks or browsers, no live would start at all.',
+        'Lives kept to some countries (broadcast rights): the message now says so, instead of “no source is answering”.',
+        'Higher qualities: during an ad break, the quality menu has a “Back to 1440p” line to get your account’s stream back right away.',
+      ],
+      es: [
+        'Ajustes → Chat → Desactivar el chat: solo vídeo. El chat y el botón para volver a abrirlo desaparecen, y la tecla C ya no lo vuelve a abrir.',
+        'Clips que ya no arrancaban («Format error»): Twitch cambió la dirección de sus archivos y el sitio usa la nueva.',
+        'Reproductor: el sitio usa ahora su propia copia del motor de vídeo. En algunas redes o navegadores no arrancaba ningún directo.',
+        'Directos reservados a algunos países (derechos de emisión): el mensaje lo dice, en vez de «ninguna fuente responde».',
+        'Calidades superiores: durante una pausa publicitaria, el menú de calidades tiene una línea «Volver a 1440p» para recuperar enseguida el flujo de tu cuenta.',
+      ],
+      ru: [
+        'Настройки → Чат → Отключить чат: только видео. Чат и кнопка, чтобы снова его открыть, исчезают, и клавиша C его больше не открывает.',
+        'Клипы, которые перестали запускаться («Format error»): Twitch сменил адрес их файлов, сайт берёт новый.',
+        'Плеер: сайт теперь использует собственную копию видеодвижка. В некоторых сетях и браузерах не запускалась ни одна трансляция.',
+        'Трансляции только для некоторых стран (права на показ): сообщение говорит об этом, а не «ни один источник не отвечает».',
+        'Высокое качество: во время рекламной паузы в меню качества есть строка «Вернуться к 1440p», чтобы сразу вернуть поток вашего аккаунта.',
+      ],
+      'zh-Hant': [
+        '設定 → 聊天室 → 關閉聊天室：只看影片。聊天室和重新開啟它的按鈕都會消失，按 C 鍵也不會再打開。',
+        '短片無法播放（「Format error」）：Twitch 更換了短片檔案的網址，網站改用新的網址。',
+        '播放器：網站現在使用自己的影片引擎副本。在某些網路或瀏覽器上，原本完全無法播放直播。',
+        '僅限部分國家的直播（轉播權）：訊息會直接說明，不再顯示「沒有來源回應」。',
+        '更高畫質：廣告時段中，畫質選單多了一行「切回 1440p」，可立即回到你帳號的串流。',
+      ],
+      ar: [
+        'الإعدادات ← الدردشة ← إيقاف الدردشة: الفيديو فقط. تختفي الدردشة وزر إعادة فتحها، ولا يعيد زر C فتحها بعد الآن.',
+        'المقاطع التي لم تعد تعمل («Format error»): غيّر Twitch عنوان ملفاتها، والموقع يستخدم العنوان الجديد.',
+        'المشغّل: يستخدم الموقع الآن نسخته الخاصة من محرك الفيديو. على بعض الشبكات أو المتصفحات لم يكن أي بث مباشر يعمل.',
+        'البث المباشر المقتصر على بعض الدول (حقوق البث): تقول الرسالة ذلك الآن بدلاً من «لا يوجد مصدر يستجيب».',
+        'الجودة الأعلى: أثناء فاصل إعلاني، تحتوي قائمة الجودة على سطر «العودة إلى 1440p» لاستعادة بث حسابك فوراً.',
+      ],
     },
   },
   {
     version: '2026.12.19',
     items: {
-      it: ['Il sito è ora disponibile in arabo: scegli «العربية» in Impostazioni → Lingua. Per ora il testo resta impaginato da sinistra a destra.'],
-      fr: ['Le site existe maintenant en arabe : choisis « العربية » dans Réglages → Langue. Pour l’instant, la mise en page reste de gauche à droite.'],
+      it: [
+        'Il sito è ora disponibile in arabo: scegli «العربية» in Impostazioni → Lingua. Per ora il testo resta impaginato da sinistra a destra.',
+      ],
+      fr: [
+        'Le site existe maintenant en arabe : choisis « العربية » dans Réglages → Langue. Pour l’instant, la mise en page reste de gauche à droite.',
+      ],
       en: ['The website is now available in Arabic: pick “العربية” in Settings → Language. For now, the layout stays left to right.'],
       es: ['El sitio ya está disponible en árabe: elige «العربية» en Ajustes → Idioma. Por ahora, el diseño sigue de izquierda a derecha.'],
       ru: ['Сайт теперь доступен на арабском: выберите «العربية» в Настройки → Язык. Пока что макет остаётся слева направо.'],
       'zh-Hant': ['網站現已提供阿拉伯文：在「設定 → 語言」中選擇「العربية」。目前版面仍維持由左至右。'],
-      ar: ['أصبح الموقع متاحاً الآن باللغة العربية: اختر «العربية» من الإعدادات ثم اللغة. يبقى اتجاه الصفحة من اليسار إلى اليمين في الوقت الحالي.'],
+      ar: [
+        'أصبح الموقع متاحاً الآن باللغة العربية: اختر «العربية» من الإعدادات ثم اللغة. يبقى اتجاه الصفحة من اليسار إلى اليمين في الوقت الحالي.',
+      ],
     },
   },
   {
     version: '2026.12.17',
     items: {
-      it: ['Colonna dei canali seguiti: la freccia in alto la riduce alle foto profilo. Passa il mouse su una foto per vedere nome, titolo, categoria e spettatori.', 'Pubblicità: il sito continua a cercare un flusso senza pubblicità finché dura la pausa. La schermata pubblicitaria non resta più bloccata quando il conto alla rovescia arriva a zero.', 'Audio di una diretta distorto finché non si cambiava la qualità: il lettore se ne accorge e lo corregge da solo.'],
-      fr: ['Colonne des chaînes suivies : la flèche en haut la réduit aux photos de profil. Passe la souris sur une photo pour voir le nom, le titre, la catégorie et les spectateurs.', 'Pubs : le site continue de chercher un flux sans pub tant que la pause dure. L’écran de pub ne reste plus bloqué quand le compte à rebours arrive à zéro.', 'Son d’un direct déformé jusqu’au changement de qualité : le lecteur s’en aperçoit et le corrige tout seul.'],
-      en: ['Followed channels column: the arrow at the top shrinks it to profile pictures. Hover a picture to see the name, title, category and viewers.', 'Ads: the website keeps looking for an ad-free stream for as long as the break lasts. The ad screen no longer stays stuck once the countdown reaches zero.', 'Live sound distorted until you changed the quality: the player now notices and fixes it by itself.'],
-      es: ['Columna de canales seguidos: la flecha de arriba la reduce a las fotos de perfil. Pasa el ratón por una foto para ver el nombre, el título, la categoría y los espectadores.', 'Anuncios: el sitio sigue buscando un flujo sin anuncios mientras dura la pausa. La pantalla de anuncios ya no se queda bloqueada cuando la cuenta atrás llega a cero.', 'Sonido de un directo distorsionado hasta cambiar la calidad: el reproductor lo detecta y lo corrige solo.'],
-      ru: ['Колонка отслеживаемых каналов: стрелка вверху сворачивает её до фото профилей. Наведите курсор на фото, чтобы увидеть имя, название, категорию и число зрителей.', 'Реклама: сайт продолжает искать поток без рекламы, пока длится пауза. Рекламный экран больше не зависает, когда отсчёт доходит до нуля.', 'Искажённый звук трансляции, который исправлялся только сменой качества: плеер теперь замечает это и исправляет сам.'],
-      'zh-Hant': ['追隨頻道側欄：點擊上方箭頭可縮小為頭像。將滑鼠移到頭像上，即可看到名稱、標題、分類與觀眾數。', '廣告：只要廣告時段還沒結束，網站就會持續尋找沒有廣告的串流。倒數歸零後，廣告畫面不會再卡住。', '直播聲音失真、要切換畫質才會恢復：播放器現在會自動偵測並修正。'],
+      it: [
+        'Colonna dei canali seguiti: la freccia in alto la riduce alle foto profilo. Passa il mouse su una foto per vedere nome, titolo, categoria e spettatori.',
+        'Pubblicità: il sito continua a cercare un flusso senza pubblicità finché dura la pausa. La schermata pubblicitaria non resta più bloccata quando il conto alla rovescia arriva a zero.',
+        'Audio di una diretta distorto finché non si cambiava la qualità: il lettore se ne accorge e lo corregge da solo.',
+      ],
+      fr: [
+        'Colonne des chaînes suivies : la flèche en haut la réduit aux photos de profil. Passe la souris sur une photo pour voir le nom, le titre, la catégorie et les spectateurs.',
+        'Pubs : le site continue de chercher un flux sans pub tant que la pause dure. L’écran de pub ne reste plus bloqué quand le compte à rebours arrive à zéro.',
+        'Son d’un direct déformé jusqu’au changement de qualité : le lecteur s’en aperçoit et le corrige tout seul.',
+      ],
+      en: [
+        'Followed channels column: the arrow at the top shrinks it to profile pictures. Hover a picture to see the name, title, category and viewers.',
+        'Ads: the website keeps looking for an ad-free stream for as long as the break lasts. The ad screen no longer stays stuck once the countdown reaches zero.',
+        'Live sound distorted until you changed the quality: the player now notices and fixes it by itself.',
+      ],
+      es: [
+        'Columna de canales seguidos: la flecha de arriba la reduce a las fotos de perfil. Pasa el ratón por una foto para ver el nombre, el título, la categoría y los espectadores.',
+        'Anuncios: el sitio sigue buscando un flujo sin anuncios mientras dura la pausa. La pantalla de anuncios ya no se queda bloqueada cuando la cuenta atrás llega a cero.',
+        'Sonido de un directo distorsionado hasta cambiar la calidad: el reproductor lo detecta y lo corrige solo.',
+      ],
+      ru: [
+        'Колонка отслеживаемых каналов: стрелка вверху сворачивает её до фото профилей. Наведите курсор на фото, чтобы увидеть имя, название, категорию и число зрителей.',
+        'Реклама: сайт продолжает искать поток без рекламы, пока длится пауза. Рекламный экран больше не зависает, когда отсчёт доходит до нуля.',
+        'Искажённый звук трансляции, который исправлялся только сменой качества: плеер теперь замечает это и исправляет сам.',
+      ],
+      'zh-Hant': [
+        '追隨頻道側欄：點擊上方箭頭可縮小為頭像。將滑鼠移到頭像上，即可看到名稱、標題、分類與觀眾數。',
+        '廣告：只要廣告時段還沒結束，網站就會持續尋找沒有廣告的串流。倒數歸零後，廣告畫面不會再卡住。',
+        '直播聲音失真、要切換畫質才會恢復：播放器現在會自動偵測並修正。',
+      ],
     },
   },
   {
     version: '2026.12.16b',
     items: {
-      it: ['Download di un VOD: puoi fermarlo e conservare il video già ricevuto. Se la connessione cade, lo riprendi da dove era o conservi quella parte, invece di perdere tutto.'],
-      fr: ['Téléchargement d’une VOD : tu peux l’arrêter et garder la vidéo déjà reçue. Si la connexion tombe, tu le reprends là où il en était, ou tu gardes cette partie, au lieu de tout perdre.'],
-      en: ['VOD downloads: you can stop one and keep the video already received. If your connection drops, resume it where it was or keep that part, instead of losing everything.'],
-      es: ['Descarga de un VOD: puedes detenerla y conservar el vídeo ya recibido. Si se cae la conexión, la reanudas donde estaba o conservas esa parte, en vez de perderlo todo.'],
-      ru: ['Загрузка VOD: её можно остановить и сохранить уже полученное видео. Если соединение прервётся, продолжите с того же места или сохраните эту часть, вместо того чтобы потерять всё.'],
+      it: [
+        'Download di un VOD: puoi fermarlo e conservare il video già ricevuto. Se la connessione cade, lo riprendi da dove era o conservi quella parte, invece di perdere tutto.',
+      ],
+      fr: [
+        'Téléchargement d’une VOD : tu peux l’arrêter et garder la vidéo déjà reçue. Si la connexion tombe, tu le reprends là où il en était, ou tu gardes cette partie, au lieu de tout perdre.',
+      ],
+      en: [
+        'VOD downloads: you can stop one and keep the video already received. If your connection drops, resume it where it was or keep that part, instead of losing everything.',
+      ],
+      es: [
+        'Descarga de un VOD: puedes detenerla y conservar el vídeo ya recibido. Si se cae la conexión, la reanudas donde estaba o conservas esa parte, en vez de perderlo todo.',
+      ],
+      ru: [
+        'Загрузка VOD: её можно остановить и сохранить уже полученное видео. Если соединение прервётся, продолжите с того же места или сохраните эту часть, вместо того чтобы потерять всё.',
+      ],
       'zh-Hant': ['下載 VOD：可以停止並保留已收到的影片。連線中斷時，可從中斷處繼續，或保留這一段，不會全部遺失。'],
     },
   },
   {
     version: '2026.12.16',
     items: {
-      it: ['Modalità teatro: la barra in alto si nasconde insieme ai comandi e il video occupa tutta l’altezza. Torna appena muovi il mouse. Per tenerla sempre visibile: Impostazioni → Lettore.', 'VOD non elencati: riprendono da dove eri rimasto, e la miniatura mostra l’avanzamento.', 'Lettore ridotto in modalità teatro: il video è di nuovo visibile, prima restava solo il titolo.'],
-      fr: ['Mode théâtre : la barre du haut se cache avec les commandes, et la vidéo prend toute la hauteur. Elle revient dès que tu bouges la souris. Pour la garder affichée : Réglages → Lecteur.', 'VODs non listées : elles reprennent là où tu t’étais arrêté, et leur vignette montre l’avancement.', 'Mini-lecteur en mode théâtre : la vidéo s’affiche de nouveau, il ne restait que le titre.'],
-      en: ['Theatre mode: the top bar hides with the controls, and the video takes the full height. It comes back as soon as you move the mouse. To keep it on screen: Settings → Player.', 'Unlisted VODs: they resume where you stopped, and their thumbnail shows your progress.', 'Mini player in theatre mode: the video shows again, only the title was left.'],
-      es: ['Modo teatro: la barra superior se oculta con los controles y el vídeo ocupa toda la altura. Vuelve en cuanto mueves el ratón. Para dejarla siempre visible: Ajustes → Reproductor.', 'VODs no listados: continúan donde lo dejaste, y su miniatura muestra el progreso.', 'Minirreproductor en modo teatro: el vídeo vuelve a verse, antes solo quedaba el título.'],
-      ru: ['Режим кинотеатра: верхняя панель скрывается вместе с элементами управления, и видео занимает всю высоту. Она возвращается, как только вы двигаете мышью. Чтобы она оставалась на экране: Настройки → Плеер.', 'VOD вне списка продолжаются с того места, где вы остановились, а на миниатюре виден прогресс.', 'Мини-плеер в режиме кинотеатра: видео снова отображается, раньше оставалось только название.'],
-      'zh-Hant': ['劇院模式：頂端列會與控制項一起隱藏，影片佔滿整個高度。移動滑鼠就會再次出現。若要一直顯示：設定 → 播放器。', '未公開的 VOD：會從你上次停下的位置繼續播放，縮圖也會顯示進度。', '劇院模式下的迷你播放器：影片恢復顯示，之前只剩標題。'],
+      it: [
+        'Modalità teatro: la barra in alto si nasconde insieme ai comandi e il video occupa tutta l’altezza. Torna appena muovi il mouse. Per tenerla sempre visibile: Impostazioni → Lettore.',
+        'VOD non elencati: riprendono da dove eri rimasto, e la miniatura mostra l’avanzamento.',
+        'Lettore ridotto in modalità teatro: il video è di nuovo visibile, prima restava solo il titolo.',
+      ],
+      fr: [
+        'Mode théâtre : la barre du haut se cache avec les commandes, et la vidéo prend toute la hauteur. Elle revient dès que tu bouges la souris. Pour la garder affichée : Réglages → Lecteur.',
+        'VODs non listées : elles reprennent là où tu t’étais arrêté, et leur vignette montre l’avancement.',
+        'Mini-lecteur en mode théâtre : la vidéo s’affiche de nouveau, il ne restait que le titre.',
+      ],
+      en: [
+        'Theatre mode: the top bar hides with the controls, and the video takes the full height. It comes back as soon as you move the mouse. To keep it on screen: Settings → Player.',
+        'Unlisted VODs: they resume where you stopped, and their thumbnail shows your progress.',
+        'Mini player in theatre mode: the video shows again, only the title was left.',
+      ],
+      es: [
+        'Modo teatro: la barra superior se oculta con los controles y el vídeo ocupa toda la altura. Vuelve en cuanto mueves el ratón. Para dejarla siempre visible: Ajustes → Reproductor.',
+        'VODs no listados: continúan donde lo dejaste, y su miniatura muestra el progreso.',
+        'Minirreproductor en modo teatro: el vídeo vuelve a verse, antes solo quedaba el título.',
+      ],
+      ru: [
+        'Режим кинотеатра: верхняя панель скрывается вместе с элементами управления, и видео занимает всю высоту. Она возвращается, как только вы двигаете мышью. Чтобы она оставалась на экране: Настройки → Плеер.',
+        'VOD вне списка продолжаются с того места, где вы остановились, а на миниатюре виден прогресс.',
+        'Мини-плеер в режиме кинотеатра: видео снова отображается, раньше оставалось только название.',
+      ],
+      'zh-Hant': [
+        '劇院模式：頂端列會與控制項一起隱藏，影片佔滿整個高度。移動滑鼠就會再次出現。若要一直顯示：設定 → 播放器。',
+        '未公開的 VOD：會從你上次停下的位置繼續播放，縮圖也會顯示進度。',
+        '劇院模式下的迷你播放器：影片恢復顯示，之前只剩標題。',
+      ],
     },
   },
   {
     version: '2026.12.15',
     items: {
-      it: ['Nome di dominio: il sito ora è anche su twitchunblock.tech, e l’indirizzo attuale continua a funzionare. Per passare dall’uno all’altro con i canali che segui, le impostazioni, la cronologia e l’accesso a Twitch: Impostazioni → Copia e statistiche → Altro indirizzo del sito.', 'La fonte Bulgaria diventa Moldavia: il suo relay ha cambiato server (ora a Chisinau, dove Twitch lo colloca correttamente) e passa da bg.twitchunblock.tech. Se un filtro DNS lo blocca, consenti questo nome.'],
-      fr: ['Nom de domaine : le site est maintenant aussi sur twitchunblock.tech, et l’adresse actuelle continue de marcher. Pour passer de l’une à l’autre avec tes chaînes suivies, tes réglages, ton historique et ta connexion Twitch : Réglages → Sauvegarde et statistiques → Autre adresse du site.', 'La source Bulgarie devient Moldavie : son relais a changé de serveur (maintenant à Chisinau, où Twitch le situe bien) et passe par bg.twitchunblock.tech. Si un filtre DNS le bloque, autorise ce nom.'],
-      en: ['Domain name: the website is now also at twitchunblock.tech, and the current address keeps working. To go from one to the other with your followed channels, settings, history and Twitch login: Settings → Backup and stats → Other website address.', 'The Bulgaria source is now Moldova: its relay moved to a new server (now in Chisinau, where Twitch places it correctly) and goes through bg.twitchunblock.tech. If a DNS filter blocks it, allow that name.'],
-      es: ['Nombre de dominio: el sitio ahora también está en twitchunblock.tech, y la dirección actual sigue funcionando. Para pasar de una a otra con tus canales seguidos, ajustes, historial e inicio de sesión de Twitch: Ajustes → Copia y estadísticas → Otra dirección del sitio.', 'La fuente Bulgaria pasa a ser Moldavia: su relé cambió de servidor (ahora en Chisináu, donde Twitch lo sitúa bien) y pasa por bg.twitchunblock.tech. Si un filtro DNS lo bloquea, permite ese nombre.'],
-      ru: ['Доменное имя: сайт теперь также доступен на twitchunblock.tech, а текущий адрес продолжает работать. Чтобы перейти с одного на другой вместе с отслеживаемыми каналами, настройками, историей и входом в Twitch: Настройки → Резервная копия и статистика → Другой адрес сайта.', 'Источник «Болгария» теперь называется «Молдова»: его ретранслятор переехал на новый сервер (теперь в Кишинёве, где Twitch определяет его правильно) и работает через bg.twitchunblock.tech. Если его блокирует DNS-фильтр, разрешите этот адрес.'],
-      'zh-Hant': ['網域名稱：網站現在也在 twitchunblock.tech，目前的網址仍可使用。要帶著追隨的頻道、設定、紀錄與 Twitch 登入從一個網址換到另一個：設定 → 備份與統計 → 網站的另一個網址。', '保加利亞來源改名為摩爾多瓦：它的中繼伺服器搬到了新主機（現在位於基希訥烏，Twitch 能正確判斷其位置），並透過 bg.twitchunblock.tech 連線。若被 DNS 過濾器封鎖，請允許這個網址。'],
+      it: [
+        'Nome di dominio: il sito ora è anche su twitchunblock.tech, e l’indirizzo attuale continua a funzionare. Per passare dall’uno all’altro con i canali che segui, le impostazioni, la cronologia e l’accesso a Twitch: Impostazioni → Copia e statistiche → Altro indirizzo del sito.',
+        'La fonte Bulgaria diventa Moldavia: il suo relay ha cambiato server (ora a Chisinau, dove Twitch lo colloca correttamente) e passa da bg.twitchunblock.tech. Se un filtro DNS lo blocca, consenti questo nome.',
+      ],
+      fr: [
+        'Nom de domaine : le site est maintenant aussi sur twitchunblock.tech, et l’adresse actuelle continue de marcher. Pour passer de l’une à l’autre avec tes chaînes suivies, tes réglages, ton historique et ta connexion Twitch : Réglages → Sauvegarde et statistiques → Autre adresse du site.',
+        'La source Bulgarie devient Moldavie : son relais a changé de serveur (maintenant à Chisinau, où Twitch le situe bien) et passe par bg.twitchunblock.tech. Si un filtre DNS le bloque, autorise ce nom.',
+      ],
+      en: [
+        'Domain name: the website is now also at twitchunblock.tech, and the current address keeps working. To go from one to the other with your followed channels, settings, history and Twitch login: Settings → Backup and stats → Other website address.',
+        'The Bulgaria source is now Moldova: its relay moved to a new server (now in Chisinau, where Twitch places it correctly) and goes through bg.twitchunblock.tech. If a DNS filter blocks it, allow that name.',
+      ],
+      es: [
+        'Nombre de dominio: el sitio ahora también está en twitchunblock.tech, y la dirección actual sigue funcionando. Para pasar de una a otra con tus canales seguidos, ajustes, historial e inicio de sesión de Twitch: Ajustes → Copia y estadísticas → Otra dirección del sitio.',
+        'La fuente Bulgaria pasa a ser Moldavia: su relé cambió de servidor (ahora en Chisináu, donde Twitch lo sitúa bien) y pasa por bg.twitchunblock.tech. Si un filtro DNS lo bloquea, permite ese nombre.',
+      ],
+      ru: [
+        'Доменное имя: сайт теперь также доступен на twitchunblock.tech, а текущий адрес продолжает работать. Чтобы перейти с одного на другой вместе с отслеживаемыми каналами, настройками, историей и входом в Twitch: Настройки → Резервная копия и статистика → Другой адрес сайта.',
+        'Источник «Болгария» теперь называется «Молдова»: его ретранслятор переехал на новый сервер (теперь в Кишинёве, где Twitch определяет его правильно) и работает через bg.twitchunblock.tech. Если его блокирует DNS-фильтр, разрешите этот адрес.',
+      ],
+      'zh-Hant': [
+        '網域名稱：網站現在也在 twitchunblock.tech，目前的網址仍可使用。要帶著追隨的頻道、設定、紀錄與 Twitch 登入從一個網址換到另一個：設定 → 備份與統計 → 網站的另一個網址。',
+        '保加利亞來源改名為摩爾多瓦：它的中繼伺服器搬到了新主機（現在位於基希訥烏，Twitch 能正確判斷其位置），並透過 bg.twitchunblock.tech 連線。若被 DNS 過濾器封鎖，請允許這個網址。',
+      ],
     },
   },
   {
     version: '2026.12.12c',
     items: {
-      it: ['Pause pubblicitarie: il lettore prova prima l’altra sorgente (Twitch ufficiale o la Bulgaria) nella tua qualità, e passa al flusso in 360p solo se ha anche lei una pubblicità. L’impostazione ora si chiama «Durante le pubblicità: altra sorgente o 360p».', 'Il pulsante Segui non appare più sul tuo canale: Twitch non permette a un account di seguire sé stesso.'],
-      fr: ['Pauses pub : le lecteur essaie d’abord l’autre source (Twitch officiel ou la Bulgarie) dans ta qualité, et ne passe au flux en 360p que si elle a aussi une pub. Le réglage s’appelle maintenant « Pendant les pubs : autre source ou 360p ».', 'Plus de bouton Suivre sur ta propre chaîne : Twitch ne laisse pas un compte se suivre lui-même.'],
-      en: ['Ad breaks: the player first tries your other source (official Twitch or Bulgaria) in your quality, and only falls back to the 360p stream if that one has an ad too. The setting is now called “During ad breaks: another source or 360p”.', 'No more Follow button on your own channel: Twitch doesn’t let an account follow itself.'],
-      es: ['Pausas publicitarias: el reproductor prueba primero la otra fuente (Twitch oficial o Bulgaria) en tu calidad, y solo pasa al flujo en 360p si también tiene un anuncio. El ajuste ahora se llama «Durante los anuncios: otra fuente o 360p».', 'Ya no hay botón Seguir en tu propio canal: Twitch no deja que una cuenta se siga a sí misma.'],
-      ru: ['Рекламные паузы: плеер сначала пробует другой источник (официальный Twitch или Болгарию) в вашем качестве и переходит на поток 360p, только если реклама есть и там. Настройка теперь называется «Во время рекламы: другой источник или 360p».', 'На вашем собственном канале больше нет кнопки «Отслеживать»: Twitch не позволяет аккаунту отслеживать самого себя.'],
-      'zh-Hant': ['廣告時段：播放器會先以你的畫質嘗試另一個來源（官方 Twitch 或保加利亞），只有在它也有廣告時才改用 360p 串流。此設定現在名為「廣告時段：改用其他來源或 360p」。', '你自己的頻道不再顯示「追隨」按鈕：Twitch 不允許帳號追隨自己。'],
+      it: [
+        'Pause pubblicitarie: il lettore prova prima l’altra sorgente (Twitch ufficiale o la Bulgaria) nella tua qualità, e passa al flusso in 360p solo se ha anche lei una pubblicità. L’impostazione ora si chiama «Durante le pubblicità: altra sorgente o 360p».',
+        'Il pulsante Segui non appare più sul tuo canale: Twitch non permette a un account di seguire sé stesso.',
+      ],
+      fr: [
+        'Pauses pub : le lecteur essaie d’abord l’autre source (Twitch officiel ou la Bulgarie) dans ta qualité, et ne passe au flux en 360p que si elle a aussi une pub. Le réglage s’appelle maintenant « Pendant les pubs : autre source ou 360p ».',
+        'Plus de bouton Suivre sur ta propre chaîne : Twitch ne laisse pas un compte se suivre lui-même.',
+      ],
+      en: [
+        'Ad breaks: the player first tries your other source (official Twitch or Bulgaria) in your quality, and only falls back to the 360p stream if that one has an ad too. The setting is now called “During ad breaks: another source or 360p”.',
+        'No more Follow button on your own channel: Twitch doesn’t let an account follow itself.',
+      ],
+      es: [
+        'Pausas publicitarias: el reproductor prueba primero la otra fuente (Twitch oficial o Bulgaria) en tu calidad, y solo pasa al flujo en 360p si también tiene un anuncio. El ajuste ahora se llama «Durante los anuncios: otra fuente o 360p».',
+        'Ya no hay botón Seguir en tu propio canal: Twitch no deja que una cuenta se siga a sí misma.',
+      ],
+      ru: [
+        'Рекламные паузы: плеер сначала пробует другой источник (официальный Twitch или Болгарию) в вашем качестве и переходит на поток 360p, только если реклама есть и там. Настройка теперь называется «Во время рекламы: другой источник или 360p».',
+        'На вашем собственном канале больше нет кнопки «Отслеживать»: Twitch не позволяет аккаунту отслеживать самого себя.',
+      ],
+      'zh-Hant': [
+        '廣告時段：播放器會先以你的畫質嘗試另一個來源（官方 Twitch 或保加利亞），只有在它也有廣告時才改用 360p 串流。此設定現在名為「廣告時段：改用其他來源或 360p」。',
+        '你自己的頻道不再顯示「追隨」按鈕：Twitch 不允許帳號追隨自己。',
+      ],
     },
   },
   {
     version: '2026.12.12b',
     items: {
-      it: ['Notifiche in Brave: Brave le blocca per impostazione predefinita. Se non si attivano, il sito ora indica quale impostazione di Brave attivare, invece di «Impossibile attivare le notifiche».'],
-      fr: ['Notifications dans Brave : Brave les bloque par défaut. Si elles ne s’activent pas, le site dit maintenant quel réglage de Brave activer, au lieu de « Impossible d’activer les notifications ».'],
-      en: ['Notifications in Brave: Brave blocks them by default. If they won’t turn on, the site now says which Brave setting to turn on, instead of “Couldn’t turn notifications on”.'],
-      es: ['Notificaciones en Brave: Brave las bloquea por defecto. Si no se activan, el sitio ahora indica qué ajuste de Brave activar, en lugar de «No se pudieron activar las notificaciones».'],
-      ru: ['Уведомления в Brave: Brave по умолчанию их блокирует. Если они не включаются, сайт теперь подсказывает, какую настройку Brave включить, вместо «Не удалось включить уведомления».'],
+      it: [
+        'Notifiche in Brave: Brave le blocca per impostazione predefinita. Se non si attivano, il sito ora indica quale impostazione di Brave attivare, invece di «Impossibile attivare le notifiche».',
+      ],
+      fr: [
+        'Notifications dans Brave : Brave les bloque par défaut. Si elles ne s’activent pas, le site dit maintenant quel réglage de Brave activer, au lieu de « Impossible d’activer les notifications ».',
+      ],
+      en: [
+        'Notifications in Brave: Brave blocks them by default. If they won’t turn on, the site now says which Brave setting to turn on, instead of “Couldn’t turn notifications on”.',
+      ],
+      es: [
+        'Notificaciones en Brave: Brave las bloquea por defecto. Si no se activan, el sitio ahora indica qué ajuste de Brave activar, en lugar de «No se pudieron activar las notificaciones».',
+      ],
+      ru: [
+        'Уведомления в Brave: Brave по умолчанию их блокирует. Если они не включаются, сайт теперь подсказывает, какую настройку Brave включить, вместо «Не удалось включить уведомления».',
+      ],
       'zh-Hant': ['Brave 中的通知：Brave 預設會封鎖通知。若無法開啟，網站現在會告訴你要開啟哪個 Brave 設定，而不是「無法開啟通知」。'],
     },
   },
   {
     version: '2026.12.12',
     items: {
-      it: ['Top delle dirette: filtra per tag, come in una categoria. Il campo «Tag» accanto alla lingua mostra solo le dirette che hanno tutti i tag scelti, anche con «Carica altro».', 'Dirette limitate ad alcuni Paesi (come il football di Prime Video): il messaggio lo dice chiaramente invece di «nessuna sorgente risponde», con un pulsante «Aprire su Twitch» se il tuo Paese è tra quelli autorizzati.'],
-      fr: ['Top des lives : filtre par tag, comme dans une catégorie. Le champ « Tag » à côté de la langue ne garde que les lives qui portent tous les tags choisis, aussi avec « Charger plus ».', 'Lives réservés à certains pays (comme le football de Prime Video) : le message le dit clairement au lieu de « aucune source ne répond », avec un bouton « Ouvrir sur Twitch » si ton pays en fait partie.'],
-      en: ['Top streams: filter by tag, like in a category. The “Tag” field next to the language keeps only the streams that carry every tag you pick, also with “Load more”.', 'Lives kept to some countries (like Prime Video’s football): the message now says so instead of “no source is answering”, with an “Open on Twitch” button in case your country is allowed.'],
-      es: ['Top de directos: filtra por etiqueta, como en una categoría. El campo «Etiqueta» junto al idioma solo deja los directos que llevan todas las etiquetas elegidas, también con «Cargar más».', 'Directos limitados a algunos países (como el fútbol americano de Prime Video): el mensaje lo dice claramente en lugar de «ninguna fuente responde», con un botón «Abrir en Twitch» por si tu país está permitido.'],
-      ru: ['Топ трансляций: фильтр по тегам, как в категории. Поле «Тег» рядом с языком оставляет только трансляции со всеми выбранными тегами, в том числе после «Загрузить ещё».', 'Трансляции, доступные только в некоторых странах (например, футбол Prime Video): сообщение теперь говорит об этом прямо, а не «ни один источник не отвечает», и есть кнопка «Открыть на Twitch», если ваша страна в их числе.'],
-      'zh-Hant': ['熱門直播：可依標籤篩選，就像在分類中一樣。語言旁的「標籤」欄位只保留帶有所有選定標籤的直播，「載入更多」時也一樣。', '僅限部分國家的直播（例如 Prime Video 的美式足球）：訊息會直接說明，而不是「沒有來源回應」，並提供「在 Twitch 開啟」按鈕，以防你的國家在允許之列。'],
+      it: [
+        'Top delle dirette: filtra per tag, come in una categoria. Il campo «Tag» accanto alla lingua mostra solo le dirette che hanno tutti i tag scelti, anche con «Carica altro».',
+        'Dirette limitate ad alcuni Paesi (come il football di Prime Video): il messaggio lo dice chiaramente invece di «nessuna sorgente risponde», con un pulsante «Aprire su Twitch» se il tuo Paese è tra quelli autorizzati.',
+      ],
+      fr: [
+        'Top des lives : filtre par tag, comme dans une catégorie. Le champ « Tag » à côté de la langue ne garde que les lives qui portent tous les tags choisis, aussi avec « Charger plus ».',
+        'Lives réservés à certains pays (comme le football de Prime Video) : le message le dit clairement au lieu de « aucune source ne répond », avec un bouton « Ouvrir sur Twitch » si ton pays en fait partie.',
+      ],
+      en: [
+        'Top streams: filter by tag, like in a category. The “Tag” field next to the language keeps only the streams that carry every tag you pick, also with “Load more”.',
+        'Lives kept to some countries (like Prime Video’s football): the message now says so instead of “no source is answering”, with an “Open on Twitch” button in case your country is allowed.',
+      ],
+      es: [
+        'Top de directos: filtra por etiqueta, como en una categoría. El campo «Etiqueta» junto al idioma solo deja los directos que llevan todas las etiquetas elegidas, también con «Cargar más».',
+        'Directos limitados a algunos países (como el fútbol americano de Prime Video): el mensaje lo dice claramente en lugar de «ninguna fuente responde», con un botón «Abrir en Twitch» por si tu país está permitido.',
+      ],
+      ru: [
+        'Топ трансляций: фильтр по тегам, как в категории. Поле «Тег» рядом с языком оставляет только трансляции со всеми выбранными тегами, в том числе после «Загрузить ещё».',
+        'Трансляции, доступные только в некоторых странах (например, футбол Prime Video): сообщение теперь говорит об этом прямо, а не «ни один источник не отвечает», и есть кнопка «Открыть на Twitch», если ваша страна в их числе.',
+      ],
+      'zh-Hant': [
+        '熱門直播：可依標籤篩選，就像在分類中一樣。語言旁的「標籤」欄位只保留帶有所有選定標籤的直播，「載入更多」時也一樣。',
+        '僅限部分國家的直播（例如 Prime Video 的美式足球）：訊息會直接說明，而不是「沒有來源回應」，並提供「在 Twitch 開啟」按鈕，以防你的國家在允許之列。',
+      ],
     },
   },
   {
     version: '2026.12.11',
     items: {
-      it: ['Pause pubblicitarie: la diretta continua in 360p. Quando Twitch inserisce una pausa pubblicitaria, il lettore passa al flusso di anteprima di Twitch, quasi sempre senza pubblicità, poi torna alla tua qualità alla fine (Impostazioni → Lettore, attivo di default).'],
-      fr: ['Pauses pub : le direct continue en 360p. Quand Twitch met une pause pub, le lecteur passe sur le flux d’aperçu de Twitch, presque toujours sans pub, puis revient dans ta qualité à la fin (Réglages → Lecteur, activé par défaut).'],
-      en: ['Ad breaks: the live keeps going in 360p. When Twitch puts an ad break into the live, the player switches to Twitch’s preview stream, which almost never has ads, then comes back to your quality when it’s over (Settings → Player, on by default).'],
-      es: ['Pausas publicitarias: el directo sigue en 360p. Cuando Twitch mete una pausa publicitaria, el reproductor pasa al flujo de vista previa de Twitch, casi siempre sin anuncios, y vuelve a tu calidad al terminar (Ajustes → Reproductor, activado por defecto).'],
-      ru: ['Рекламные паузы: трансляция продолжается в 360p. Когда Twitch вставляет рекламную паузу, плеер переключается на поток предпросмотра Twitch, почти всегда без рекламы, а после паузы возвращается к вашему качеству (Настройки → Плеер, включено по умолчанию).'],
-      'zh-Hant': ['廣告時段：直播以 360p 繼續播放。當 Twitch 插入廣告時段時，播放器會切換到 Twitch 的預覽串流（幾乎沒有廣告），結束後再回到你的畫質（設定 → 播放器，預設開啟）。'],
+      it: [
+        'Pause pubblicitarie: la diretta continua in 360p. Quando Twitch inserisce una pausa pubblicitaria, il lettore passa al flusso di anteprima di Twitch, quasi sempre senza pubblicità, poi torna alla tua qualità alla fine (Impostazioni → Lettore, attivo di default).',
+      ],
+      fr: [
+        'Pauses pub : le direct continue en 360p. Quand Twitch met une pause pub, le lecteur passe sur le flux d’aperçu de Twitch, presque toujours sans pub, puis revient dans ta qualité à la fin (Réglages → Lecteur, activé par défaut).',
+      ],
+      en: [
+        'Ad breaks: the live keeps going in 360p. When Twitch puts an ad break into the live, the player switches to Twitch’s preview stream, which almost never has ads, then comes back to your quality when it’s over (Settings → Player, on by default).',
+      ],
+      es: [
+        'Pausas publicitarias: el directo sigue en 360p. Cuando Twitch mete una pausa publicitaria, el reproductor pasa al flujo de vista previa de Twitch, casi siempre sin anuncios, y vuelve a tu calidad al terminar (Ajustes → Reproductor, activado por defecto).',
+      ],
+      ru: [
+        'Рекламные паузы: трансляция продолжается в 360p. Когда Twitch вставляет рекламную паузу, плеер переключается на поток предпросмотра Twitch, почти всегда без рекламы, а после паузы возвращается к вашему качеству (Настройки → Плеер, включено по умолчанию).',
+      ],
+      'zh-Hant': [
+        '廣告時段：直播以 360p 繼續播放。當 Twitch 插入廣告時段時，播放器會切換到 Twitch 的預覽串流（幾乎沒有廣告），結束後再回到你的畫質（設定 → 播放器，預設開啟）。',
+      ],
     },
   },
   {
     version: '2026.12.08e',
     items: {
-      it: ['Colonna dei canali seguiti: fissa un canale direttamente dalla colonna a sinistra. La puntina appare al passaggio del mouse, al posto degli spettatori, e i canali fissati hanno una piccola puntina sulla foto.'],
-      fr: ['Colonne des chaînes suivies : épingle une chaîne directement depuis la colonne de gauche. L’épingle apparaît au survol, à la place des spectateurs, et les chaînes épinglées gardent un petit repère sur leur photo.'],
-      en: ['Followed channels column: pin a channel right from the left column. The pin shows on hover, in place of the viewers, and pinned channels keep a small pin on their picture.'],
-      es: ['Columna de canales seguidos: fija un canal directamente desde la columna de la izquierda. La chincheta aparece al pasar el ratón, en lugar de los espectadores, y los canales fijados conservan una pequeña chincheta en su foto.'],
-      ru: ['Колонка отслеживаемых каналов: закрепляйте канал прямо в левой колонке. Булавка появляется при наведении вместо числа зрителей, а у закреплённых каналов на аватаре остаётся маленькая булавка.'],
+      it: [
+        'Colonna dei canali seguiti: fissa un canale direttamente dalla colonna a sinistra. La puntina appare al passaggio del mouse, al posto degli spettatori, e i canali fissati hanno una piccola puntina sulla foto.',
+      ],
+      fr: [
+        'Colonne des chaînes suivies : épingle une chaîne directement depuis la colonne de gauche. L’épingle apparaît au survol, à la place des spectateurs, et les chaînes épinglées gardent un petit repère sur leur photo.',
+      ],
+      en: [
+        'Followed channels column: pin a channel right from the left column. The pin shows on hover, in place of the viewers, and pinned channels keep a small pin on their picture.',
+      ],
+      es: [
+        'Columna de canales seguidos: fija un canal directamente desde la columna de la izquierda. La chincheta aparece al pasar el ratón, en lugar de los espectadores, y los canales fijados conservan una pequeña chincheta en su foto.',
+      ],
+      ru: [
+        'Колонка отслеживаемых каналов: закрепляйте канал прямо в левой колонке. Булавка появляется при наведении вместо числа зрителей, а у закреплённых каналов на аватаре остаётся маленькая булавка.',
+      ],
       'zh-Hant': ['追隨中的頻道側欄：直接在左側欄釘選頻道。滑鼠移上去時，圖釘會出現在觀眾數的位置，已釘選的頻道頭像上會保留一個小圖釘。'],
     },
   },
   {
     version: '2026.12.08d',
     items: {
-      it: ['Riepilogo Twitch: quando esce quello nuovo, a dicembre, una scheda nella home te lo dice, e «Vedi il mio riepilogo» lo apre (con l’estensione 0.7.0).'],
-      fr: ['Rétrospective Twitch : quand la nouvelle sort, en décembre, une carte de l’accueil te le dit, et « Voir ma rétrospective » l’ouvre (avec l’extension 0.7.0).'],
-      en: ['Twitch Recap: when your new recap comes out each December, a card on Home tells you, and “See my recap” opens it (with extension 0.7.0).'],
-      es: ['Resumen de Twitch: cuando sale el nuevo, en diciembre, una tarjeta en el inicio te lo dice, y «Ver mi resumen» lo abre (con la extensión 0.7.0).'],
-      ru: ['Итоги года Twitch: когда выходят новые, в декабре, карточка на главной сообщает об этом, а «Посмотреть итоги» открывает их (с расширением 0.7.0).'],
+      it: [
+        'Riepilogo Twitch: quando esce quello nuovo, a dicembre, una scheda nella home te lo dice, e «Vedi il mio riepilogo» lo apre (con l’estensione 0.7.0).',
+      ],
+      fr: [
+        'Rétrospective Twitch : quand la nouvelle sort, en décembre, une carte de l’accueil te le dit, et « Voir ma rétrospective » l’ouvre (avec l’extension 0.7.0).',
+      ],
+      en: [
+        'Twitch Recap: when your new recap comes out each December, a card on Home tells you, and “See my recap” opens it (with extension 0.7.0).',
+      ],
+      es: [
+        'Resumen de Twitch: cuando sale el nuevo, en diciembre, una tarjeta en el inicio te lo dice, y «Ver mi resumen» lo abre (con la extensión 0.7.0).',
+      ],
+      ru: [
+        'Итоги года Twitch: когда выходят новые, в декабре, карточка на главной сообщает об этом, а «Посмотреть итоги» открывает их (с расширением 0.7.0).',
+      ],
       'zh-Hant': ['Twitch 年度回顧：每年十二月新的回顧推出時，首頁會有一張卡片通知你，點「查看我的回顧」即可打開（需要擴充功能 0.7.0）。'],
     },
   },
   {
     version: '2026.12.08c',
     items: {
-      it: ['Riepilogo Twitch (Impostazioni → TwitchUnblock Connect, con l’estensione 0.7.0): il tuo anno su Twitch — ore guardate, i canali che hai guardato di più con le loro ore, categorie, emote, messaggi, abbonamenti regalati — e quello da streamer se fai live. Anche gli anni precedenti, e il nuovo arriva da solo ogni dicembre.'],
-      fr: ['Rétrospective Twitch (Réglages → TwitchUnblock Connect, avec l’extension 0.7.0) : ton année sur Twitch — heures regardées, tes chaînes les plus regardées avec leurs heures, catégories, emotes, messages, subs offerts — et celle de streamer si tu streames. Les années d’avant aussi, et la nouvelle arrive toute seule chaque décembre.'],
-      en: ['Twitch Recap (Settings → TwitchUnblock Connect, with extension 0.7.0): your year on Twitch — hours watched, your most watched channels with their hours, categories, emotes, chat messages, gifted subs — and your streamer recap if you stream. Past years too, and the new one shows up on its own each December.'],
-      es: ['Resumen de Twitch (Ajustes → TwitchUnblock Connect, con la extensión 0.7.0): tu año en Twitch — horas vistas, tus canales más vistos con sus horas, categorías, emotes, mensajes, suscripciones regaladas — y tu resumen de streamer si haces directos. También los años anteriores, y el nuevo llega solo cada diciembre.'],
-      ru: ['Итоги года Twitch (Настройки → TwitchUnblock Connect, с расширением 0.7.0): ваш год на Twitch — часы просмотра, самые просматриваемые каналы с их часами, категории, смайлы, сообщения, подаренные подписки — и итоги стримера, если вы ведёте трансляции. Прошлые годы тоже, а новый появляется сам каждый декабрь.'],
-      'zh-Hant': ['Twitch 年度回顧（設定 → TwitchUnblock Connect，需要擴充功能 0.7.0）：你在 Twitch 的這一年——觀看時數、最常看的頻道與各自的時數、分類、表情符號、聊天訊息、贈送的訂閱——如果你有直播，還有實況主回顧。也能看往年的回顧，每年十二月新的一年會自動出現。'],
+      it: [
+        'Riepilogo Twitch (Impostazioni → Unblock Connect, con l’estensione 0.7.0): il tuo anno su Twitch — ore guardate, i canali che hai guardato di più con le loro ore, categorie, emote, messaggi, abbonamenti regalati — e quello da streamer se fai live. Anche gli anni precedenti, e il nuovo arriva da solo ogni dicembre.',
+      ],
+      fr: [
+        'Rétrospective Twitch (Réglages → Unblock Connect, avec l’extension 0.7.0) : ton année sur Twitch — heures regardées, tes chaînes les plus regardées avec leurs heures, catégories, emotes, messages, subs offerts — et celle de streamer si tu streames. Les années d’avant aussi, et la nouvelle arrive toute seule chaque décembre.',
+      ],
+      en: [
+        'Twitch Recap (Settings → Unblock Connect, with extension 0.7.0): your year on Twitch — hours watched, your most watched channels with their hours, categories, emotes, chat messages, gifted subs — and your streamer recap if you stream. Past years too, and the new one shows up on its own each December.',
+      ],
+      es: [
+        'Resumen de Twitch (Ajustes → Unblock Connect, con la extensión 0.7.0): tu año en Twitch — horas vistas, tus canales más vistos con sus horas, categorías, emotes, mensajes, suscripciones regaladas — y tu resumen de streamer si haces directos. También los años anteriores, y el nuevo llega solo cada diciembre.',
+      ],
+      ru: [
+        'Итоги года Twitch (Настройки → Unblock Connect, с расширением 0.7.0): ваш год на Twitch — часы просмотра, самые просматриваемые каналы с их часами, категории, смайлы, сообщения, подаренные подписки — и итоги стримера, если вы ведёте трансляции. Прошлые годы тоже, а новый появляется сам каждый декабрь.',
+      ],
+      'zh-Hant': [
+        'Twitch 年度回顧（設定 → Unblock Connect，需要擴充功能 0.7.0）：你在 Twitch 的這一年——觀看時數、最常看的頻道與各自的時數、分類、表情符號、聊天訊息、贈送的訂閱——如果你有直播，還有實況主回顧。也能看往年的回顧，每年十二月新的一年會自動出現。',
+      ],
     },
   },
   {
     version: '2026.12.08b',
     items: {
-      it: ['Le mie segnalazioni: nuovo stato «In fase di test»: la correzione o la novità è già nella versione di test, non ancora in quella normale. «In corso» vuol dire sempre che ci stiamo lavorando.'],
-      fr: ['Mes signalements : nouvel état « En test » : le correctif ou la nouveauté est déjà dans la version de test, pas encore dans la version normale. « En cours » veut toujours dire que nous y travaillons.'],
-      en: ['My reports: new “In test build” status: the fix or feature is already in the test version, not yet in the regular one. “In progress” still means we’re working on it.'],
-      es: ['Mis reportes: nuevo estado «En pruebas»: la corrección o la novedad ya está en la versión de prueba, todavía no en la normal. «En curso» sigue queriendo decir que estamos trabajando en ello.'],
-      ru: ['Мои обращения: новый статус «В тестовой версии»: исправление или новая функция уже есть в тестовой версии, но ещё не в обычной. «В работе» по-прежнему значит, что мы над этим работаем.'],
+      it: [
+        'Le mie segnalazioni: nuovo stato «In fase di test»: la correzione o la novità è già nella versione di test, non ancora in quella normale. «In corso» vuol dire sempre che ci stiamo lavorando.',
+      ],
+      fr: [
+        'Mes signalements : nouvel état « En test » : le correctif ou la nouveauté est déjà dans la version de test, pas encore dans la version normale. « En cours » veut toujours dire que nous y travaillons.',
+      ],
+      en: [
+        'My reports: new “In test build” status: the fix or feature is already in the test version, not yet in the regular one. “In progress” still means we’re working on it.',
+      ],
+      es: [
+        'Mis reportes: nuevo estado «En pruebas»: la corrección o la novedad ya está en la versión de prueba, todavía no en la normal. «En curso» sigue queriendo decir que estamos trabajando en ello.',
+      ],
+      ru: [
+        'Мои обращения: новый статус «В тестовой версии»: исправление или новая функция уже есть в тестовой версии, но ещё не в обычной. «В работе» по-прежнему значит, что мы над этим работаем.',
+      ],
       'zh-Hant': ['我的回報：新增「已在測試版」狀態：修正或新功能已在測試版中，尚未進入正式版。「處理中」仍表示我們正在處理。'],
     },
   },
@@ -556,19 +1044,19 @@ export const CHANGELOG = [
     version: '2026.12.02a',
     items: {
       it: [
-        'Il mio proxy: con l’estensione TwitchUnblock Connect 0.6.0, la diretta può passare dai tuoi proxy HTTP (fino a cinque, impostati nella finestra dell’estensione), come nelle app. Prendono posto nell’ordine delle fonti (Impostazioni → Lettore).',
+        'Il mio proxy: con l’estensione Unblock Connect 0.6.0, la diretta può passare dai tuoi proxy HTTP (fino a cinque, impostati nella finestra dell’estensione), come nelle app. Prendono posto nell’ordine delle fonti (Impostazioni → Lettore).',
       ],
       fr: [
-        'Mon proxy : avec l’extension TwitchUnblock Connect 0.6.0, le direct peut passer par tes proxys HTTP (jusqu’à cinq, réglés dans la fenêtre de l’extension), comme dans les apps. Ils prennent place dans l’ordre des sources (Réglages → Lecteur).',
+        'Mon proxy : avec l’extension Unblock Connect 0.6.0, le direct peut passer par tes proxys HTTP (jusqu’à cinq, réglés dans la fenêtre de l’extension), comme dans les apps. Ils prennent place dans l’ordre des sources (Réglages → Lecteur).',
       ],
       en: [
-        'My proxy: with the TwitchUnblock Connect extension 0.6.0, lives can go through your own HTTP proxies (up to five, set in the extension’s window), like in the apps. They take a place in the source order (Settings → Player).',
+        'My proxy: with the Unblock Connect extension 0.6.0, lives can go through your own HTTP proxies (up to five, set in the extension’s window), like in the apps. They take a place in the source order (Settings → Player).',
       ],
       es: [
-        'Mi proxy: con la extensión TwitchUnblock Connect 0.6.0, el directo puede pasar por tus proxies HTTP (hasta cinco, configurados en la ventana de la extensión), como en las apps. Ocupan un lugar en el orden de las fuentes (Ajustes → Reproductor).',
+        'Mi proxy: con la extensión Unblock Connect 0.6.0, el directo puede pasar por tus proxies HTTP (hasta cinco, configurados en la ventana de la extensión), como en las apps. Ocupan un lugar en el orden de las fuentes (Ajustes → Reproductor).',
       ],
       ru: [
-        'Мой прокси: с расширением TwitchUnblock Connect 0.6.0 трансляция может идти через ваши HTTP-прокси (до пяти, настраиваются в окне расширения), как в приложениях. Они занимают место в порядке источников (Настройки → Плеер).',
+        'Мой прокси: с расширением Unblock Connect 0.6.0 трансляция может идти через ваши HTTP-прокси (до пяти, настраиваются в окне расширения), как в приложениях. Они занимают место в порядке источников (Настройки → Плеер).',
       ],
     },
   },
@@ -581,15 +1069,11 @@ export const CHANGELOG = [
       fr: [
         'Lecteur : jusqu’à cinq « Ma source » (Réglages → Lecteur, « Ajouter une source »), chacune à sa place dans l’ordre des sources.',
       ],
-      en: [
-        'Player: up to five “My source” entries (Settings → Player, “Add a source”), each at its own place in the source order.',
-      ],
+      en: ['Player: up to five “My source” entries (Settings → Player, “Add a source”), each at its own place in the source order.'],
       es: [
         'Reproductor: hasta cinco «Mi fuente» (Ajustes → Reproductor, «Añadir una fuente»), cada una en su lugar en el orden de las fuentes.',
       ],
-      ru: [
-        'Плеер: до пяти «Мой источник» (Настройки → Плеер, «Добавить источник»), каждый на своём месте в порядке источников.',
-      ],
+      ru: ['Плеер: до пяти «Мой источник» (Настройки → Плеер, «Добавить источник»), каждый на своём месте в порядке источников.'],
     },
   },
   {
@@ -601,15 +1085,11 @@ export const CHANGELOG = [
       fr: [
         'Annonces : elles peuvent maintenant afficher les boutons « Signaler un bug » et « Proposer une idée », qui ouvrent directement le formulaire de signalement.',
       ],
-      en: [
-        'Announcements: they can now show “Report a bug” and “Suggest an idea” buttons, which open the report form directly.',
-      ],
+      en: ['Announcements: they can now show “Report a bug” and “Suggest an idea” buttons, which open the report form directly.'],
       es: [
         'Anuncios: ahora pueden mostrar los botones «Informar de un error» y «Proponer una idea», que abren directamente el formulario de reporte.',
       ],
-      ru: [
-        'Объявления: теперь в них могут быть кнопки «Сообщить об ошибке» и «Предложить идею», которые сразу открывают форму отправки.',
-      ],
+      ru: ['Объявления: теперь в них могут быть кнопки «Сообщить об ошибке» и «Предложить идею», которые сразу открывают форму отправки.'],
     },
   },
   {
@@ -701,19 +1181,19 @@ export const CHANGELOG = [
     version: '2026.11.29e',
     items: {
       it: [
-        'Testi: durata delle fasce del programma nella tua lingua, il testo sulla condivisione dell’utilizzo dice anche che vengono contate le pause pubblicitarie viste, l’aiuto delle pause e delle sorgenti cita l’estensione TwitchUnblock Connect per guardare senza pubblicità con il tuo abbonamento, e una copia rifiutata del registro errori viene segnalata come tale.',
+        'Testi: durata delle fasce del programma nella tua lingua, il testo sulla condivisione dell’utilizzo dice anche che vengono contate le pause pubblicitarie viste, l’aiuto delle pause e delle sorgenti cita l’estensione Unblock Connect per guardare senza pubblicità con il tuo abbonamento, e una copia rifiutata del registro errori viene segnalata come tale.',
       ],
       fr: [
-        'Textes : durée des créneaux du planning dans ta langue, texte du partage d’utilisation qui dit aussi que les pauses pub vues sont comptées, aide des pauses pub et des sources qui parle de l’extension TwitchUnblock Connect pour regarder sans pub avec ton abonnement, et copie refusée du journal des erreurs dite comme telle.',
+        'Textes : durée des créneaux du planning dans ta langue, texte du partage d’utilisation qui dit aussi que les pauses pub vues sont comptées, aide des pauses pub et des sources qui parle de l’extension Unblock Connect pour regarder sans pub avec ton abonnement, et copie refusée du journal des erreurs dite comme telle.',
       ],
       en: [
-        'Texts: schedule slot lengths in your language, the usage sharing text now says ad breaks seen are counted too, the ad break and sources help mentions the TwitchUnblock Connect extension to watch ad-free with your subscription, and a refused copy of the error log is reported as such.',
+        'Texts: schedule slot lengths in your language, the usage sharing text now says ad breaks seen are counted too, the ad break and sources help mentions the Unblock Connect extension to watch ad-free with your subscription, and a refused copy of the error log is reported as such.',
       ],
       es: [
-        'Textos: duración de las franjas del calendario en tu idioma, el texto sobre compartir el uso indica también que se cuentan las pausas publicitarias vistas, la ayuda de las pausas y de las fuentes menciona la extensión TwitchUnblock Connect para ver sin anuncios con tu suscripción, y una copia rechazada del registro de errores se indica como tal.',
+        'Textos: duración de las franjas del calendario en tu idioma, el texto sobre compartir el uso indica también que se cuentan las pausas publicitarias vistas, la ayuda de las pausas y de las fuentes menciona la extensión Unblock Connect para ver sin anuncios con tu suscripción, y una copia rechazada del registro de errores se indica como tal.',
       ],
       ru: [
-        'Тексты: длительность слотов расписания на вашем языке, текст об отправке статистики теперь говорит, что учитываются и увиденные рекламные паузы, справка о паузах и источниках упоминает расширение TwitchUnblock Connect для просмотра без рекламы по подписке, а отказ в копировании журнала ошибок сообщается как есть.',
+        'Тексты: длительность слотов расписания на вашем языке, текст об отправке статистики теперь говорит, что учитываются и увиденные рекламные паузы, справка о паузах и источниках упоминает расширение Unblock Connect для просмотра без рекламы по подписке, а отказ в копировании журнала ошибок сообщается как есть.',
       ],
     },
   },
@@ -916,19 +1396,19 @@ export const CHANGELOG = [
     version: '2026.11.24b',
     items: {
       it: [
-        'Identità in chat, con l’estensione TwitchUnblock Connect 0.5.0: scegli il badge mostrato accanto al tuo nome in chat, quello globale (Prime Gaming, Turbo, un evento…) e quello del canale che stai guardando (abbonamento, bits…). Cambia anche su Twitch. In Impostazioni → Chat o Impostazioni → TwitchUnblock Connect.',
+        'Identità in chat, con l’estensione Unblock Connect 0.5.0: scegli il badge mostrato accanto al tuo nome in chat, quello globale (Prime Gaming, Turbo, un evento…) e quello del canale che stai guardando (abbonamento, bits…). Cambia anche su Twitch. In Impostazioni → Chat o Impostazioni → Unblock Connect.',
       ],
       fr: [
-        'Identité dans le chat, avec l’extension TwitchUnblock Connect 0.5.0 : choisis le badge montré à côté de ton nom dans le chat, le global (Prime Gaming, Turbo, un événement…) et celui de la chaîne que tu regardes (abonnement, bits…). Ça change aussi sur Twitch. Dans Réglages → Chat ou Réglages → TwitchUnblock Connect.',
+        'Identité dans le chat, avec l’extension Unblock Connect 0.5.0 : choisis le badge montré à côté de ton nom dans le chat, le global (Prime Gaming, Turbo, un événement…) et celui de la chaîne que tu regardes (abonnement, bits…). Ça change aussi sur Twitch. Dans Réglages → Chat ou Réglages → Unblock Connect.',
       ],
       en: [
-        'Chat identity, with the TwitchUnblock Connect extension 0.5.0: pick the badge shown next to your name in chat, the global one (Prime Gaming, Turbo, an event…) and the one for the channel you’re watching (subscription, bits…). It changes on Twitch too. In Settings → Chat or Settings → TwitchUnblock Connect.',
+        'Chat identity, with the Unblock Connect extension 0.5.0: pick the badge shown next to your name in chat, the global one (Prime Gaming, Turbo, an event…) and the one for the channel you’re watching (subscription, bits…). It changes on Twitch too. In Settings → Chat or Settings → Unblock Connect.',
       ],
       es: [
-        'Identidad en el chat, con la extensión TwitchUnblock Connect 0.5.0: elige la insignia que aparece junto a tu nombre en el chat, la global (Prime Gaming, Turbo, un evento…) y la del canal que estás viendo (suscripción, bits…). También cambia en Twitch. En Ajustes → Chat o Ajustes → TwitchUnblock Connect.',
+        'Identidad en el chat, con la extensión Unblock Connect 0.5.0: elige la insignia que aparece junto a tu nombre en el chat, la global (Prime Gaming, Turbo, un evento…) y la del canal que estás viendo (suscripción, bits…). También cambia en Twitch. En Ajustes → Chat o Ajustes → Unblock Connect.',
       ],
       ru: [
-        'Личность в чате с расширением TwitchUnblock Connect 0.5.0: выберите значок рядом с вашим именем в чате — глобальный (Prime Gaming, Turbo, событие…) и значок канала, который вы смотрите (подписка, битсы…). На Twitch он тоже меняется. В Настройки → Чат или Настройки → TwitchUnblock Connect.',
+        'Личность в чате с расширением Unblock Connect 0.5.0: выберите значок рядом с вашим именем в чате — глобальный (Prime Gaming, Turbo, событие…) и значок канала, который вы смотрите (подписка, битсы…). На Twitch он тоже меняется. В Настройки → Чат или Настройки → Unblock Connect.',
       ],
     },
   },
@@ -988,27 +1468,27 @@ export const CHANGELOG = [
       it: [
         'Il sito si trasferisce: ora è su twitchunblock-web.pages.dev. Il vecchio hosting l’ha messo in pausa dopo il superamento della sua quota gratuita mensile. Aggiungi il nuovo indirizzo ai preferiti.',
         'Le impostazioni e la cronologia salvate nel browser restano legate al vecchio indirizzo: accedi di nuovo con il tuo account Twitch per ritrovare ciò che era salvato sul tuo account, e riattiva le notifiche delle dirette se le usavi.',
-        'TwitchUnblock Connect 0.4.2: l’estensione funziona sul nuovo indirizzo. Aggiornala (Firefox lo fa da solo quando Mozilla approva la versione; su Chrome, Edge o Brave, installa la nuova versione da GitHub).',
+        'Unblock Connect 0.4.2: l’estensione funziona sul nuovo indirizzo. Aggiornala (Firefox lo fa da solo quando Mozilla approva la versione; su Chrome, Edge o Brave, installa la nuova versione da GitHub).',
       ],
       fr: [
         'Le site déménage : il est maintenant sur twitchunblock-web.pages.dev. L’ancien hébergeur l’a mis en pause après le dépassement de son quota gratuit du mois. Ajoute la nouvelle adresse à tes favoris.',
         'Les réglages et l’historique gardés dans le navigateur restent attachés à l’ancienne adresse : reconnecte-toi avec ton compte Twitch pour retrouver ce qui était sauvegardé sur ton compte, et réactive les notifications des lives si tu t’en servais.',
-        'TwitchUnblock Connect 0.4.2 : l’extension marche sur la nouvelle adresse. Mets-la à jour (Firefox le fait tout seul une fois la version validée par Mozilla ; sur Chrome, Edge ou Brave, installe la nouvelle version depuis GitHub).',
+        'Unblock Connect 0.4.2 : l’extension marche sur la nouvelle adresse. Mets-la à jour (Firefox le fait tout seul une fois la version validée par Mozilla ; sur Chrome, Edge ou Brave, installe la nouvelle version depuis GitHub).',
       ],
       en: [
         'The website moved: it’s now at twitchunblock-web.pages.dev. Its old host paused it after it went over its free monthly quota. Bookmark the new address.',
         'Settings and history saved in the browser stay with the old address: log in with your Twitch account again to get back what was saved to your account, and turn live notifications back on if you used them.',
-        'TwitchUnblock Connect 0.4.2: the extension works on the new address. Update it (Firefox does it on its own once Mozilla approves the version; on Chrome, Edge or Brave, install the new version from GitHub).',
+        'Unblock Connect 0.4.2: the extension works on the new address. Update it (Firefox does it on its own once Mozilla approves the version; on Chrome, Edge or Brave, install the new version from GitHub).',
       ],
       es: [
         'El sitio se muda: ahora está en twitchunblock-web.pages.dev. Su antiguo alojamiento lo pausó tras superar su cuota gratuita del mes. Guarda la nueva dirección en tus favoritos.',
         'Los ajustes y el historial guardados en el navegador se quedan en la dirección antigua: vuelve a iniciar sesión con tu cuenta de Twitch para recuperar lo que estaba guardado en tu cuenta, y vuelve a activar las notificaciones de directos si las usabas.',
-        'TwitchUnblock Connect 0.4.2: la extensión funciona en la nueva dirección. Actualízala (Firefox lo hace solo cuando Mozilla aprueba la versión; en Chrome, Edge o Brave, instala la nueva versión desde GitHub).',
+        'Unblock Connect 0.4.2: la extensión funciona en la nueva dirección. Actualízala (Firefox lo hace solo cuando Mozilla aprueba la versión; en Chrome, Edge o Brave, instala la nueva versión desde GitHub).',
       ],
       ru: [
         'Сайт переехал: теперь он на twitchunblock-web.pages.dev. Прежний хостинг приостановил его после превышения бесплатного месячного лимита. Добавьте новый адрес в закладки.',
         'Настройки и история, сохранённые в браузере, остались на старом адресе: войдите снова через аккаунт Twitch, чтобы вернуть то, что было сохранено в аккаунте, и заново включите уведомления о трансляциях, если пользовались ими.',
-        'TwitchUnblock Connect 0.4.2: расширение работает на новом адресе. Обновите его (Firefox сделает это сам, когда Mozilla одобрит версию; в Chrome, Edge или Brave установите новую версию с GitHub).',
+        'Unblock Connect 0.4.2: расширение работает на новом адресе. Обновите его (Firefox сделает это сам, когда Mozilla одобрит версию; в Chrome, Edge или Brave установите новую версию с GitHub).',
       ],
     },
   },
@@ -1017,31 +1497,31 @@ export const CHANGELOG = [
     items: {
       it: [
         'Tag nascosti: in Impostazioni → Nascosti, scrivi i tag delle dirette che non vuoi più vedere (ad esempio «vtuber»), separati da virgole. Anche l’occhio barrato di una scheda propone i suoi tag. Quelle dirette spariscono dalle dirette più seguite e dalle categorie, come un canale nascosto.',
-        'Ritardo del canale: quando uno streamer ritarda la propria diretta (contro lo stream sniping), il sito lo dice una volta, poi nel menu della qualità, così non lo si scambia per un ritardo di TwitchUnblock.',
+        'Ritardo del canale: quando uno streamer ritarda la propria diretta (contro lo stream sniping), il sito lo dice una volta, poi nel menu della qualità, così non lo si scambia per un ritardo di Unblock.',
         'Menu della qualità: alcuni canali hanno solo la qualità Sorgente, perché Twitch non li transcodifica. Ora il menu lo spiega. E se il tuo blocker o il tuo filtro DNS blocca i relay del sito (liste «DNS dinamico»), il sito lo dice, con gli indirizzi da consentire.',
         'App per TV LG: più account Twitch, con «Passa a…» nelle Impostazioni per cambiare con un clic. Una sessione web di un account diverso da quello della TV viene rifiutata, come nell’app per iPhone.',
       ],
       fr: [
         'Tags masqués : dans Réglages → Masqués, écris les tags dont tu ne veux plus voir les lives (par exemple « vtuber »), séparés par des virgules. L’œil barré d’une carte propose aussi ses tags. Ces lives sortent du top et des catégories, comme une chaîne masquée.',
-        'Délai de la chaîne : quand un streamer retarde lui-même sa diffusion (contre le « stream sniping »), le site le dit une fois, puis dans le menu de qualité, pour qu’on ne le prenne pas pour un retard de TwitchUnblock.',
+        'Délai de la chaîne : quand un streamer retarde lui-même sa diffusion (contre le « stream sniping »), le site le dit une fois, puis dans le menu de qualité, pour qu’on ne le prenne pas pour un retard de Unblock.',
         'Menu de qualité : certaines chaînes n’ont que la qualité Source, parce que Twitch ne les transcode pas. Le menu l’explique maintenant. Et si ton bloqueur ou ton filtre DNS bloque les relais du site (listes « DNS dynamique »), le site le dit, avec les adresses à autoriser.',
         'App TV LG : plusieurs comptes Twitch, avec « Passer à… » dans les Réglages pour changer en un clic. Une session web d’un autre compte que celui de la TV est refusée, comme dans l’app iPhone.',
       ],
       en: [
         'Hidden tags: in Settings → Hidden, type the tags whose streams you don’t want to see (“vtuber”, for example), separated by commas. A card’s crossed-out eye offers its tags too. Those streams leave Top and categories, like a hidden channel.',
-        'Channel delay: when a streamer delays their own stream (against stream sniping), the site says so once, then in the quality menu, so it isn’t mistaken for lag from TwitchUnblock.',
+        'Channel delay: when a streamer delays their own stream (against stream sniping), the site says so once, then in the quality menu, so it isn’t mistaken for lag from Unblock.',
         'Quality menu: some channels only have the Source quality, because Twitch doesn’t transcode them. The menu now explains it. And if your blocker or DNS filter blocks the site’s relays (“dynamic DNS” lists), the site says so, with the addresses to allow.',
         'LG TV app: several Twitch accounts, with “Switch to…” in Settings to change in one click. A web session from another account than the TV’s is refused, like in the iPhone app.',
       ],
       es: [
         'Etiquetas ocultas: en Ajustes → Ocultos, escribe las etiquetas cuyos directos no quieres ver (por ejemplo «vtuber»), separadas por comas. El ojo tachado de una tarjeta también ofrece sus etiquetas. Esos directos salen del top y de las categorías, como un canal oculto.',
-        'Retraso del canal: cuando un streamer retrasa su propia emisión (contra el stream sniping), el sitio lo dice una vez y luego en el menú de calidad, para que no se confunda con un retraso de TwitchUnblock.',
+        'Retraso del canal: cuando un streamer retrasa su propia emisión (contra el stream sniping), el sitio lo dice una vez y luego en el menú de calidad, para que no se confunda con un retraso de Unblock.',
         'Menú de calidad: algunos canales solo tienen la calidad Source, porque Twitch no los transcodifica. Ahora el menú lo explica. Y si tu bloqueador o tu filtro DNS bloquea los relés del sitio (listas de «DNS dinámico»), el sitio lo dice, con las direcciones que hay que permitir.',
         'App de TV LG: varias cuentas de Twitch, con «Cambiar a…» en los Ajustes para cambiar con un clic. Se rechaza una sesión web de otra cuenta distinta de la del televisor, como en la app de iPhone.',
       ],
       ru: [
         'Скрытые теги: в Настройки → Скрытое впишите теги, трансляции с которыми вы не хотите видеть (например «vtuber»), через запятую. Перечёркнутый глаз на карточке тоже предлагает её теги. Такие трансляции пропадают из топа и категорий, как скрытый канал.',
-        'Задержка канала: когда стример сам задерживает свою трансляцию (против стрим-снайпинга), сайт говорит об этом один раз, а потом в меню качества, чтобы её не принимали за задержку TwitchUnblock.',
+        'Задержка канала: когда стример сам задерживает свою трансляцию (против стрим-снайпинга), сайт говорит об этом один раз, а потом в меню качества, чтобы её не принимали за задержку Unblock.',
         'Меню качества: у некоторых каналов есть только качество «Источник», потому что Twitch их не транскодирует. Теперь меню это объясняет. А если ваш блокировщик или DNS-фильтр блокирует ретрансляторы сайта (списки «динамический DNS»), сайт об этом скажет и покажет адреса, которые нужно разрешить.',
         'Приложение для ТВ LG: несколько аккаунтов Twitch и «Переключиться на…» в настройках, чтобы сменить аккаунт одним нажатием. Веб-сессия другого аккаунта, не того, что на ТВ, отклоняется, как в приложении для iPhone.',
       ],
@@ -1096,7 +1576,7 @@ export const CHANGELOG = [
     version: '2026.11.18b',
     items: {
       it: [
-        'VOD: quando il relay video del sito è saturato, il video passa solo su un altro server. Il riproduttore misura ogni segmento: se due successive prendono più tempo a caricare che a vedere, il resto passa attraverso il relay di Sofia, dallo stesso punto e senza ricaricare (avviso «Rele lento: video da un altro server» ). Le VOD che aprirai nel giro di mezz\'ora andranno direttamente da lui. Le trasmissioni non cambiano. Lo stesso vale per l\'app per le TV LG.',
+        "VOD: quando il relay video del sito è saturato, il video passa solo su un altro server. Il riproduttore misura ogni segmento: se due successive prendono più tempo a caricare che a vedere, il resto passa attraverso il relay di Sofia, dallo stesso punto e senza ricaricare (avviso «Rele lento: video da un altro server» ). Le VOD che aprirai nel giro di mezz'ora andranno direttamente da lui. Le trasmissioni non cambiano. Lo stesso vale per l'app per le TV LG.",
       ],
       fr: [
         'VODs : quand le relais vidéo du site est saturé, la vidéo passe d’elle-même par un autre serveur. Le lecteur mesure chaque segment : deux de suite plus longs à charger qu’à regarder, et la suite passe par le relais de Sofia, au même endroit et sans recharger (avis « Relais lent : vidéo par un autre serveur »). Les VODs lancées dans la demi-heure qui suit partent directement par lui. Les directs ne sont pas concernés. Pareil dans l’app pour TV LG.',
@@ -1116,16 +1596,16 @@ export const CHANGELOG = [
     version: '2026.11.18a',
     items: {
       it: [
-        'Modo TV: il sito è gestito con il comando nei televisori LG (webOS): le frecce passano da un elemento all\'altro, OK scegliere, Backturn o chiudere. Testi e pulsanti sono più grandi, e il lettore segue anche le frecce (sinistra / destra: 10 s indietro o avanti, OK: pausa, sopra / giù: la barra con la qualità e il chat). Una prima app per televisori LG (modo sviluppatore o TV con root) apre il sito in questa modalità; altrove, aggiunge ?tv=1 all\'indirizzo.',
-        'Fonti di diretta: i proxy pubblici (Luminous, PerfProd, nadeko) vengono ritirati, lasciavano passare centinaia di annunci al giorno. Nuova fonte di prova, «Bulgaria» : un relay di TwitchUnblock a Sofia prende il live dalla Bulgaria, dove Twitch potrebbe servire meno annunci; se non risponde, Twitch ufficiale prende il relay. Un ordine di fonti memorizzato con i proxy ritorna all\'ordine di default.',
-        'Chat: nuova impostazione «Oscurare gli abbonamenti regalati» (disattivato per impostazione predefinita, Impostazioni → Chat). Toglie le linee «X regalò un abbonamento a Y», che inondano il chat quando qualcuno dona un lotto; il messaggio del lotto rimane. Segui il tuo account nell\'app iPhone.',
-        'Riproduttore: in schermo completo e in modalità teatrale, il nome del canale, il suo gioco e il titolo del live vengono visualizzati sopra l\'immagine con i controlli, come su twitch.tv (dove l\'informazione sotto il riproduttore non viene più visualizzata). I cambiamenti di titolo sono seguiti durante la trasmissione diretta; anche i VOD e i clip li hanno.',
-        'Chat in schermo intero: in un angolo (Aggiusta → Chat → «Chat in schermo intero» : sopra o giù), la sua altezza si regola ora come la sua larghezza, trascinando il suo bordo verso il basso o verso l\'alto; doppio clic: metà dello schermo. Si ferma sempre sopra i controlli del riproduttore.',
+        "Modo TV: il sito è gestito con il comando nei televisori LG (webOS): le frecce passano da un elemento all'altro, OK scegliere, Backturn o chiudere. Testi e pulsanti sono più grandi, e il lettore segue anche le frecce (sinistra / destra: 10 s indietro o avanti, OK: pausa, sopra / giù: la barra con la qualità e il chat). Una prima app per televisori LG (modo sviluppatore o TV con root) apre il sito in questa modalità; altrove, aggiunge ?tv=1 all'indirizzo.",
+        "Fonti di diretta: i proxy pubblici (Luminous, PerfProd, nadeko) vengono ritirati, lasciavano passare centinaia di annunci al giorno. Nuova fonte di prova, «Bulgaria» : un relay di Unblock a Sofia prende il live dalla Bulgaria, dove Twitch potrebbe servire meno annunci; se non risponde, Twitch ufficiale prende il relay. Un ordine di fonti memorizzato con i proxy ritorna all'ordine di default.",
+        "Chat: nuova impostazione «Oscurare gli abbonamenti regalati» (disattivato per impostazione predefinita, Impostazioni → Chat). Toglie le linee «X regalò un abbonamento a Y», che inondano il chat quando qualcuno dona un lotto; il messaggio del lotto rimane. Segui il tuo account nell'app iPhone.",
+        "Riproduttore: in schermo completo e in modalità teatrale, il nome del canale, il suo gioco e il titolo del live vengono visualizzati sopra l'immagine con i controlli, come su twitch.tv (dove l'informazione sotto il riproduttore non viene più visualizzata). I cambiamenti di titolo sono seguiti durante la trasmissione diretta; anche i VOD e i clip li hanno.",
+        "Chat in schermo intero: in un angolo (Aggiusta → Chat → «Chat in schermo intero» : sopra o giù), la sua altezza si regola ora come la sua larghezza, trascinando il suo bordo verso il basso o verso l'alto; doppio clic: metà dello schermo. Si ferma sempre sopra i controlli del riproduttore.",
         'VOD di un canale: nuovo filtro per gioco accanto alla ricerca ( «Tutti i giochi» di default). Mostra i giochi giocati sui VOD, capitoli inclusi: un VOD che ha iniziato su «Just Chatting» e passato a un gioco che conta per entrambi. Si applica ai VOD caricati; «Cargar más» porta i più antichi.',
       ],
       fr: [
         'Mode TV : le site se pilote à la télécommande sur les TV LG (webOS) : les flèches passent d’un élément à l’autre, OK choisit, Retour revient ou ferme. Textes et boutons sont plus grands, et le lecteur suit aussi les flèches (gauche / droite : 10 s en arrière ou en avant, OK : pause, haut / bas : la barre avec la qualité et le chat). Une première app pour TV LG (mode développeur ou TV rootée) ouvre le site dans ce mode ; ailleurs, ajoute ?tv=1 à l’adresse.',
-        'Sources du direct : les proxys publics (Luminous, PerfProd, nadeko) sont retirés, ils laissaient passer des centaines de pubs par jour. Nouvelle source en test, « Bulgarie » : un relais TwitchUnblock à Sofia prend le direct depuis la Bulgarie, où Twitch sert peut-être moins de pubs ; si elle ne répond pas, Twitch officiel prend le relais. Un ordre de sources enregistré avec les proxys revient à l’ordre par défaut.',
+        'Sources du direct : les proxys publics (Luminous, PerfProd, nadeko) sont retirés, ils laissaient passer des centaines de pubs par jour. Nouvelle source en test, « Bulgarie » : un relais Unblock à Sofia prend le direct depuis la Bulgarie, où Twitch sert peut-être moins de pubs ; si elle ne répond pas, Twitch officiel prend le relais. Un ordre de sources enregistré avec les proxys revient à l’ordre par défaut.',
         'Chat : nouveau réglage « Masquer les subs offerts » (coupé par défaut, Réglages → Chat). Il retire les lignes « X a offert un sub à Y », qui inondent le chat quand quelqu’un en offre en lot ; le message du lot reste. Il suit ton compte sur l’app iPhone.',
         'Lecteur : en plein écran et en mode théâtre, le nom de la chaîne, son jeu et le titre du direct s’affichent en haut de l’image avec les commandes, comme sur twitch.tv (là où les infos sous le lecteur ne se voient plus). Ils suivent les changements de titre pendant le direct ; les VODs et les clips les ont aussi.',
         'Chat en plein écran : posé dans un coin (Réglages → Chat → « Chat en plein écran » : en haut ou en bas), sa hauteur se règle maintenant comme sa largeur, en glissant son bord du bas ou du haut ; double-clic : la moitié de l’écran. Il s’arrête toujours au-dessus des commandes du lecteur.',
@@ -1133,7 +1613,7 @@ export const CHANGELOG = [
       ],
       en: [
         'TV mode: the site works with a remote on LG TVs (webOS): the arrows move from one item to the next, OK picks, Back goes back or closes. Text and buttons are bigger, and the player follows the arrows too (left / right: 10 s back or forward, OK: pause, up / down: the bar with quality and chat). A first LG TV app (Developer Mode or rooted TV) opens the site in this mode; elsewhere, add ?tv=1 to the address.',
-        'Live sources: the public proxies (Luminous, PerfProd, nadeko) are gone — they let hundreds of ads a day through. New test source, “Bulgaria”: a TwitchUnblock relay in Sofia fetches the stream from Bulgaria, where Twitch may serve fewer ads; when it doesn’t answer, official Twitch takes over. A source order saved with the proxies goes back to the default one.',
+        'Live sources: the public proxies (Luminous, PerfProd, nadeko) are gone — they let hundreds of ads a day through. New test source, “Bulgaria”: a Unblock relay in Sofia fetches the stream from Bulgaria, where Twitch may serve fewer ads; when it doesn’t answer, official Twitch takes over. A source order saved with the proxies goes back to the default one.',
         'Chat: new “Hide gifted subs” setting (off by default, Settings → Chat). It removes the “X gifted a sub to Y” lines that flood the chat when someone gifts a batch; the batch message stays. It follows your account in the iPhone app.',
         'Player: in fullscreen and theatre mode, the channel name, its game and the stream title show at the top of the picture with the controls, like on twitch.tv (where the info under the player is out of sight). They follow title changes during the live; VODs and clips have them too.',
         'Chat in fullscreen: in a corner (Settings → Chat → “Chat in fullscreen”: top or bottom), its height can now be set like its width, by dragging its bottom or top edge; double-click: half the screen. It always stops above the player controls.',
@@ -1141,7 +1621,7 @@ export const CHANGELOG = [
       ],
       es: [
         'Modo TV: el sitio se maneja con el mando en los televisores LG (webOS): las flechas pasan de un elemento a otro, OK elige, Atrás vuelve o cierra. Textos y botones son más grandes, y el reproductor también sigue las flechas (izquierda / derecha: 10 s atrás o adelante, OK: pausa, arriba / abajo: la barra con la calidad y el chat). Una primera app para televisores LG (modo desarrollador o TV con root) abre el sitio en este modo; en otro lugar, añade ?tv=1 a la dirección.',
-        'Fuentes del directo: se retiran los proxys públicos (Luminous, PerfProd, nadeko), dejaban pasar cientos de anuncios al día. Nueva fuente en prueba, «Bulgaria»: un relé de TwitchUnblock en Sofía toma el directo desde Bulgaria, donde Twitch quizá sirva menos anuncios; si no responde, Twitch oficial toma el relevo. Un orden de fuentes guardado con los proxys vuelve al orden por defecto.',
+        'Fuentes del directo: se retiran los proxys públicos (Luminous, PerfProd, nadeko), dejaban pasar cientos de anuncios al día. Nueva fuente en prueba, «Bulgaria»: un relé de Unblock en Sofía toma el directo desde Bulgaria, donde Twitch quizá sirva menos anuncios; si no responde, Twitch oficial toma el relevo. Un orden de fuentes guardado con los proxys vuelve al orden por defecto.',
         'Chat: nuevo ajuste «Ocultar suscripciones regaladas» (desactivado por defecto, Ajustes → Chat). Quita las líneas «X regaló una suscripción a Y», que inundan el chat cuando alguien regala un lote; el mensaje del lote se queda. Sigue a tu cuenta en la app de iPhone.',
         'Reproductor: en pantalla completa y en modo teatro, el nombre del canal, su juego y el título del directo aparecen arriba de la imagen con los controles, como en twitch.tv (donde la información bajo el reproductor ya no se ve). Siguen los cambios de título durante el directo; los VODs y los clips también los tienen.',
         'Chat en pantalla completa: en una esquina (Ajustes → Chat → «Chat en pantalla completa»: arriba o abajo), su altura ahora se ajusta como su anchura, arrastrando su borde de abajo o de arriba; doble clic: la mitad de la pantalla. Siempre se detiene por encima de los controles del reproductor.',
@@ -1149,7 +1629,7 @@ export const CHANGELOG = [
       ],
       ru: [
         'Режим ТВ: сайтом можно управлять пультом на телевизорах LG (webOS): стрелки переходят от элемента к элементу, OK выбирает, «Назад» возвращает или закрывает. Текст и кнопки крупнее, а плеер тоже слушается стрелок (влево / вправо: на 10 с назад или вперёд, OK: пауза, вверх / вниз: панель с качеством и чатом). Первое приложение для телевизоров LG (режим разработчика или ТВ с root) открывает сайт в этом режиме; в другом месте добавьте ?tv=1 к адресу.',
-        'Источники трансляций: публичные прокси (Luminous, PerfProd, nadeko) убраны — они пропускали сотни реклам в день. Новый тестовый источник «Болгария»: ретранслятор TwitchUnblock в Софии получает трансляцию из Болгарии, где Twitch, возможно, показывает меньше рекламы; если он не отвечает, его заменяет официальный Twitch. Сохранённый порядок источников с прокси возвращается к порядку по умолчанию.',
+        'Источники трансляций: публичные прокси (Luminous, PerfProd, nadeko) убраны — они пропускали сотни реклам в день. Новый тестовый источник «Болгария»: ретранслятор Unblock в Софии получает трансляцию из Болгарии, где Twitch, возможно, показывает меньше рекламы; если он не отвечает, его заменяет официальный Twitch. Сохранённый порядок источников с прокси возвращается к порядку по умолчанию.',
         'Чат: новая настройка «Скрывать подаренные подписки» (выключена по умолчанию, Настройки → Чат). Она убирает строки «X подарил подписку Y», которые заполняют чат, когда кто-то дарит пачку; сообщение о пачке остаётся. Настройка следует за вашим аккаунтом в приложении для iPhone.',
         'Плеер: в полноэкранном режиме и в режиме кинотеатра название канала, его игра и название трансляции показываются вверху изображения вместе с элементами управления, как на twitch.tv (там, где информация под плеером не видна). Они обновляются, если название меняется во время трансляции; у VOD и клипов они тоже есть.',
         'Чат в полноэкранном режиме: в углу (Настройки → Чат → «Чат в полноэкранном режиме»: сверху или снизу) теперь можно менять и его высоту, как ширину, потянув за нижний или верхний край; двойной щелчок — половина экрана. Он всегда заканчивается над элементами управления плеера.',
@@ -1161,7 +1641,7 @@ export const CHANGELOG = [
     version: '2026.11.15a',
     items: {
       it: [
-        'VOD senza suono: alcuni canali registrano solo un tracciato audio vuoto nei loro VOD, muti dall\'inizio alla fine, anche su twitch.tv. Il riproduttore lo rileva pochi secondi dopo aver iniziato e lo indica sopra il video ( «Questo VOD non ha suono su Twitch» ), invece di far credere che sia un fallimento.',
+        "VOD senza suono: alcuni canali registrano solo un tracciato audio vuoto nei loro VOD, muti dall'inizio alla fine, anche su twitch.tv. Il riproduttore lo rileva pochi secondi dopo aver iniziato e lo indica sopra il video ( «Questo VOD non ha suono su Twitch» ), invece di far credere che sia un fallimento.",
       ],
       fr: [
         'VOD sans son : certaines chaînes n’enregistrent qu’une piste audio vide dans leurs VODs, muettes d’un bout à l’autre, sur twitch.tv aussi. Le lecteur s’en rend compte quelques secondes après le départ et le dit en haut de la vidéo (« Cette VOD n’a pas de son chez Twitch »), au lieu de laisser croire à une panne.',
@@ -1226,9 +1706,7 @@ export const CHANGELOG = [
       fr: [
         'Chat en plein écran : glisse son bord pour le rendre plus large ou plus étroit (double-clic : largeur par défaut). La largeur est gardée.',
       ],
-      en: [
-        'Chat in fullscreen: drag its edge to make it wider or narrower (double-click: default width). The width is remembered.',
-      ],
+      en: ['Chat in fullscreen: drag its edge to make it wider or narrower (double-click: default width). The width is remembered.'],
       es: [
         'Chat en pantalla completa: arrastra su borde para hacerlo más ancho o más estrecho (doble clic: anchura por defecto). La anchura se guarda.',
       ],
@@ -1261,19 +1739,19 @@ export const CHANGELOG = [
     version: '2026.11.04a',
     items: {
       it: [
-        'Emoti preferiti: «Aggregare emoti preferiti» nella scheda di un emote (cliccare, fare clic a destra o premere lungo) e una scheda Favoriti all\'inizio del selettore, sincronizzata con l\'app iPhone.',
+        "Emoti preferiti: «Aggregare emoti preferiti» nella scheda di un emote (cliccare, fare clic a destra o premere lungo) e una scheda Favoriti all'inizio del selettore, sincronizzata con l'app iPhone.",
         'Il lettore ha un compressore audio nel menu ⚙, simile a quello di FrankerFaceZ. Attenua i picchi di volume e amplifica le parti più basse. La funzione è disponibile sui dispositivi diversi da iPhone e iPad.',
         'Scaricare un VOD: scegli i capitoli per rimanere solo con un gioco o una parte del live.',
-        'La scheda del browser mostra il canale che stai guardando ( «xQc - TwitchUnblock» ).',
+        'La scheda del browser mostra il canale che stai guardando ( «xQc - Unblock» ).',
         'Categorie: il nome della categoria non si ripete più sotto ogni diretta.',
-        '→ Impostazioni generali: «Senza Twitch» nasconde tutto ciò che invita ad accedere (senza effetto con l\'avvio della sesión).',
+        "→ Impostazioni generali: «Senza Twitch» nasconde tutto ciò che invita ad accedere (senza effetto con l'avvio della sesión).",
         'Categorie successive: viene ripreso il suo pubblico (Twitch ha rifiutato la richiesta che la richiedeva).',
       ],
       fr: [
         'Emotes favorites : « Ajouter aux favoris » dans la fiche d’une emote (clic, clic droit ou appui long), et un onglet Favoris en tête du sélecteur — synchronisés avec l’app iPhone.',
         'Lecteur : un compresseur audio dans le menu ⚙ (comme celui de FrankerFaceZ) lisse les pics de son et remonte les passages calmes. Pas sur iPhone ni iPad.',
         'Télécharger une VOD : choix des chapitres, pour ne garder qu’un jeu ou une partie du live.',
-        'L’onglet du navigateur affiche la chaîne regardée (« xQc - TwitchUnblock »).',
+        'L’onglet du navigateur affiche la chaîne regardée (« xQc - Unblock »).',
         'Catégories : le nom de la catégorie ne se répète plus sous chaque live.',
         'Réglages → Général : « Sans compte Twitch » masque tout ce qui invite à se connecter (sans effet une fois connecté).',
         'Catégories suivies : leur audience s’affiche de nouveau (Twitch refusait la requête qui la demandait).',
@@ -1282,7 +1760,7 @@ export const CHANGELOG = [
         'Favorite emotes: “Add to favorites” in an emote’s card (click, right-click or long-press), and a Favorites tab at the top of the emote picker — synced with the iPhone app.',
         'Player: an audio compressor in the ⚙ menu (like FrankerFaceZ’s) evens out loud peaks and brings up quiet parts. Not on iPhone or iPad.',
         'Downloading a VOD: pick chapters, to keep just one game or part of the stream.',
-        'The browser tab shows the channel you’re watching (“xQc - TwitchUnblock”).',
+        'The browser tab shows the channel you’re watching (“xQc - Unblock”).',
         'Categories: the category name no longer repeats under every live.',
         'Settings → General: “No Twitch account” hides everything that asks you to log in (no effect once logged in).',
         'Followed categories: their viewer counts show again (Twitch was refusing the request that asked for them).',
@@ -1291,7 +1769,7 @@ export const CHANGELOG = [
         'Emotes favoritos: «Añadir a favoritos» en la ficha de un emote (clic, clic derecho o pulsación larga) y una pestaña Favoritos al principio del selector, sincronizados con la app de iPhone.',
         'Reproductor: un compresor de audio en el menú ⚙ (como el de FrankerFaceZ) suaviza los picos de volumen y sube las partes bajas. No en iPhone ni iPad.',
         'Descargar un VOD: elige capítulos para quedarte solo con un juego o una parte del directo.',
-        'La pestaña del navegador muestra el canal que estás viendo («xQc - TwitchUnblock»).',
+        'La pestaña del navegador muestra el canal que estás viendo («xQc - Unblock»).',
         'Categorías: el nombre de la categoría ya no se repite bajo cada directo.',
         'Ajustes → General: «Sin cuenta de Twitch» oculta todo lo que invita a iniciar sesión (sin efecto con la sesión iniciada).',
         'Categorías seguidas: vuelve a mostrarse su audiencia (Twitch rechazaba la petición que la pedía).',
@@ -1300,7 +1778,7 @@ export const CHANGELOG = [
         'Избранные эмоуты: «Добавить в избранное» в карточке эмоута (клик, правый клик или долгое нажатие) и вкладка «Избранное» первой в выборе эмоутов — синхронизируется с приложением для iPhone.',
         'Плеер: компрессор звука в меню ⚙ (как в FrankerFaceZ) сглаживает громкие пики и поднимает тихие места. Не на iPhone и iPad.',
         'Скачивание VOD: выбор глав, чтобы сохранить только одну игру или часть трансляции.',
-        'Вкладка браузера показывает канал, который вы смотрите («xQc - TwitchUnblock»).',
+        'Вкладка браузера показывает канал, который вы смотрите («xQc - Unblock»).',
         'Категории: название категории больше не повторяется под каждой трансляцией.',
         'Настройки → Общие: «Без аккаунта Twitch» скрывает всё, что предлагает войти (не действует, пока вы вошли).',
         'Отслеживаемые категории: снова показывается число зрителей (Twitch отклонял запрос, который его получал).',
@@ -1336,7 +1814,7 @@ export const CHANGELOG = [
     version: '2026.11.01h',
     items: {
       it: [
-        'Riproduttore: quando i server video di Twitch non rispondono in questo browser e il video passa attraverso il relay, un avviso spiega cosa li blocca e come lasciarli passare: in Firefox, lo scudo della protezione migliorata; in Brave, i Shields; se no, l\'eccezione nel bloccatore di annunci. Il menu di qualità dà lo stesso consiglio.',
+        "Riproduttore: quando i server video di Twitch non rispondono in questo browser e il video passa attraverso il relay, un avviso spiega cosa li blocca e come lasciarli passare: in Firefox, lo scudo della protezione migliorata; in Brave, i Shields; se no, l'eccezione nel bloccatore di annunci. Il menu di qualità dà lo stesso consiglio.",
       ],
       fr: [
         'Lecteur : quand les serveurs vidéo de Twitch ne répondent pas dans ce navigateur et que la vidéo passe par le relais, un avis dit ce qui bloque d’habitude et comment les laisser passer — sur Firefox, le bouclier de la protection renforcée ; sur Brave, les Shields ; sinon, l’exception dans le bloqueur de pubs. Le menu de qualité donne le même conseil.',
@@ -1376,23 +1854,23 @@ export const CHANGELOG = [
     version: '2026.11.01f',
     items: {
       it: [
-        'TwitchUnblock Connect 0.4.1: con l\'apertura di twitch.tv su TwitchUnblock attivato, le casse, le scommesse, i voti, i premi e i drop sono riattivati; la scheda Twitch che l\'estensione ha bisogno per il suo token è stata inviata anche sul sito.',
-        'Riproduttore: quando il canale emette al di sopra di 1080p ma il sito non lo offre, il menu di qualità mostra quel 1440p in grigio, come twitch.tv, con il motivo «Qualità superiori» disattivato, estensione assente o disaggiornata, un codice HEVC o AV1 che il browser non decodifica (accelerazione hardware), il relay, l\'estensione rispondendo tardi · e un pulsante per il corretto aggiustamento.',
+        "Unblock Connect 0.4.1: con l'apertura di twitch.tv su Unblock attivato, le casse, le scommesse, i voti, i premi e i drop sono riattivati; la scheda Twitch che l'estensione ha bisogno per il suo token è stata inviata anche sul sito.",
+        "Riproduttore: quando il canale emette al di sopra di 1080p ma il sito non lo offre, il menu di qualità mostra quel 1440p in grigio, come twitch.tv, con il motivo «Qualità superiori» disattivato, estensione assente o disaggiornata, un codice HEVC o AV1 che il browser non decodifica (accelerazione hardware), il relay, l'estensione rispondendo tardi · e un pulsante per il corretto aggiustamento.",
       ],
       fr: [
-        'TwitchUnblock Connect 0.4.1 : avec « Ouvrir twitch.tv sur TwitchUnblock » allumé, les coffres, paris, votes, récompenses et drops remarchent — l’onglet Twitch dont l’extension a besoin pour son jeton partait lui aussi sur le site.',
+        'Unblock Connect 0.4.1 : avec « Ouvrir twitch.tv sur Unblock » allumé, les coffres, paris, votes, récompenses et drops remarchent — l’onglet Twitch dont l’extension a besoin pour son jeton partait lui aussi sur le site.',
         'Lecteur : quand la chaîne diffuse au-dessus de 1080p mais que le site ne le propose pas, le menu de qualité montre ce 1440p grisé, comme twitch.tv, avec la raison — réglage « Qualités supérieures » coupé, extension absente ou à mettre à jour, codec HEVC ou AV1 que le navigateur ne décode pas (accélération matérielle), relais, extension trop lente — et un bouton vers le bon réglage.',
       ],
       en: [
-        'TwitchUnblock Connect 0.4.1: with “Open twitch.tv on TwitchUnblock” on, chests, bets, votes, rewards and drops work again — the Twitch tab the extension needs for its token was sent to the site too.',
+        'Unblock Connect 0.4.1: with “Open twitch.tv on Unblock” on, chests, bets, votes, rewards and drops work again — the Twitch tab the extension needs for its token was sent to the site too.',
         'Player: when the channel streams above 1080p but the site doesn’t offer it, the quality menu shows that 1440p greyed out, like twitch.tv, with the reason — “Higher qualities” off, extension missing or outdated, an HEVC or AV1 codec the browser doesn’t decode (hardware acceleration), the relay, the extension answering too late — and a button to the right setting.',
       ],
       es: [
-        'TwitchUnblock Connect 0.4.1: con «Abrir twitch.tv en TwitchUnblock» activado, los cofres, apuestas, votos, recompensas y drops vuelven a funcionar; la pestaña de Twitch que la extensión necesita para su token también se enviaba al sitio.',
+        'Unblock Connect 0.4.1: con «Abrir twitch.tv en Unblock» activado, los cofres, apuestas, votos, recompensas y drops vuelven a funcionar; la pestaña de Twitch que la extensión necesita para su token también se enviaba al sitio.',
         'Reproductor: cuando el canal emite por encima de 1080p pero el sitio no lo ofrece, el menú de calidad muestra ese 1440p en gris, como twitch.tv, con el motivo —«Calidades superiores» desactivado, extensión ausente o desactualizada, un códec HEVC o AV1 que el navegador no decodifica (aceleración por hardware), el relé, la extensión respondiendo tarde— y un botón al ajuste correcto.',
       ],
       ru: [
-        'TwitchUnblock Connect 0.4.1: при включённом «Открывать twitch.tv в TwitchUnblock» сундуки, ставки, голосования, награды и дропсы снова работают — вкладка Twitch, нужная расширению для его токена, тоже уходила на сайт.',
+        'Unblock Connect 0.4.1: при включённом «Открывать twitch.tv в Unblock» сундуки, ставки, голосования, награды и дропсы снова работают — вкладка Twitch, нужная расширению для его токена, тоже уходила на сайт.',
         'Плеер: если канал вещает выше 1080p, а сайт этого не предлагает, меню качества показывает этот 1440p серым, как twitch.tv, с причиной — выключено «Повышенное качество», нет расширения или оно устарело, кодек HEVC или AV1, который браузер не декодирует (аппаратное ускорение), ретранслятор, расширение ответило слишком поздно — и кнопкой к нужной настройке.',
       ],
     },
@@ -1400,21 +1878,11 @@ export const CHANGELOG = [
   {
     version: '2026.11.01e',
     items: {
-      it: [
-        'Buttone Discord nella barra superiore, accanto a «Erro o idea?» : non è più necessario cercare alla fine della pagina.',
-      ],
-      fr: [
-        'Bouton Discord dans la barre du haut, à côté de « Bug ou idée ? » : plus besoin de le chercher en bas de page.',
-      ],
-      en: [
-        'A Discord button in the top bar, next to “Bug or idea?”: no need to look for it at the bottom of the page.',
-      ],
-      es: [
-        'Botón de Discord en la barra superior, junto a «¿Error o idea?»: ya no hace falta buscarlo al final de la página.',
-      ],
-      ru: [
-        'Кнопка Discord в верхней панели, рядом с «Ошибка или идея?»: больше не нужно искать её внизу страницы.',
-      ],
+      it: ['Buttone Discord nella barra superiore, accanto a «Erro o idea?» : non è più necessario cercare alla fine della pagina.'],
+      fr: ['Bouton Discord dans la barre du haut, à côté de « Bug ou idée ? » : plus besoin de le chercher en bas de page.'],
+      en: ['A Discord button in the top bar, next to “Bug or idea?”: no need to look for it at the bottom of the page.'],
+      es: ['Botón de Discord en la barra superior, junto a «¿Error o idea?»: ya no hace falta buscarlo al final de la página.'],
+      ru: ['Кнопка Discord в верхней панели, рядом с «Ошибка или идея?»: больше не нужно искать её внизу страницы.'],
     },
   },
   {
@@ -1423,7 +1891,7 @@ export const CHANGELOG = [
       it: [
         'Impostazioni ordinate in pagine: un menu (General, Appearance, Player, Chat, Notifiche, Connect, Copy, Advanced Settings, About), e le impostazioni del chat raggruppate in Visualizzazione, Messaggi filtrati e Comportamento.',
         'Aggiustare mentre si vede un live: pulsante «sopra il lettore, e» Aggiustamenti di chat «o» Tutti gli aggiustamenti «nel menu» della barra del lettore, anche in schermo completo, senza uscire dal live.',
-        'Chat in schermo intero: «upper» e «down» occupano ora la metà dell\'altezza; il chat si fermava a tutta l\'altezza e tappeva i pulsanti da sotto a destra.',
+        "Chat in schermo intero: «upper» e «down» occupano ora la metà dell'altezza; il chat si fermava a tutta l'altezza e tappeva i pulsanti da sotto a destra.",
       ],
       fr: [
         'Réglages rangés par pages : un menu (Général, Apparence, Lecteur, Chat, Notifications, Connect, Sauvegarde, Réglages experts, À propos), et les réglages du chat regroupés en Affichage, Messages filtrés et Comportement.',
@@ -1456,7 +1924,7 @@ export const CHANGELOG = [
     version: '2026.11.01c',
     items: {
       it: [
-        'Ritornare in diretta, come con Twitch Turbo: quando Twitch registra il VOD, la barra del lettore copre l\'intera emissione. Scivola a sinistra (o -10 s oltre quello che guarda il diretto) per rivedere un momento, e poi «Ritorna al diretto».',
+        "Ritornare in diretta, come con Twitch Turbo: quando Twitch registra il VOD, la barra del lettore copre l'intera emissione. Scivola a sinistra (o -10 s oltre quello che guarda il diretto) per rivedere un momento, e poi «Ritorna al diretto».",
       ],
       fr: [
         'Revenir en arrière dans un direct, comme avec Twitch Turbo : quand Twitch enregistre la VOD, la barre du lecteur couvre toute la diffusion. Glisse vers la gauche (ou −10 s au-delà de ce que garde le direct) pour revoir un moment, puis « Revenir au direct ».',
@@ -1482,37 +1950,37 @@ export const CHANGELOG = [
         'Full screen: il chat può andare a sinistra o a destra, a tutta altezza o in un angolo (Aggiusta → Chat → Chat in full screen), come nelle app di iPhone e Apple TV. I controlli del riproduttore si allontanano dalla sua parte.',
         '«Direct in list» (miniatura a sinistra, come su Twitch) ora si applica anche alle categorie.',
         'Con «Canali recenti» disattivati, i canali aperti non vengono più salvati in questo browser. Con «Continuare a vedere» disattivato anche, non rimane nulla del file storico qui. La copia del tuo conto li conserva per i tuoi altri dispositivi.',
-        'Estensione TwitchUnblock Connect 0.4.0: nuova opzione «Aperire twitch.tv su TwitchUnblock», disattivata per impostazione predefinita. Le pagine di canale, VOD, clip e categoria di twitch.tv si aprono qui.',
+        'Estensione Unblock Connect 0.4.0: nuova opzione «Aperire twitch.tv su Unblock», disattivata per impostazione predefinita. Le pagine di canale, VOD, clip e categoria di twitch.tv si aprono qui.',
       ],
       fr: [
         'Plein écran : le chat se place à gauche ou à droite, sur toute la hauteur ou dans un coin (Réglages → Chat → Chat en plein écran), comme dans les apps iPhone et Apple TV. Les commandes du lecteur s’écartent de son côté.',
         '« Lives en liste » (miniature à gauche, comme sur Twitch) vaut aussi dans les catégories.',
         '« Chaînes récentes » coupé : les chaînes ouvertes ne sont plus gardées sur ce navigateur. Avec « Reprendre les VODs » coupé aussi, plus rien de l’historique n’y reste. La sauvegarde de ton compte les garde pour tes autres appareils.',
-        'Extension TwitchUnblock Connect 0.4.0 : nouvelle option « Ouvrir twitch.tv sur TwitchUnblock », coupée d’office. Les pages de chaîne, de VOD, de clip et de catégorie de twitch.tv s’ouvrent alors ici.',
+        'Extension Unblock Connect 0.4.0 : nouvelle option « Ouvrir twitch.tv sur Unblock », coupée d’office. Les pages de chaîne, de VOD, de clip et de catégorie de twitch.tv s’ouvrent alors ici.',
       ],
       en: [
         'Fullscreen: the chat can sit left or right, full height or in a corner (Settings → Chat → Chat in fullscreen), like in the iPhone and Apple TV apps. The player controls move out of its way.',
         '“Streams as a list” (thumbnail on the left, like on Twitch) now also applies to categories.',
         'With “Recent channels” off, opened channels are no longer kept in this browser. With “Continue watching” off too, nothing of the history stays here. Your account’s backup keeps them for your other devices.',
-        'TwitchUnblock Connect extension 0.4.0: new option “Open twitch.tv on TwitchUnblock”, off by default. Channel, VOD, clip and category pages of twitch.tv then open here.',
+        'Unblock Connect extension 0.4.0: new option “Open twitch.tv on Unblock”, off by default. Channel, VOD, clip and category pages of twitch.tv then open here.',
       ],
       es: [
         'Pantalla completa: el chat puede ir a la izquierda o a la derecha, a toda altura o en una esquina (Ajustes → Chat → Chat en pantalla completa), como en las apps de iPhone y Apple TV. Los controles del reproductor se apartan de su lado.',
         '«Directos en lista» (miniatura a la izquierda, como en Twitch) ahora también se aplica a las categorías.',
         'Con «Canales recientes» desactivado, los canales abiertos ya no se guardan en este navegador. Con «Seguir viendo» desactivado también, no queda nada del historial aquí. La copia de tu cuenta los conserva para tus otros dispositivos.',
-        'Extensión TwitchUnblock Connect 0.4.0: nueva opción «Abrir twitch.tv en TwitchUnblock», desactivada por defecto. Las páginas de canal, VOD, clip y categoría de twitch.tv se abren entonces aquí.',
+        'Extensión Unblock Connect 0.4.0: nueva opción «Abrir twitch.tv en Unblock», desactivada por defecto. Las páginas de canal, VOD, clip y categoría de twitch.tv se abren entonces aquí.',
       ],
       ru: [
         'Полноэкранный режим: чат можно разместить слева или справа, на всю высоту или в углу (Настройки → Чат → Чат в полноэкранном режиме), как в приложениях для iPhone и Apple TV. Кнопки плеера сдвигаются в сторону от него.',
         '«Трансляции списком» (миниатюра слева, как на Twitch) теперь действует и в категориях.',
         'Если «Недавние каналы» выключены, открытые каналы больше не сохраняются в этом браузере. Если выключено и «Продолжить просмотр», здесь не остаётся ничего из истории. Резервная копия аккаунта сохраняет их для других устройств.',
-        'Расширение TwitchUnblock Connect 0.4.0: новая опция «Открывать twitch.tv в TwitchUnblock», по умолчанию выключена. Страницы каналов, VOD, клипов и категорий twitch.tv тогда открываются здесь.',
+        'Расширение Unblock Connect 0.4.0: новая опция «Открывать twitch.tv в Unblock», по умолчанию выключена. Страницы каналов, VOD, клипов и категорий twitch.tv тогда открываются здесь.',
       ],
       'zh-Hant': [
         '全螢幕：聊天室可以放在左側或右側，佔滿整個高度或放在角落（設定 → 聊天室 → 全螢幕聊天室），就像 iPhone 與 Apple TV App 一樣。播放器控制項會避開它。',
         '「直播以清單顯示」（縮圖在左，像 Twitch 一樣）現在也適用於分類。',
         '關閉「最近的頻道」後，開啟過的頻道不再保留在這個瀏覽器。若「繼續觀看」也關閉，這裡不會留下任何紀錄。帳號的備份仍會為你的其他裝置保留它們。',
-        'TwitchUnblock Connect 擴充功能 0.4.0：新增「在 TwitchUnblock 開啟 twitch.tv」選項，預設關閉。開啟後，twitch.tv 的頻道、VOD、剪輯與分類頁面會在這裡開啟。',
+        'Unblock Connect 擴充功能 0.4.0：新增「在 Unblock 開啟 twitch.tv」選項，預設關閉。開啟後，twitch.tv 的頻道、VOD、剪輯與分類頁面會在這裡開啟。',
       ],
     },
   },
@@ -1520,7 +1988,7 @@ export const CHANGELOG = [
     version: '2026.11.01a',
     items: {
       it: [
-        'Rapporti e idee: con l\'avvio della sessione, vengono firmati con il tuo account Twitch (marcato per impostazione predefinita, puoi toglierlo); se non, un soprannome opzionale. Così lo sviluppatore sa che sei tu da un messaggio all\'altro, e la tua scelta viene ricordata su questo dispositivo.',
+        "Rapporti e idee: con l'avvio della sessione, vengono firmati con il tuo account Twitch (marcato per impostazione predefinita, puoi toglierlo); se non, un soprannome opzionale. Così lo sviluppatore sa che sei tu da un messaggio all'altro, e la tua scelta viene ricordata su questo dispositivo.",
       ],
       fr: [
         'Signalements et idées : connecté, ils sont signés avec ton compte Twitch (case cochée d’office, décochable) ; sinon, un pseudo facultatif. Le développeur sait ainsi que c’est toi d’un message à l’autre, et le choix est retenu sur cet appareil.',
@@ -1543,28 +2011,28 @@ export const CHANGELOG = [
     version: '2026.10.30c',
     items: {
       it: [
-        'Notifiche dal vivo: l\'app dell\'iPhone lascia ntfy e ti porta al sito installato come app web. Il suo link apre i passaggi per aggiungerlo allo schermo iniziale e attivare le notifiche (o direttamente il interruttore se il tuo browser può già notificare).',
-        'App web su iPhone e iPad: Impostazioni → Notifiche → «Apertura nell\'app iPhone» apre le notifiche dal vivo nell\'app TwitchUnblock (o TU Test) invece del sito.',
+        "Notifiche dal vivo: l'app dell'iPhone lascia ntfy e ti porta al sito installato come app web. Il suo link apre i passaggi per aggiungerlo allo schermo iniziale e attivare le notifiche (o direttamente il interruttore se il tuo browser può già notificare).",
+        "App web su iPhone e iPad: Impostazioni → Notifiche → «Apertura nell'app iPhone» apre le notifiche dal vivo nell'app Unblock (o TU Test) invece del sito.",
       ],
       fr: [
         'Notifications de live : l’app iPhone laisse ntfy et renvoie vers le site installé en web app. Son lien ouvre les étapes pour l’ajouter à l’écran d’accueil et activer les notifications (ou directement l’interrupteur si ton navigateur sait déjà notifier).',
-        'Web app sur iPhone et iPad : Réglages → Notifications → « Ouvrir dans l’app iPhone » ouvre les notifications de live dans l’app TwitchUnblock (ou TU Test) plutôt que sur le site.',
+        'Web app sur iPhone et iPad : Réglages → Notifications → « Ouvrir dans l’app iPhone » ouvre les notifications de live dans l’app Unblock (ou TU Test) plutôt que sur le site.',
       ],
       en: [
         'Live notifications: the iPhone app drops ntfy and sends you to the website installed as a web app. Its link opens the steps to add it to your Home Screen and turn notifications on (or the switch right away if your browser can already notify).',
-        'Web app on iPhone and iPad: Settings → Notifications → “Open in the iPhone app” opens live notifications in the TwitchUnblock app (or TU Test) instead of the website.',
+        'Web app on iPhone and iPad: Settings → Notifications → “Open in the iPhone app” opens live notifications in the Unblock app (or TU Test) instead of the website.',
       ],
       es: [
         'Notificaciones de directos: la app de iPhone deja ntfy y te lleva al sitio instalado como app web. Su enlace abre los pasos para añadirlo a la pantalla de inicio y activar las notificaciones (o directamente el interruptor si tu navegador ya puede notificar).',
-        'App web en iPhone y iPad: Ajustes → Notificaciones → «Abrir en la app de iPhone» abre las notificaciones de directos en la app TwitchUnblock (o TU Test) en lugar del sitio.',
+        'App web en iPhone y iPad: Ajustes → Notificaciones → «Abrir en la app de iPhone» abre las notificaciones de directos en la app Unblock (o TU Test) en lugar del sitio.',
       ],
       ru: [
         'Уведомления о трансляциях: приложение для iPhone отказывается от ntfy и предлагает сайт, установленный как веб-приложение. Его ссылка открывает шаги, чтобы добавить сайт на экран «Домой» и включить уведомления (или сразу переключатель, если браузер уже умеет уведомлять).',
-        'Веб-приложение на iPhone и iPad: Настройки → Уведомления → «Открывать в приложении для iPhone» открывает уведомления о трансляциях в приложении TwitchUnblock (или TU Test), а не на сайте.',
+        'Веб-приложение на iPhone и iPad: Настройки → Уведомления → «Открывать в приложении для iPhone» открывает уведомления о трансляциях в приложении Unblock (или TU Test), а не на сайте.',
       ],
       'zh-Hant': [
         '直播通知：iPhone App 不再使用 ntfy，改為引導你使用安裝成網頁 App 的網站。它的連結會開啟加入主畫面並開啟通知的步驟（如果你的瀏覽器已能通知，則直接開啟開關）。',
-        'iPhone 與 iPad 上的網頁 App：設定 → 通知 →「在 iPhone App 中開啟」會在 TwitchUnblock App（或 TU Test）中開啟直播通知，而不是網站。',
+        'iPhone 與 iPad 上的網頁 App：設定 → 通知 →「在 iPhone App 中開啟」會在 Unblock App（或 TU Test）中開啟直播通知，而不是網站。',
       ],
     },
   },
@@ -1574,7 +2042,7 @@ export const CHANGELOG = [
       it: [
         'Le liste rimangono solo quando si scorre (Top, categorie, VOD e clip di un canale): non è più necessario premere «Carregar más».',
         'Top di live: un menù di lingua proprio accanto, come nelle categorie.',
-        'La mia fonte: l\'indirizzo del tuo proprio server luminous-ttv, in Impostazioni → Riproduttore, entra nell\'ordine delle fonti.',
+        "La mia fonte: l'indirizzo del tuo proprio server luminous-ttv, in Impostazioni → Riproduttore, entra nell'ordine delle fonti.",
         'Continuare a vedere disattivato: non rimane più nulla dei VOD in questo browser (posizioni e storico cancellato). Con un conto, tutto torna indietro se lo riattacchi.',
         'VOD: una qualità che il tuo browser non può riprodurre (HEVC o AV1, in Brave o Firefox per esempio) passa alla successiva, nello stesso momento, invece di interrompere la riproduzione.',
       ],
@@ -1619,23 +2087,21 @@ export const CHANGELOG = [
     version: '2026.10.30a',
     items: {
       it: [
-        'L\'estensione TwitchUnblock Connect è in Firefox Add-ons: in Firefox, installala da lì (Ajustes → TwitchUnblock Connect) e poi si aggiorna da sola.',
+        "L'estensione Unblock Connect è in Firefox Add-ons: in Firefox, installala da lì (Ajustes → Unblock Connect) e poi si aggiorna da sola.",
       ],
       fr: [
-        'L’extension TwitchUnblock Connect est sur Firefox Add-ons : sur Firefox, installe-la depuis là (Réglages → TwitchUnblock Connect), elle se met ensuite à jour toute seule.',
+        'L’extension Unblock Connect est sur Firefox Add-ons : sur Firefox, installe-la depuis là (Réglages → Unblock Connect), elle se met ensuite à jour toute seule.',
       ],
       en: [
-        'The TwitchUnblock Connect extension is on Firefox Add-ons: on Firefox, install it from there (Settings → TwitchUnblock Connect), and it then updates itself.',
+        'The Unblock Connect extension is on Firefox Add-ons: on Firefox, install it from there (Settings → Unblock Connect), and it then updates itself.',
       ],
       es: [
-        'La extensión TwitchUnblock Connect está en Firefox Add-ons: en Firefox, instálala desde allí (Ajustes → TwitchUnblock Connect) y después se actualiza sola.',
+        'La extensión Unblock Connect está en Firefox Add-ons: en Firefox, instálala desde allí (Ajustes → Unblock Connect) y después se actualiza sola.',
       ],
       ru: [
-        'Расширение TwitchUnblock Connect теперь в Firefox Add-ons: в Firefox устанавливайте его оттуда (Настройки → TwitchUnblock Connect), дальше оно обновляется само.',
+        'Расширение Unblock Connect теперь в Firefox Add-ons: в Firefox устанавливайте его оттуда (Настройки → Unblock Connect), дальше оно обновляется само.',
       ],
-      'zh-Hant': [
-        'TwitchUnblock Connect 擴充功能已上架 Firefox 附加元件：在 Firefox 上請從那裡安裝（設定 → TwitchUnblock Connect），之後會自動更新。',
-      ],
+      'zh-Hant': ['Unblock Connect 擴充功能已上架 Firefox 附加元件：在 Firefox 上請從那裡安裝（設定 → Unblock Connect），之後會自動更新。'],
     },
   },
   {
@@ -1643,42 +2109,42 @@ export const CHANGELOG = [
     items: {
       it: [
         'Estensione Connect 0.3.0: pulsante «Clip» durante una diretta (il clip viene creato con il tuo account, al momento in cui il lettore mostra), e il suo link da copiare.',
-        'La pagina «I miei Drop» mostra tutte le campagne del tuo account, in corso o in arrivo, con il pulsante «Riscatta». La trovi in Impostazioni → TwitchUnblock Connect oppure dal pulsante «Tutti i miei Drop» nella scheda dei Drop.',
-        'Con l\'estensione, i punti, le casse, i risultati delle scommesse e i drop arrivano in diretta invece di essere rivelati ogni minuto.',
-        'L\'estensione non richiede più l\'accesso ai tuoi occhiatelli.',
-        'Diretto: altre tre fonti da scegliere in Ajustamenti → Riproduttore (PerfProd Asia, Proxy d\'Albania 2, Luminous Europa 2); se non cambi nulla, ognuna viene testata subito dopo la sua vicina.',
+        'La pagina «I miei Drop» mostra tutte le campagne del tuo account, in corso o in arrivo, con il pulsante «Riscatta». La trovi in Impostazioni → Unblock Connect oppure dal pulsante «Tutti i miei Drop» nella scheda dei Drop.',
+        "Con l'estensione, i punti, le casse, i risultati delle scommesse e i drop arrivano in diretta invece di essere rivelati ogni minuto.",
+        "L'estensione non richiede più l'accesso ai tuoi occhiatelli.",
+        "Diretto: altre tre fonti da scegliere in Ajustamenti → Riproduttore (PerfProd Asia, Proxy d'Albania 2, Luminous Europa 2); se non cambi nulla, ognuna viene testata subito dopo la sua vicina.",
       ],
       fr: [
         'Extension Connect 0.3.0 : bouton « Clip » pendant un direct (le clip est créé avec ton compte, au moment que montre le lecteur), et son lien à copier.',
-        'Page « Mes drops » (Réglages → TwitchUnblock Connect, ou « Tous mes drops » dans la carte drops) : toutes les campagnes de ton compte, commencées ou à venir, avec « Réclamer ».',
+        'Page « Mes drops » (Réglages → Unblock Connect, ou « Tous mes drops » dans la carte drops) : toutes les campagnes de ton compte, commencées ou à venir, avec « Réclamer ».',
         'Avec l’extension, points, coffres, résultats des paris et drops arrivent en direct au lieu d’être relus chaque minute.',
         'L’extension ne demande plus l’accès à tes onglets.',
         'Direct : trois sources de plus à choisir dans Réglages → Lecteur (PerfProd Asie, Proxy Albanie 2, Luminous Europe 2) ; sans rien changer, chacune est essayée juste après sa voisine.',
       ],
       en: [
         'Connect extension 0.3.0: a “Clip” button during a live (the clip is made with your account, at the moment the player shows), and its link to copy.',
-        '“My drops” page (Settings → TwitchUnblock Connect, or “All my drops” in the drops card): every campaign of your account, started or upcoming, with “Claim”.',
+        '“My drops” page (Settings → Unblock Connect, or “All my drops” in the drops card): every campaign of your account, started or upcoming, with “Claim”.',
         'With the extension, points, chests, bet results and drops arrive live instead of being re-read every minute.',
         'The extension no longer asks for access to your tabs.',
         'Live: three more sources to pick in Settings → Player (PerfProd Asia, Albania proxy 2, Luminous Europe 2); if you change nothing, each one is tried right after its neighbor.',
       ],
       es: [
         'Extensión Connect 0.3.0: botón «Clip» durante un directo (el clip se crea con tu cuenta, en el momento que muestra el reproductor), y su enlace para copiar.',
-        'Página «Mis drops» (Ajustes → TwitchUnblock Connect, o «Todos mis drops» en la tarjeta de drops): todas las campañas de tu cuenta, empezadas o próximas, con «Reclamar».',
+        'Página «Mis drops» (Ajustes → Unblock Connect, o «Todos mis drops» en la tarjeta de drops): todas las campañas de tu cuenta, empezadas o próximas, con «Reclamar».',
         'Con la extensión, los puntos, cofres, resultados de apuestas y drops llegan en directo en lugar de releerse cada minuto.',
         'La extensión ya no pide acceso a tus pestañas.',
         'Directo: tres fuentes más para elegir en Ajustes → Reproductor (PerfProd Asia, Proxy de Albania 2, Luminous Europa 2); si no cambias nada, cada una se prueba justo después de su vecina.',
       ],
       ru: [
         'Расширение Connect 0.3.0: кнопка «Клип» во время трансляции (клип создаётся с вашего аккаунта, в момент, который показывает плеер), и ссылка на него для копирования.',
-        'Страница «Мои дропы» (Настройки → TwitchUnblock Connect или «Все мои дропы» в карточке дропов): все кампании вашего аккаунта, начатые и предстоящие, с кнопкой «Забрать».',
+        'Страница «Мои дропы» (Настройки → Unblock Connect или «Все мои дропы» в карточке дропов): все кампании вашего аккаунта, начатые и предстоящие, с кнопкой «Забрать».',
         'С расширением баллы, сундуки, результаты ставок и дропы приходят в реальном времени, а не обновляются раз в минуту.',
         'Расширение больше не запрашивает доступ к вкладкам.',
         'Трансляции: ещё три источника на выбор в Настройки → Плеер (PerfProd Азия, Прокси в Албании 2, Luminous Европа 2); если ничего не менять, каждый пробуется сразу после соседнего.',
       ],
       'zh-Hant': [
         'Connect 擴充功能 0.3.0：直播時新增「剪輯」按鈕（用你的帳號在播放器顯示的時刻建立剪輯），並可複製連結。',
-        '「我的掉寶」頁面（設定 → TwitchUnblock Connect，或掉寶卡片中的「我的所有掉寶」）：你帳號的所有活動，進行中或即將開始，附「領取」。',
+        '「我的掉寶」頁面（設定 → Unblock Connect，或掉寶卡片中的「我的所有掉寶」）：你帳號的所有活動，進行中或即將開始，附「領取」。',
         '有擴充功能時，點數、寶箱、預測結果與掉寶即時更新，不再每分鐘重新讀取。',
         '擴充功能不再要求存取你的分頁。',
         '直播：設定 → 播放器 中多了三個來源可選（PerfProd 亞洲、阿爾巴尼亞代理 2、Luminous 歐洲 2）；不做更改時，每個都會緊接在相鄰來源之後嘗試。',
@@ -1691,9 +2157,9 @@ export const CHANGELOG = [
       it: [
         'Riproduttore: regolare «bassa latenza» (disattivato, il diretto va ~10 secondi indietro, senza tirare), e più margine solo quando il diretto passa attraverso il relay.',
         'Timer di spegnimento nel menu del lettore, e il titolo, il canale e i controlli sullo schermo di blocco e i tasti multimediali.',
-        'VOD dal vivo: l\'ora reale di ogni momento accanto al contatore, e «Vai ad un\'ora» nel menu del lettore.',
+        "VOD dal vivo: l'ora reale di ogni momento accanto al contatore, e «Vai ad un'ora» nel menu del lettore.",
         'Clips: «VOD completo» si apre al momento del clip, e «Download» salva il clip.',
-        'Scarichi: un frammento che Twitch ha già cancellato viene saltato invece di far fallire l\'intero file.',
+        "Scarichi: un frammento che Twitch ha già cancellato viene saltato invece di far fallire l'intero file.",
         'Estensione Connect 0.3.0: seguire un canale, tutta la diretta senza annunci con il tuo abbonamento, il tuo account come ultima risorsa se nessuna fonte risponde, e un clic per spesa.',
         'Due schede aperte non mettono più sotto pressione le impostazioni, e cambiare account non mescola più le liste di entrambi gli account.',
       ],
@@ -1748,8 +2214,8 @@ export const CHANGELOG = [
     version: '2026.10.26b',
     items: {
       it: [
-        'Impostazioni → «Continuare a guardare» : disattivato, il sito non ricorda più dove sei rimasto in un VOD (cominciano dall\'inizio), e scompaiono la fila «Continuare a vedere» e la barra morbida delle miniature. Se lo riaccompagni, ritorna quello che hai conservato.',
-        'Appena bloccato dietro lo schermo pubblicitario di Twitch: quando l\'immagine si congela proprio dove il suono cambia formato, il lettore ricomincia a 3 secondi invece di 30.',
+        "Impostazioni → «Continuare a guardare» : disattivato, il sito non ricorda più dove sei rimasto in un VOD (cominciano dall'inizio), e scompaiono la fila «Continuare a vedere» e la barra morbida delle miniature. Se lo riaccompagni, ritorna quello che hai conservato.",
+        "Appena bloccato dietro lo schermo pubblicitario di Twitch: quando l'immagine si congela proprio dove il suono cambia formato, il lettore ricomincia a 3 secondi invece di 30.",
         'Auto-hosting (Docker): la variabile SITE_DEFAULTS fissa le impostazioni predefinite dei tuoi visitatori (lingua, cover, qualità…), come un oggetto JSON con i nomi della copia di sicurezza.',
       ],
       fr: [
@@ -1812,28 +2278,28 @@ export const CHANGELOG = [
     version: '2026.10.25c',
     items: {
       it: [
-        'TwitchUnblock Connect: l\'estensione non si aggiorna da sola (si installa manualmente da GitHub). Quando uscirà una versione più recente della tua, una linea discreta in alto sul sito lo indicherà «» TwitchUnblock Connect 0.2.0 è disponibile (hai la 0.1.0) «», con il link di download e, in «Come aggiornare?», i passaggi per il tuo browser: sostituire il contenuto della cartella e ricaricare l\'estensione in Chrome, Edge o Brave, riinstallare con il nuovo zip in Firefox. Una volta chiuso, non torna per quella versione.',
-        'Conto di utilizzo: il segnale del sito indica anche se c\'è l\'estensione TwitchUnblock Connect, con la sua versione e il suo browser (Chrome, Firefox o altro) «nessuna delle sue impostazioni o della tua sessione Twitch. La pagina /stats mostra quante persone la usano (oggi, tra 7 e 30 giorni), per versione e per browser. Come il resto del conto, Aggiusti → Uso →» Condividere il mio uso · lo disattiva.',
+        "Unblock Connect: l'estensione non si aggiorna da sola (si installa manualmente da GitHub). Quando uscirà una versione più recente della tua, una linea discreta in alto sul sito lo indicherà «» Unblock Connect 0.2.0 è disponibile (hai la 0.1.0) «», con il link di download e, in «Come aggiornare?», i passaggi per il tuo browser: sostituire il contenuto della cartella e ricaricare l'estensione in Chrome, Edge o Brave, riinstallare con il nuovo zip in Firefox. Una volta chiuso, non torna per quella versione.",
+        "Conto di utilizzo: il segnale del sito indica anche se c'è l'estensione Unblock Connect, con la sua versione e il suo browser (Chrome, Firefox o altro) «nessuna delle sue impostazioni o della tua sessione Twitch. La pagina /stats mostra quante persone la usano (oggi, tra 7 e 30 giorni), per versione e per browser. Come il resto del conto, Aggiusti → Uso →» Condividere il mio uso · lo disattiva.",
       ],
       fr: [
-        'TwitchUnblock Connect : l’extension ne se met pas à jour toute seule (elle s’installe à la main depuis GitHub). Quand une version plus récente que la tienne est sortie, une ligne discrète en haut du site le dit — « TwitchUnblock Connect 0.2.0 est disponible (tu as 0.1.0) » —, avec le lien de téléchargement et, sous « Comment mettre à jour ? », la marche à suivre pour ton navigateur : remplacer le contenu du dossier puis recharger l’extension sous Chrome, Edge ou Brave, la réinstaller avec le nouveau zip sous Firefox. Fermée, elle ne revient plus pour cette version.',
-        'Comptage d’usage : le signal du site dit aussi si l’extension TwitchUnblock Connect est là, avec sa version et son navigateur (Chrome, Firefox ou autre) — rien de ses réglages ni de ta session Twitch. La page /stats montre combien de personnes l’utilisent (aujourd’hui, sur 7 et 30 jours), par version et par navigateur. Comme le reste du comptage, Réglages → Utilisation → « Partager mon utilisation » le coupe.',
+        'Unblock Connect : l’extension ne se met pas à jour toute seule (elle s’installe à la main depuis GitHub). Quand une version plus récente que la tienne est sortie, une ligne discrète en haut du site le dit — « Unblock Connect 0.2.0 est disponible (tu as 0.1.0) » —, avec le lien de téléchargement et, sous « Comment mettre à jour ? », la marche à suivre pour ton navigateur : remplacer le contenu du dossier puis recharger l’extension sous Chrome, Edge ou Brave, la réinstaller avec le nouveau zip sous Firefox. Fermée, elle ne revient plus pour cette version.',
+        'Comptage d’usage : le signal du site dit aussi si l’extension Unblock Connect est là, avec sa version et son navigateur (Chrome, Firefox ou autre) — rien de ses réglages ni de ta session Twitch. La page /stats montre combien de personnes l’utilisent (aujourd’hui, sur 7 et 30 jours), par version et par navigateur. Comme le reste du comptage, Réglages → Utilisation → « Partager mon utilisation » le coupe.',
       ],
       en: [
-        'TwitchUnblock Connect: the extension doesn’t update itself (it’s installed by hand from GitHub). When a newer version than yours is out, a discreet line at the top of the site says so — “TwitchUnblock Connect 0.2.0 is available (you have 0.1.0)” —, with the download link and, under “How to update?”, the steps for your browser: replace the folder’s content then reload the extension in Chrome, Edge or Brave, install it again from the new zip in Firefox. Once closed, it doesn’t come back for that version.',
-        'Usage count: the site’s signal now also says whether the TwitchUnblock Connect extension is there, with its version and its browser (Chrome, Firefox or other) — nothing of its settings or your Twitch session. The /stats page shows how many people use it (today, over 7 and 30 days), by version and by browser. Like the rest of the count, Settings → Usage → “Share my usage” turns it off.',
+        'Unblock Connect: the extension doesn’t update itself (it’s installed by hand from GitHub). When a newer version than yours is out, a discreet line at the top of the site says so — “Unblock Connect 0.2.0 is available (you have 0.1.0)” —, with the download link and, under “How to update?”, the steps for your browser: replace the folder’s content then reload the extension in Chrome, Edge or Brave, install it again from the new zip in Firefox. Once closed, it doesn’t come back for that version.',
+        'Usage count: the site’s signal now also says whether the Unblock Connect extension is there, with its version and its browser (Chrome, Firefox or other) — nothing of its settings or your Twitch session. The /stats page shows how many people use it (today, over 7 and 30 days), by version and by browser. Like the rest of the count, Settings → Usage → “Share my usage” turns it off.',
       ],
       es: [
-        'TwitchUnblock Connect: la extensión no se actualiza sola (se instala a mano desde GitHub). Cuando sale una versión más reciente que la tuya, una línea discreta arriba del sitio lo indica — «TwitchUnblock Connect 0.2.0 está disponible (tienes la 0.1.0)» —, con el enlace de descarga y, en «¿Cómo actualizar?», los pasos para tu navegador: sustituir el contenido de la carpeta y recargar la extensión en Chrome, Edge o Brave, volver a instalarla con el nuevo zip en Firefox. Una vez cerrada, no vuelve para esa versión.',
-        'Recuento de uso: la señal del sitio indica también si está la extensión TwitchUnblock Connect, con su versión y su navegador (Chrome, Firefox u otro) — nada de sus ajustes ni de tu sesión de Twitch. La página /stats muestra cuántas personas la usan (hoy, en 7 y 30 días), por versión y por navegador. Como el resto del recuento, Ajustes → Uso → «Compartir mi uso» lo desactiva.',
+        'Unblock Connect: la extensión no se actualiza sola (se instala a mano desde GitHub). Cuando sale una versión más reciente que la tuya, una línea discreta arriba del sitio lo indica — «Unblock Connect 0.2.0 está disponible (tienes la 0.1.0)» —, con el enlace de descarga y, en «¿Cómo actualizar?», los pasos para tu navegador: sustituir el contenido de la carpeta y recargar la extensión en Chrome, Edge o Brave, volver a instalarla con el nuevo zip en Firefox. Una vez cerrada, no vuelve para esa versión.',
+        'Recuento de uso: la señal del sitio indica también si está la extensión Unblock Connect, con su versión y su navegador (Chrome, Firefox u otro) — nada de sus ajustes ni de tu sesión de Twitch. La página /stats muestra cuántas personas la usan (hoy, en 7 y 30 días), por versión y por navegador. Como el resto del recuento, Ajustes → Uso → «Compartir mi uso» lo desactiva.',
       ],
       ru: [
-        'TwitchUnblock Connect: расширение не обновляется само (оно устанавливается вручную с GitHub). Когда выходит версия новее вашей, вверху сайта появляется неброская строка — «Доступна версия TwitchUnblock Connect 0.2.0 (у вас 0.1.0)» — со ссылкой для скачивания, а в разделе «Как обновить?» — шаги для вашего браузера: в Chrome, Edge или Brave заменить содержимое папки и перезагрузить расширение, в Firefox — установить его заново из нового zip-архива. Если её закрыть, для этой версии она больше не появится.',
-        'Статистика использования: сигнал сайта теперь сообщает и о том, установлено ли расширение TwitchUnblock Connect, — его версию и браузер (Chrome, Firefox или другой), но ничего из его настроек и вашей сессии Twitch. Страница /stats показывает, сколько людей им пользуется (сегодня, за 7 и 30 дней), по версиям и браузерам. Как и остальной подсчёт, это отключается в «Настройки → Статистика → Делиться статистикой».',
+        'Unblock Connect: расширение не обновляется само (оно устанавливается вручную с GitHub). Когда выходит версия новее вашей, вверху сайта появляется неброская строка — «Доступна версия Unblock Connect 0.2.0 (у вас 0.1.0)» — со ссылкой для скачивания, а в разделе «Как обновить?» — шаги для вашего браузера: в Chrome, Edge или Brave заменить содержимое папки и перезагрузить расширение, в Firefox — установить его заново из нового zip-архива. Если её закрыть, для этой версии она больше не появится.',
+        'Статистика использования: сигнал сайта теперь сообщает и о том, установлено ли расширение Unblock Connect, — его версию и браузер (Chrome, Firefox или другой), но ничего из его настроек и вашей сессии Twitch. Страница /stats показывает, сколько людей им пользуется (сегодня, за 7 и 30 дней), по версиям и браузерам. Как и остальной подсчёт, это отключается в «Настройки → Статистика → Делиться статистикой».',
       ],
       'zh-Hant': [
-        'TwitchUnblock Connect：擴充功能不會自動更新（它是從 GitHub 手動安裝的）。當有比你更新的版本推出時，網站頂端會出現一行不顯眼的提示——「TwitchUnblock Connect 0.2.0 已推出（你目前是 0.1.0）」——附上下載連結，並在「如何更新？」中說明你的瀏覽器該怎麼做：在 Chrome、Edge 或 Brave 中取代資料夾內容後重新載入擴充功能；在 Firefox 中用新的 zip 重新安裝。關閉後，這個版本就不會再出現。',
-        '使用量統計：網站送出的訊號現在也會說明是否裝有 TwitchUnblock Connect 擴充功能，以及它的版本與瀏覽器（Chrome、Firefox 或其他）——不含它的任何設定，也不含你的 Twitch 工作階段。/stats 頁面會顯示有多少人在使用它（今天、7 天與 30 天內），並依版本與瀏覽器分列。和其他統計一樣，可在「設定 → 使用量 → 分享我的使用資料」中關閉。',
+        'Unblock Connect：擴充功能不會自動更新（它是從 GitHub 手動安裝的）。當有比你更新的版本推出時，網站頂端會出現一行不顯眼的提示——「Unblock Connect 0.2.0 已推出（你目前是 0.1.0）」——附上下載連結，並在「如何更新？」中說明你的瀏覽器該怎麼做：在 Chrome、Edge 或 Brave 中取代資料夾內容後重新載入擴充功能；在 Firefox 中用新的 zip 重新安裝。關閉後，這個版本就不會再出現。',
+        '使用量統計：網站送出的訊號現在也會說明是否裝有 Unblock Connect 擴充功能，以及它的版本與瀏覽器（Chrome、Firefox 或其他）——不含它的任何設定，也不含你的 Twitch 工作階段。/stats 頁面會顯示有多少人在使用它（今天、7 天與 30 天內），並依版本與瀏覽器分列。和其他統計一樣，可在「設定 → 使用量 → 分享我的使用資料」中關閉。',
       ],
     },
   },
@@ -1841,28 +2307,28 @@ export const CHANGELOG = [
     version: '2026.10.25b',
     items: {
       it: [
-        'Qualità superiori (1440p o superiore) con l\'estensione TwitchUnblock Connect 0.2.0: Impostazioni → Riproduttore → «Qualità superiori». Nei canali che emettono al di sopra del 1080p (Enhanced Broadcasting), il live passa attraverso il tuo account Twitch e il menu qualità offre «1440p60 (Source)»…; HEVC e AV1 solo se il tuo browser li decodifica per hardware. Senza abbonamento o Turbo, durante le pause pubblicitarie di Twitch, la riproduzione passa alla fonte abituale (1080p al massimo) senza annunci e poi torna. La tua sessione di Twitch rimane nell\'estensione: il sito riceve solo le playlist del live, riscritte. Non in multi-live.',
-        'Aggiornamento dell\'estensione (Aggiusta → TwitchUnblock Connect → Pagina dell\'estensione): la versione 0.2.0 fa anche avanzare i drop, poiché Twitch ha cambiato l\'indirizzo delle sue playlist.',
+        "Qualità superiori (1440p o superiore) con l'estensione Unblock Connect 0.2.0: Impostazioni → Riproduttore → «Qualità superiori». Nei canali che emettono al di sopra del 1080p (Enhanced Broadcasting), il live passa attraverso il tuo account Twitch e il menu qualità offre «1440p60 (Source)»…; HEVC e AV1 solo se il tuo browser li decodifica per hardware. Senza abbonamento o Turbo, durante le pause pubblicitarie di Twitch, la riproduzione passa alla fonte abituale (1080p al massimo) senza annunci e poi torna. La tua sessione di Twitch rimane nell'estensione: il sito riceve solo le playlist del live, riscritte. Non in multi-live.",
+        "Aggiornamento dell'estensione (Aggiusta → Unblock Connect → Pagina dell'estensione): la versione 0.2.0 fa anche avanzare i drop, poiché Twitch ha cambiato l'indirizzo delle sue playlist.",
       ],
       fr: [
-        'Qualités supérieures (1440p et plus) avec l’extension TwitchUnblock Connect 0.2.0 : Réglages → Lecteur → « Qualités supérieures ». Sur les chaînes qui diffusent au-dessus de 1080p (Enhanced Broadcasting), le direct passe par ton compte Twitch et le menu des qualités propose « 1440p60 (Source) »… ; HEVC et AV1 seulement si ton navigateur les décode en matériel. Sans abonnement ni Turbo, pendant les pauses pub de Twitch, la lecture passe sur la source habituelle (1080p au plus) sans pub, puis revient. Ta session Twitch reste dans l’extension : le site ne reçoit que les playlists du direct, réécrites. Pas dans le multi-live.',
-        'Mets l’extension à jour (Réglages → TwitchUnblock Connect → Page de l’extension) : la 0.2.0 fait aussi de nouveau avancer les drops, Twitch ayant changé l’adresse de ses playlists.',
+        'Qualités supérieures (1440p et plus) avec l’extension Unblock Connect 0.2.0 : Réglages → Lecteur → « Qualités supérieures ». Sur les chaînes qui diffusent au-dessus de 1080p (Enhanced Broadcasting), le direct passe par ton compte Twitch et le menu des qualités propose « 1440p60 (Source) »… ; HEVC et AV1 seulement si ton navigateur les décode en matériel. Sans abonnement ni Turbo, pendant les pauses pub de Twitch, la lecture passe sur la source habituelle (1080p au plus) sans pub, puis revient. Ta session Twitch reste dans l’extension : le site ne reçoit que les playlists du direct, réécrites. Pas dans le multi-live.',
+        'Mets l’extension à jour (Réglages → Unblock Connect → Page de l’extension) : la 0.2.0 fait aussi de nouveau avancer les drops, Twitch ayant changé l’adresse de ses playlists.',
       ],
       en: [
-        'Higher qualities (1440p and above) with the TwitchUnblock Connect extension 0.2.0: Settings → Player → “Higher qualities”. On channels streaming above 1080p (Enhanced Broadcasting), the live goes through your Twitch account and the quality menu offers “1440p60 (Source)”…; HEVC and AV1 only when your browser decodes them in hardware. Without a sub or Turbo, during Twitch ad breaks, playback switches to the usual source (1080p at most) without ads, then comes back. Your Twitch session stays in the extension: the site only gets the live’s playlists, rewritten. Not in multi-live.',
-        'Update the extension (Settings → TwitchUnblock Connect → Extension page): 0.2.0 also gets drops moving again, as Twitch moved its playlists to a new address.',
+        'Higher qualities (1440p and above) with the Unblock Connect extension 0.2.0: Settings → Player → “Higher qualities”. On channels streaming above 1080p (Enhanced Broadcasting), the live goes through your Twitch account and the quality menu offers “1440p60 (Source)”…; HEVC and AV1 only when your browser decodes them in hardware. Without a sub or Turbo, during Twitch ad breaks, playback switches to the usual source (1080p at most) without ads, then comes back. Your Twitch session stays in the extension: the site only gets the live’s playlists, rewritten. Not in multi-live.',
+        'Update the extension (Settings → Unblock Connect → Extension page): 0.2.0 also gets drops moving again, as Twitch moved its playlists to a new address.',
       ],
       es: [
-        'Calidades superiores (1440p o más) con la extensión TwitchUnblock Connect 0.2.0: Ajustes → Reproductor → «Calidades superiores». En los canales que emiten por encima de 1080p (Enhanced Broadcasting), el directo pasa por tu cuenta de Twitch y el menú de calidades ofrece «1440p60 (Source)»…; HEVC y AV1 solo si tu navegador los decodifica por hardware. Sin suscripción ni Turbo, durante las pausas publicitarias de Twitch, la reproducción pasa a la fuente habitual (1080p como máximo) sin anuncios y luego vuelve. Tu sesión de Twitch se queda en la extensión: el sitio solo recibe las playlists del directo, reescritas. No en el multi-live.',
-        'Actualiza la extensión (Ajustes → TwitchUnblock Connect → Página de la extensión): la 0.2.0 también vuelve a hacer avanzar los drops, ya que Twitch cambió la dirección de sus playlists.',
+        'Calidades superiores (1440p o más) con la extensión Unblock Connect 0.2.0: Ajustes → Reproductor → «Calidades superiores». En los canales que emiten por encima de 1080p (Enhanced Broadcasting), el directo pasa por tu cuenta de Twitch y el menú de calidades ofrece «1440p60 (Source)»…; HEVC y AV1 solo si tu navegador los decodifica por hardware. Sin suscripción ni Turbo, durante las pausas publicitarias de Twitch, la reproducción pasa a la fuente habitual (1080p como máximo) sin anuncios y luego vuelve. Tu sesión de Twitch se queda en la extensión: el sitio solo recibe las playlists del directo, reescritas. No en el multi-live.',
+        'Actualiza la extensión (Ajustes → Unblock Connect → Página de la extensión): la 0.2.0 también vuelve a hacer avanzar los drops, ya que Twitch cambió la dirección de sus playlists.',
       ],
       ru: [
-        'Повышенное качество (1440p и выше) с расширением TwitchUnblock Connect 0.2.0: Настройки → Плеер → «Повышенное качество». На каналах, вещающих выше 1080p (Enhanced Broadcasting), трансляция идёт через ваш аккаунт Twitch, а в меню качества появляются «1440p60 (Source)» и другие; HEVC и AV1 — только если браузер декодирует их аппаратно. Без подписки и Turbo во время рекламных пауз Twitch воспроизведение переходит на обычный источник (не выше 1080p) без рекламы, а затем возвращается. Ваша сессия Twitch остаётся в расширении: сайт получает только переписанные плейлисты трансляции. Не в мульти-просмотре.',
-        'Обновите расширение (Настройки → TwitchUnblock Connect → Страница расширения): версия 0.2.0 также снова продвигает дропы — Twitch сменил адрес своих плейлистов.',
+        'Повышенное качество (1440p и выше) с расширением Unblock Connect 0.2.0: Настройки → Плеер → «Повышенное качество». На каналах, вещающих выше 1080p (Enhanced Broadcasting), трансляция идёт через ваш аккаунт Twitch, а в меню качества появляются «1440p60 (Source)» и другие; HEVC и AV1 — только если браузер декодирует их аппаратно. Без подписки и Turbo во время рекламных пауз Twitch воспроизведение переходит на обычный источник (не выше 1080p) без рекламы, а затем возвращается. Ваша сессия Twitch остаётся в расширении: сайт получает только переписанные плейлисты трансляции. Не в мульти-просмотре.',
+        'Обновите расширение (Настройки → Unblock Connect → Страница расширения): версия 0.2.0 также снова продвигает дропы — Twitch сменил адрес своих плейлистов.',
       ],
       'zh-Hant': [
-        '更高畫質（1440p 以上），需搭配 TwitchUnblock Connect 擴充功能 0.2.0：設定 → 播放器 →「更高畫質」。在 1080p 以上播出的頻道（Enhanced Broadcasting），直播會走你的 Twitch 帳號，畫質選單會出現「1440p60 (Source)」等選項；HEVC 與 AV1 只在瀏覽器能以硬體解碼時提供。沒有訂閱或 Turbo 時，Twitch 廣告時間會切到平常的來源（最高 1080p）無廣告播放，結束後再切回。你的 Twitch 工作階段留在擴充功能裡：網站只會收到改寫過的直播播放清單。多直播不適用。',
-        '請更新擴充功能（設定 → TwitchUnblock Connect → 擴充功能頁面）：0.2.0 也讓掉寶進度重新推進——Twitch 更改了播放清單的位址。',
+        '更高畫質（1440p 以上），需搭配 Unblock Connect 擴充功能 0.2.0：設定 → 播放器 →「更高畫質」。在 1080p 以上播出的頻道（Enhanced Broadcasting），直播會走你的 Twitch 帳號，畫質選單會出現「1440p60 (Source)」等選項；HEVC 與 AV1 只在瀏覽器能以硬體解碼時提供。沒有訂閱或 Turbo 時，Twitch 廣告時間會切到平常的來源（最高 1080p）無廣告播放，結束後再切回。你的 Twitch 工作階段留在擴充功能裡：網站只會收到改寫過的直播播放清單。多直播不適用。',
+        '請更新擴充功能（設定 → Unblock Connect → 擴充功能頁面）：0.2.0 也讓掉寶進度重新推進——Twitch 更改了播放清單的位址。',
       ],
     },
   },
@@ -1918,9 +2384,9 @@ export const CHANGELOG = [
       it: [
         'Direct su iPad (e Safari su Mac): il lettore gestisce ora da solo la memoria video anche in direct, come nei VOD, con una versione più recente del suo motore (hls.js 1.5.20). Su iPad, una lunga diretta continuava a far chiudere Safari dopo pochi minuti, fino al punto di doverlo uscire per far funzionare di nuovo.',
         'Lungi indirizzi, quindi: su iPad e iPhone il chat conserva 150 messaggi invece di 300, come Twitch «ogni emo animato che segue la pagina pesa nella memoria di Safari», solo gli ultimi GIF rimangono immagini (le più vecchie tornano al suo testo) e il selezionatore di emo viene vuoto quando si chiude.',
-        'VOD su Safari su Mac (e iPad): la riproduzione non inizia più a tirare dopo un po\'. Il riproduttore gestisce da solo la memoria video invece di lasciare che Safari la interrompa ogni 20 secondi circa, e un VOD non rimane più congelato dopo un salto in Safari 27.',
+        "VOD su Safari su Mac (e iPad): la riproduzione non inizia più a tirare dopo un po'. Il riproduttore gestisce da solo la memoria video invece di lasciare che Safari la interrompa ogni 20 secondi circa, e un VOD non rimane più congelato dopo un salto in Safari 27.",
         'Il registro degli errori (Rettifica → Acerca, allegato ai tuoi rapporti) annota ora lo stato della riproduzione quando inizia a dare tira «tagli, fotogrammi persi, buffer, riparazioni» e quando segnala un problema: ciò che è necessario per comprendere dei tiri che non lasciano errori. Non include niente di personale.',
-        'Nascondere un emote: clicca su di esso nel chat (o mantengilo premuto) e poi su «Nascondere questo emote» nella tua scheda «da lì viene visualizzato come la tua parola, qualunque sia la sua origine, in diretta e nel chat dei VOD. → Configurazioni Chat →» Emozioni nascoste · li riunisce per rivelare. L\'elenco segue il tuo account (aggiustamenti sincronizzati), app iPhone inclusa.',
+        "Nascondere un emote: clicca su di esso nel chat (o mantengilo premuto) e poi su «Nascondere questo emote» nella tua scheda «da lì viene visualizzato come la tua parola, qualunque sia la sua origine, in diretta e nel chat dei VOD. → Configurazioni Chat →» Emozioni nascoste · li riunisce per rivelare. L'elenco segue il tuo account (aggiustamenti sincronizzati), app iPhone inclusa.",
         'Il sito è già in cinese tradizionale (繁體中文), grazie a trend0522: un browser configurato in cinese lo apre direttamente in quella lingua, e Ajustamenti → Lingua consente di cambiarlo.',
       ],
       fr: [
@@ -1969,32 +2435,32 @@ export const CHANGELOG = [
     version: '2026.10.20d',
     items: {
       it: [
-        'TwitchUnblock Connect, un\'estensione per il browser del tuo computer (Ajustes → TwitchUnblock Connect, con il link di installazione): durante una diretta, il sito finalmente guadagna i tuoi punti del canale mentre guardi (saldo e traccia di visualizzazione sopra la chat), rivendica le casse «o ti lascia fare con un clic», si unisce ai raid per ottenere il suo bonus e ti lascia scommettere sulle previsioni (quantità e poi conferma) e votare sui sondaggi di Twitch, dalla chat del lettore. La tua sessione di Twitch rimane nell\'estensione: nulla passa sui server di TwitchUnblock. Senza l\'estensione, non cambia nulla.',
-        'TwitchUnblock Connect, poi: tocca il tuo saldo per vedere i premi del canale (in grigio se ti mancano punti, o se sono in pausa, esauriti o in ricarica, con il tempo rimanente), che vengono rimborsati dopo una conferma «con il tuo messaggio quando il premio lo richiede. E le gocce: la scheda della campagna mostra il tuo progresso in ogni goccia (barra e minuti), ciò che è già richiesto e un pulsante» Clamar · ; mentre guardi, l\'estensione fa avanzare le gocce (e le richiede da sola se lo scegli), con un piccolo avviso per ogni goccia richiesto.',
-        'Direzioni lunghe: il lettore conserva molto meno video in memoria «dietro l\'immagine, 10 secondi invece di 90 su iPad e iPhone (30 secondi sul computer), e ciò che carica in anticipo ha anche un limite», e il chat non accumula più migliaia di messaggi finché la pagina è nascosta. Su iPad, una diretta a 1080p faceva chiudere Safari circa ogni 20 minuti.',
-        'Riproduzione bloccata: dopo un errore che il riproduttore non sa risolvere, o una diretta congelata di 30 secondi senza alcun errore, ricomincia solo (tre volte in 5 minuti al massimo) invece di rimanere congelata fino a quando non ricarichi la pagina. Se è il canale che smette di inviare l\'immagine (corta o ricongiungimento dello stramer), basta aspettare che il live riprenda, e il chat sincronizzato continua a procedere invece di accumulare i suoi messaggi fino ad allora.',
+        "Unblock Connect, un'estensione per il browser del tuo computer (Ajustes → Unblock Connect, con il link di installazione): durante una diretta, il sito finalmente guadagna i tuoi punti del canale mentre guardi (saldo e traccia di visualizzazione sopra la chat), rivendica le casse «o ti lascia fare con un clic», si unisce ai raid per ottenere il suo bonus e ti lascia scommettere sulle previsioni (quantità e poi conferma) e votare sui sondaggi di Twitch, dalla chat del lettore. La tua sessione di Twitch rimane nell'estensione: nulla passa sui server di Unblock. Senza l'estensione, non cambia nulla.",
+        "Unblock Connect, poi: tocca il tuo saldo per vedere i premi del canale (in grigio se ti mancano punti, o se sono in pausa, esauriti o in ricarica, con il tempo rimanente), che vengono rimborsati dopo una conferma «con il tuo messaggio quando il premio lo richiede. E le gocce: la scheda della campagna mostra il tuo progresso in ogni goccia (barra e minuti), ciò che è già richiesto e un pulsante» Clamar · ; mentre guardi, l'estensione fa avanzare le gocce (e le richiede da sola se lo scegli), con un piccolo avviso per ogni goccia richiesto.",
+        "Direzioni lunghe: il lettore conserva molto meno video in memoria «dietro l'immagine, 10 secondi invece di 90 su iPad e iPhone (30 secondi sul computer), e ciò che carica in anticipo ha anche un limite», e il chat non accumula più migliaia di messaggi finché la pagina è nascosta. Su iPad, una diretta a 1080p faceva chiudere Safari circa ogni 20 minuti.",
+        "Riproduzione bloccata: dopo un errore che il riproduttore non sa risolvere, o una diretta congelata di 30 secondi senza alcun errore, ricomincia solo (tre volte in 5 minuti al massimo) invece di rimanere congelata fino a quando non ricarichi la pagina. Se è il canale che smette di inviare l'immagine (corta o ricongiungimento dello stramer), basta aspettare che il live riprenda, e il chat sincronizzato continua a procedere invece di accumulare i suoi messaggi fino ad allora.",
       ],
       fr: [
-        'TwitchUnblock Connect, une extension pour ton navigateur d’ordinateur (Réglages → TwitchUnblock Connect, avec le lien d’installation) : pendant un direct, le site gagne enfin tes points de chaîne en regardant (solde et série de visionnage en haut du chat), réclame les coffres — ou te laisse le faire d’un clic —, rejoint les raids pour leur bonus, et te laisse miser sur les prédictions (montant, puis confirmation) et voter aux sondages Twitch, depuis le chat du lecteur. Ta session Twitch reste dans l’extension : rien ne passe par les serveurs de TwitchUnblock. Sans l’extension, rien ne change.',
-        'TwitchUnblock Connect, suite : en touchant ton solde, les récompenses de la chaîne (grisées si tes points manquent, ou si elles sont en pause, épuisées ou en recharge, avec le temps restant), à échanger après une confirmation — avec ton message quand la récompense en demande un. Et les drops : la carte de la campagne montre ta progression par drop (barre et minutes), ce qui est réclamé et un bouton « Réclamer » ; pendant que tu regardes, l’extension fait avancer les drops (et les réclame d’elle-même si tu l’as choisi), avec un petit avis à chaque drop réclamé.',
+        'Unblock Connect, une extension pour ton navigateur d’ordinateur (Réglages → Unblock Connect, avec le lien d’installation) : pendant un direct, le site gagne enfin tes points de chaîne en regardant (solde et série de visionnage en haut du chat), réclame les coffres — ou te laisse le faire d’un clic —, rejoint les raids pour leur bonus, et te laisse miser sur les prédictions (montant, puis confirmation) et voter aux sondages Twitch, depuis le chat du lecteur. Ta session Twitch reste dans l’extension : rien ne passe par les serveurs de Unblock. Sans l’extension, rien ne change.',
+        'Unblock Connect, suite : en touchant ton solde, les récompenses de la chaîne (grisées si tes points manquent, ou si elles sont en pause, épuisées ou en recharge, avec le temps restant), à échanger après une confirmation — avec ton message quand la récompense en demande un. Et les drops : la carte de la campagne montre ta progression par drop (barre et minutes), ce qui est réclamé et un bouton « Réclamer » ; pendant que tu regardes, l’extension fait avancer les drops (et les réclame d’elle-même si tu l’as choisi), avec un petit avis à chaque drop réclamé.',
         'Longs directs : le lecteur garde bien moins de vidéo en mémoire — derrière l’image, 10 s au lieu de 90 sur iPad et iPhone (30 s sur ordinateur), et l’avance est bornée elle aussi —, et le chat n’empile plus des milliers de messages quand la page est masquée. Sur iPad, un direct en 1080p faisait planter Safari toutes les 20 minutes environ.',
         'Lecture bloquée : après une erreur que le lecteur ne sait pas réparer, ou un direct figé 30 s sans aucune erreur, il repart de lui-même (trois fois en 5 minutes au plus) au lieu de rester figé jusqu’au rechargement de la page. Si c’est la chaîne qui n’envoie plus d’images (coupure ou reconnexion du streamer), il attend simplement que le direct reprenne, et le chat synchronisé continue de défiler au lieu d’empiler ses messages jusqu’à la reprise.',
       ],
       en: [
-        'TwitchUnblock Connect, an extension for your desktop browser (Settings → TwitchUnblock Connect, with the install link): during a live, the site now earns your channel points while you watch (balance and watch streak at the top of the chat), claims the bonus chests — or lets you do it in one click —, joins raids for their bonus, and lets you bet on predictions (amount, then confirmation) and vote in Twitch polls, right from the player’s chat. Your Twitch session stays in the extension: nothing goes through TwitchUnblock’s servers. Without the extension, nothing changes.',
-        'TwitchUnblock Connect, continued: tap your balance for the channel’s rewards (greyed out when you’re short on points, or when they’re paused, out of stock or on cooldown, with the time left), redeemed after a confirmation — with your message when the reward asks for one. And drops: the campaign card shows your progress for each drop (bar and minutes), what’s claimed and a “Claim” button; while you watch, the extension moves the drops forward (and claims them itself if you chose so), with a small notice for each drop claimed.',
+        'Unblock Connect, an extension for your desktop browser (Settings → Unblock Connect, with the install link): during a live, the site now earns your channel points while you watch (balance and watch streak at the top of the chat), claims the bonus chests — or lets you do it in one click —, joins raids for their bonus, and lets you bet on predictions (amount, then confirmation) and vote in Twitch polls, right from the player’s chat. Your Twitch session stays in the extension: nothing goes through Unblock’s servers. Without the extension, nothing changes.',
+        'Unblock Connect, continued: tap your balance for the channel’s rewards (greyed out when you’re short on points, or when they’re paused, out of stock or on cooldown, with the time left), redeemed after a confirmation — with your message when the reward asks for one. And drops: the campaign card shows your progress for each drop (bar and minutes), what’s claimed and a “Claim” button; while you watch, the extension moves the drops forward (and claims them itself if you chose so), with a small notice for each drop claimed.',
         'Long lives: the player keeps much less video in memory — behind the picture, 10 s instead of 90 on iPad and iPhone (30 s on a computer), and what it loads ahead is capped too — and the chat no longer piles up thousands of messages while the page is hidden. On iPad, a 1080p live used to crash Safari every 20 minutes or so.',
         'Stuck playback: after an error the player can’t repair, or a live frozen for 30 s without any error, it restarts on its own (up to three times in 5 minutes) instead of staying frozen until you reload the page. When it’s the channel that stops sending video (the streamer’s connection dropped or is reconnecting), it simply waits for the live to resume, and the synced chat keeps flowing instead of piling up its messages until then.',
       ],
       es: [
-        'TwitchUnblock Connect, una extensión para el navegador de tu ordenador (Ajustes → TwitchUnblock Connect, con el enlace de instalación): durante un directo, el sitio por fin gana tus puntos del canal mientras miras (saldo y racha de visualización arriba del chat), reclama los cofres — o te deja hacerlo con un clic —, se une a los raids para conseguir su bonificación y te deja apostar en las predicciones (cantidad y luego confirmación) y votar en las encuestas de Twitch, desde el chat del reproductor. Tu sesión de Twitch se queda en la extensión: nada pasa por los servidores de TwitchUnblock. Sin la extensión, no cambia nada.',
-        'TwitchUnblock Connect, continuación: toca tu saldo para ver las recompensas del canal (en gris si te faltan puntos, o si están en pausa, agotadas o en recarga, con el tiempo restante), que se canjean tras una confirmación — con tu mensaje cuando la recompensa lo pide. Y los drops: la tarjeta de la campaña muestra tu progreso en cada drop (barra y minutos), lo que ya está reclamado y un botón «Reclamar»; mientras miras, la extensión hace avanzar los drops (y los reclama sola si así lo elegiste), con un pequeño aviso por cada drop reclamado.',
+        'Unblock Connect, una extensión para el navegador de tu ordenador (Ajustes → Unblock Connect, con el enlace de instalación): durante un directo, el sitio por fin gana tus puntos del canal mientras miras (saldo y racha de visualización arriba del chat), reclama los cofres — o te deja hacerlo con un clic —, se une a los raids para conseguir su bonificación y te deja apostar en las predicciones (cantidad y luego confirmación) y votar en las encuestas de Twitch, desde el chat del reproductor. Tu sesión de Twitch se queda en la extensión: nada pasa por los servidores de Unblock. Sin la extensión, no cambia nada.',
+        'Unblock Connect, continuación: toca tu saldo para ver las recompensas del canal (en gris si te faltan puntos, o si están en pausa, agotadas o en recarga, con el tiempo restante), que se canjean tras una confirmación — con tu mensaje cuando la recompensa lo pide. Y los drops: la tarjeta de la campaña muestra tu progreso en cada drop (barra y minutos), lo que ya está reclamado y un botón «Reclamar»; mientras miras, la extensión hace avanzar los drops (y los reclama sola si así lo elegiste), con un pequeño aviso por cada drop reclamado.',
         'Directos largos: el reproductor guarda mucho menos vídeo en memoria — detrás de la imagen, 10 s en lugar de 90 en iPad y iPhone (30 s en el ordenador), y lo que carga por adelantado también tiene un límite —, y el chat ya no acumula miles de mensajes mientras la página está oculta. En iPad, un directo en 1080p hacía que Safari se cerrara cada 20 minutos más o menos.',
         'Reproducción bloqueada: tras un error que el reproductor no sabe reparar, o un directo congelado 30 s sin ningún error, vuelve a arrancar solo (tres veces en 5 minutos como máximo) en lugar de quedarse congelado hasta que recargues la página. Si es el canal el que deja de enviar imagen (corte o reconexión del streamer), simplemente espera a que el directo se reanude, y el chat sincronizado sigue avanzando en lugar de acumular sus mensajes hasta entonces.',
       ],
       ru: [
-        'TwitchUnblock Connect — расширение для браузера на компьютере (Настройки → TwitchUnblock Connect, там же ссылка для установки): во время эфира сайт теперь начисляет вам баллы канала за просмотр (баланс и серия просмотров вверху чата), забирает сундуки — или даёт сделать это одним нажатием, — присоединяется к рейдам ради их бонуса и позволяет делать ставки в прогнозах (сумма, затем подтверждение) и голосовать в опросах Twitch прямо из чата плеера. Ваша сессия Twitch остаётся в расширении: ничего не проходит через серверы TwitchUnblock. Без расширения ничего не меняется.',
-        'TwitchUnblock Connect, продолжение: нажмите на баланс, чтобы увидеть награды канала (серые, если не хватает баллов или если награда на паузе, закончилась или перезаряжается, с оставшимся временем); обмен — после подтверждения и с вашим сообщением, если награда его требует. И дропы: карточка кампании показывает ваш прогресс по каждому дропу (полоса и минуты), что уже получено, и кнопку «Забрать»; пока вы смотрите, расширение продвигает дропы (и само забирает их, если вы так настроили), с коротким уведомлением о каждом полученном дропе.',
+        'Unblock Connect — расширение для браузера на компьютере (Настройки → Unblock Connect, там же ссылка для установки): во время эфира сайт теперь начисляет вам баллы канала за просмотр (баланс и серия просмотров вверху чата), забирает сундуки — или даёт сделать это одним нажатием, — присоединяется к рейдам ради их бонуса и позволяет делать ставки в прогнозах (сумма, затем подтверждение) и голосовать в опросах Twitch прямо из чата плеера. Ваша сессия Twitch остаётся в расширении: ничего не проходит через серверы Unblock. Без расширения ничего не меняется.',
+        'Unblock Connect, продолжение: нажмите на баланс, чтобы увидеть награды канала (серые, если не хватает баллов или если награда на паузе, закончилась или перезаряжается, с оставшимся временем); обмен — после подтверждения и с вашим сообщением, если награда его требует. И дропы: карточка кампании показывает ваш прогресс по каждому дропу (полоса и минуты), что уже получено, и кнопку «Забрать»; пока вы смотрите, расширение продвигает дропы (и само забирает их, если вы так настроили), с коротким уведомлением о каждом полученном дропе.',
         'Долгие эфиры: плеер держит в памяти гораздо меньше видео — позади картинки 10 с вместо 90 на iPad и iPhone (30 с на компьютере), и запас вперёд тоже ограничен, — а чат больше не копит тысячи сообщений, пока страница скрыта. На iPad эфир в 1080p примерно каждые 20 минут приводил к падению Safari.',
         'Зависшее воспроизведение: после ошибки, которую плеер не может исправить, или если эфир застыл на 30 с без единой ошибки, он сам перезапускается (не больше трёх раз за 5 минут), а не остаётся замершим до перезагрузки страницы. Если же видео перестал присылать сам канал (у стримера оборвалась связь или он переподключается), плеер просто ждёт, пока эфир возобновится, а синхронизированный чат идёт дальше, а не копит сообщения до возобновления.',
       ],
@@ -2004,9 +2470,9 @@ export const CHANGELOG = [
     version: '2026.10.20c',
     items: {
       it: [
-        'Chat sincronizzato con il video, come nell\'app iPhone: durante un live, ogni messaggio aspetta il ritardo dell\'immagine rispetto al live (meno di 2 secondi, 60 secondi al massimo). Il ritardo segue immediatamente un\'arrestazione, e quando torni verso il live, i messaggi in attesa vengono in ordine in pochi secondi. I tuoi messaggi, gli annunci di chat e i banner (il messaggio fisso incluso) vengono visualizzati immediatamente. Sopra il chat, «−6 s» mostra il ritardo: un clic disabilita o riabilita la sincronizzazione (anche in Settings → Chat, attivato per impostazione predefinita).',
-        'Canali fissi: le loro trasmissioni sono seguite in seguito e ora sono ordinate tra loro per spettatori. Per mantenere l\'ordine in cui le hai fissate, disabilitare «Figures ordinate da spettatori» nelle impostazioni (proprio di questo dispositivo).',
-        'Un clic sulla scheda che è già aperta (o sul logo, da Scopri) torna lentamente all\'inizio della pagina.',
+        "Chat sincronizzato con il video, come nell'app iPhone: durante un live, ogni messaggio aspetta il ritardo dell'immagine rispetto al live (meno di 2 secondi, 60 secondi al massimo). Il ritardo segue immediatamente un'arrestazione, e quando torni verso il live, i messaggi in attesa vengono in ordine in pochi secondi. I tuoi messaggi, gli annunci di chat e i banner (il messaggio fisso incluso) vengono visualizzati immediatamente. Sopra il chat, «−6 s» mostra il ritardo: un clic disabilita o riabilita la sincronizzazione (anche in Settings → Chat, attivato per impostazione predefinita).",
+        "Canali fissi: le loro trasmissioni sono seguite in seguito e ora sono ordinate tra loro per spettatori. Per mantenere l'ordine in cui le hai fissate, disabilitare «Figures ordinate da spettatori» nelle impostazioni (proprio di questo dispositivo).",
+        "Un clic sulla scheda che è già aperta (o sul logo, da Scopri) torna lentamente all'inizio della pagina.",
       ],
       fr: [
         'Chat synchronisé avec la vidéo, comme dans l’app iPhone : pendant un direct, chaque message attend le retard de l’image sur le direct (moins 2 s, 60 s au plus). Ce retard suit aussitôt un calage, et quand tu reviens vers le direct, les messages en attente sortent dans l’ordre en quelques secondes. Tes messages, les avis du chat et les bandeaux (message épinglé compris) s’affichent tout de suite. En haut du chat, « ⏱ −6 s » montre le retard : un clic coupe ou rallume la synchro (aussi dans Réglages → Chat, activée par défaut).',
@@ -2035,7 +2501,7 @@ export const CHANGELOG = [
     items: {
       it: [
         'Condividi: sotto il lettore, «Share» copia il link di Twitch di ciò che vedi (un VOD al momento in cui vai, un live, un clip), o quello del sito, che riavvia il VOD nello stesso momento. Un messaggio conferma la copia; sul cellulare si apre il menu di condivisione del sistema.',
-        'Orario dei canali: una scheda «Orario» nella pagina di un canale che ne ha uno (prossimamente diretta al giorno e all\'ora del tuo dispositivo, durata, titolo, categoria, fasce settimanali o cancellate, vacanze) e, in un canale disconnesso, la linea «Prossima diretta: Martedì · 20:00». Un canale senza orario non mostra altro.',
+        "Orario dei canali: una scheda «Orario» nella pagina di un canale che ne ha uno (prossimamente diretta al giorno e all'ora del tuo dispositivo, durata, titolo, categoria, fasce settimanali o cancellate, vacanze) e, in un canale disconnesso, la linea «Prossima diretta: Martedì · 20:00». Un canale senza orario non mostra altro.",
       ],
       fr: [
         'Partager : sous le lecteur, « Partager » copie le lien Twitch de ce que tu regardes (une VOD à l’instant où tu en es, un direct, un clip), ou celui du site, qui rouvre la VOD au même instant. Un message confirme la copie ; sur téléphone, c’est la feuille de partage du système qui s’ouvre.',
@@ -2059,8 +2525,8 @@ export const CHANGELOG = [
     version: '2026.10.20a',
     items: {
       it: [
-        'Impostazioni sincronizzate: con il tuo account Twitch, le impostazioni della chat (ora, messaggi cancellati, bot, comandi, parole e persone nascoste, parole sottolineate), la lingua del top, la velocità dei VOD, i tuoi canali fissi e i tuoi canali e le categorie nascoste sono le stesse sui tuoi dispositivi, sito e app iPhone. La lingua del sito, la qualità, le notifiche e l\'aspetto restano caratteristiche di ogni dispositivo.',
-        'L\'ultimo cambio guadagna, parte per parte (aggiustamenti, fissi, nascosti), e le liste di fissi e nascosti cambiati su entrambi i lati si fondono. Un dispositivo che non ha ancora cambiato nulla prende prima quello che c\'è nel tuo account, più le proprie liste. Aggiustamenti → Conto → «Sincronizzare i miei aggiustamenti» lo disattiva su un dispositivo.',
+        "Impostazioni sincronizzate: con il tuo account Twitch, le impostazioni della chat (ora, messaggi cancellati, bot, comandi, parole e persone nascoste, parole sottolineate), la lingua del top, la velocità dei VOD, i tuoi canali fissi e i tuoi canali e le categorie nascoste sono le stesse sui tuoi dispositivi, sito e app iPhone. La lingua del sito, la qualità, le notifiche e l'aspetto restano caratteristiche di ogni dispositivo.",
+        "L'ultimo cambio guadagna, parte per parte (aggiustamenti, fissi, nascosti), e le liste di fissi e nascosti cambiati su entrambi i lati si fondono. Un dispositivo che non ha ancora cambiato nulla prende prima quello che c'è nel tuo account, più le proprie liste. Aggiustamenti → Conto → «Sincronizzare i miei aggiustamenti» lo disattiva su un dispositivo.",
       ],
       fr: [
         'Réglages synchronisés : connecté à ton compte Twitch, les réglages du chat (heure, messages supprimés, bots, commandes, mots et personnes masqués, mots surlignés), la langue du top, la vitesse des VODs, tes chaînes épinglées et tes chaînes et catégories masquées sont les mêmes sur tes appareils, site et app iPhone. La langue du site, la qualité, les notifications et l’apparence restent propres à chaque appareil.',
@@ -2084,10 +2550,10 @@ export const CHANGELOG = [
     version: '2026.10.19a',
     items: {
       it: [
-        'Conto: quando si chiude la sesión viene inviata l\'ultima copia di sicurezza (storica, progresso) prima di revocare il token, e su un dispositivo condiviso la cronologia di un account non passa più all\'altro quando la copia di sicurezza non risponde.',
-        'Twitch inaccessibile: i tuoi canali seguiti non vengono più caricati e poi l\'errore ogni volta che torni alla scheda, e «Canali notificati» non invia più un elenco senza i follower dell\'account quando non sono riusciti a leggere.',
-        'Link a un canale live: chiudere l\'annuncio o aprire le impostazioni durante il caricamento non impedisce più l\'apertura del canale live. Un sondaggio che termina con la pagina aperta mostra i risultati invece di terminare in 1 min.',
-        'Multi-live: un pannello del server non mostra più «Disconnesso o non trovato» nella casella di un canale live. Chat: su iPhone e iPad, un lungo pulsare su un emote del selettore apre il suo chip, e la scheda del Treno dell\'Hype si piega anche con la tastiera.',
+        "Conto: quando si chiude la sesión viene inviata l'ultima copia di sicurezza (storica, progresso) prima di revocare il token, e su un dispositivo condiviso la cronologia di un account non passa più all'altro quando la copia di sicurezza non risponde.",
+        "Twitch inaccessibile: i tuoi canali seguiti non vengono più caricati e poi l'errore ogni volta che torni alla scheda, e «Canali notificati» non invia più un elenco senza i follower dell'account quando non sono riusciti a leggere.",
+        "Link a un canale live: chiudere l'annuncio o aprire le impostazioni durante il caricamento non impedisce più l'apertura del canale live. Un sondaggio che termina con la pagina aperta mostra i risultati invece di terminare in 1 min.",
+        "Multi-live: un pannello del server non mostra più «Disconnesso o non trovato» nella casella di un canale live. Chat: su iPhone e iPad, un lungo pulsare su un emote del selettore apre il suo chip, e la scheda del Treno dell'Hype si piega anche con la tastiera.",
       ],
       fr: [
         'Compte : la déconnexion envoie bien la dernière sauvegarde (historique, progression) avant de révoquer le jeton, et sur un appareil partagé, l’historique d’un compte ne passe plus dans celui d’un autre quand la sauvegarde ne répond pas.',
@@ -2120,7 +2586,7 @@ export const CHANGELOG = [
     items: {
       it: [
         'I miei rapporti: una conversazione chiusa dallo sviluppatore, o che ha raggiunto 100 messaggi, lo indica invece di mostrare il campo di risposta e poi fallire. Due risposte inviate contemporaneamente non si cancella più tra loro.',
-        'Notifiche di diretta: quando il browser rinnova l\'iscrizione, viene sostituito al momento, i canali inclusi (in precedenza nulla arrivava fino alla visita successiva).',
+        "Notifiche di diretta: quando il browser rinnova l'iscrizione, viene sostituito al momento, i canali inclusi (in precedenza nulla arrivava fino alla visita successiva).",
       ],
       fr: [
         'Mes signalements : une discussion fermée par le développeur, ou arrivée à 100 messages, le dit au lieu d’afficher le champ de réponse puis un échec. Deux réponses envoyées au même moment ne s’effacent plus l’une l’autre.',
@@ -2164,10 +2630,10 @@ export const CHANGELOG = [
     version: '2026.10.18b',
     items: {
       it: [
-        'Colori di accento: testo scuro sui pulsanti verdi, arancioni e turchesi (il bianco si legge male), una versione più scura dell\'accento per i testi del tema chiaro, e i tocchi viola rimasti (selezione, effetti in passaggio, messaggi, sondaggi…) seguono il tuo colore.',
+        "Colori di accento: testo scuro sui pulsanti verdi, arancioni e turchesi (il bianco si legge male), una versione più scura dell'accento per i testi del tema chiaro, e i tocchi viola rimasti (selezione, effetti in passaggio, messaggi, sondaggi…) seguono il tuo colore.",
         'Chat: il pulsante «reboot» e la scheda di un emote non coprono più la casella del messaggio quando cresce.',
-        'Telefono: i messaggi della parte inferiore passano sopra il lettore ridotto e la barra multi-live, e l\'iPhone non zooma più quando tocca un campo.',
-        'Questi messaggi e l\'avviso audio silenzioso non sono più limitati alla metà di larghezza, lo schermo intero si vede bene su iPad più antichi, la copia di sicurezza riprova una spedizione fallita, e due reazioni veloci ad un annuncio non si contraddicono più.',
+        "Telefono: i messaggi della parte inferiore passano sopra il lettore ridotto e la barra multi-live, e l'iPhone non zooma più quando tocca un campo.",
+        "Questi messaggi e l'avviso audio silenzioso non sono più limitati alla metà di larghezza, lo schermo intero si vede bene su iPad più antichi, la copia di sicurezza riprova una spedizione fallita, e due reazioni veloci ad un annuncio non si contraddicono più.",
       ],
       fr: [
         'Couleurs d’accent : texte foncé sur les boutons verts, orange et sarcelle (le blanc s’y lisait mal), version foncée de l’accent pour les textes du thème clair, et les touches violettes qui restaient (sélection, survols, messages, sondages…) suivent la couleur choisie.',
@@ -2202,7 +2668,7 @@ export const CHANGELOG = [
       it: [
         'Copia di sicurezza: ogni account Twitch conserva il proprio storico (dispositivo condiviso), ciò che hai visto su un altro dispositivo non viene più perso durante la sincronizzazione, e una sincronizzazione fallita non sovrascrive più la copia.',
         'Tema chiaro: lo schermo di errore del lettore, il titolo sul video in orizzontale e i nomi del chat si riescono a leggere bene.',
-        'Telefono: la barra del lettore non taglia più lo schermo completo né l\'immagine in immagine, la tabella di chat non rimane più sotto la barra di partenza e il menu dei capitoli si inserisce in un piccolo lettore.',
+        "Telefono: la barra del lettore non taglia più lo schermo completo né l'immagine in immagine, la tabella di chat non rimane più sotto la barra di partenza e il menu dei capitoli si inserisce in un piccolo lettore.",
         'La lista dei VOD viene visualizzata anche se i cookie sono bloccati, e «Non condividere» viene rispettata anche se un account è già in attesa.',
       ],
       fr: [
@@ -2213,7 +2679,7 @@ export const CHANGELOG = [
       ],
       en: [
         'Backup: each Twitch account keeps its own history (shared device), what you watched on another device is no longer lost when syncing, and a failed sync no longer overwrites the backup.',
-        'Light theme: the player\'s error screen, the header over the video in landscape and chat usernames are readable again.',
+        "Light theme: the player's error screen, the header over the video in landscape and chat usernames are readable again.",
         'Phone: the player bar no longer cuts off full screen and picture in picture, the chat box is no longer under the home bar, and the chapters menu fits in a small player.',
         'The VOD list shows even with cookies blocked, and “Don’t share” is respected by a usage count already waiting to go.',
       ],
@@ -2234,18 +2700,10 @@ export const CHANGELOG = [
   {
     version: '2026.10.17b',
     items: {
-      it: [
-        'Notifiche dirette: scegli quali canali seguono l\'avviso (Aggiusti → Notifiche → Canali notificati).',
-      ],
-      fr: [
-        'Notifications de live : choisis quelles chaînes suivies te préviennent (Réglages → Notifications → Chaînes notifiées).',
-      ],
-      en: [
-        'Live notifications: pick which followed channels notify you (Settings → Notifications → Notified channels).',
-      ],
-      es: [
-        'Notificaciones de directos: elige qué canales seguidos te avisan (Ajustes → Notificaciones → Canales notificados).',
-      ],
+      it: ["Notifiche dirette: scegli quali canali seguono l'avviso (Aggiusti → Notifiche → Canali notificati)."],
+      fr: ['Notifications de live : choisis quelles chaînes suivies te préviennent (Réglages → Notifications → Chaînes notifiées).'],
+      en: ['Live notifications: pick which followed channels notify you (Settings → Notifications → Notified channels).'],
+      es: ['Notificaciones de directos: elige qué canales seguidos te avisan (Ajustes → Notificaciones → Canales notificados).'],
       ru: [
         'Уведомления о трансляциях: выберите, какие отслеживаемые каналы будут вас уведомлять (Настройки → Уведомления → Каналы с уведомлениями).',
       ],
@@ -2280,7 +2738,7 @@ export const CHANGELOG = [
     version: '2026.10.16a',
     items: {
       it: [
-        'Chat: l\'ora dei messaggi viene visualizzata in formato di 12 ore (a.m./p.m.) o 24 ore a seconda del tuo dispositivo, o come preferisci (Aggiusti → Chat → Formatto orario).',
+        "Chat: l'ora dei messaggi viene visualizzata in formato di 12 ore (a.m./p.m.) o 24 ore a seconda del tuo dispositivo, o come preferisci (Aggiusti → Chat → Formatto orario).",
       ],
       fr: [
         'Chat : l’heure des messages s’affiche en 12 h (AM/PM) ou en 24 h selon ton appareil, ou comme tu préfères (Réglages → Chat → Format de l’heure).',
@@ -2299,42 +2757,32 @@ export const CHANGELOG = [
   {
     version: '2026.10.15b',
     items: {
-      it: [
-        'Chat: i GIF inviati con la tastiera GIF di Twitch vengono ora visualizzati nel chat, come su Twitch.',
-      ],
-      fr: [
-        'Chat : les GIF envoyés avec le clavier GIF de Twitch s’affichent dans le chat, comme sur Twitch.',
-      ],
-      en: [
-        'Chat: GIFs sent with Twitch’s GIF keyboard now show up in the chat, like on Twitch.',
-      ],
-      es: [
-        'Chat: los GIF enviados con el teclado de GIF de Twitch ahora aparecen en el chat, como en Twitch.',
-      ],
-      ru: [
-        'Чат: GIF, отправленные через GIF-клавиатуру Twitch, теперь показываются в чате, как на Twitch.',
-      ],
+      it: ['Chat: i GIF inviati con la tastiera GIF di Twitch vengono ora visualizzati nel chat, come su Twitch.'],
+      fr: ['Chat : les GIF envoyés avec le clavier GIF de Twitch s’affichent dans le chat, comme sur Twitch.'],
+      en: ['Chat: GIFs sent with Twitch’s GIF keyboard now show up in the chat, like on Twitch.'],
+      es: ['Chat: los GIF enviados con el teclado de GIF de Twitch ahora aparecen en el chat, como en Twitch.'],
+      ru: ['Чат: GIF, отправленные через GIF-клавиатуру Twitch, теперь показываются в чате, как на Twitch.'],
     },
   },
   {
     version: '2026.10.15a',
     items: {
       it: [
-        'Multi-live: fino a quattro video fianco a fianco, live e VOD mescolati. Aggiungi un VOD con il «+» della tua scheda o incolla il link sul mosaico; riprende dove l\'hai lasciato, e quello che suona ha i suoi controlli (riproduci, ±10 s, barra posizione) e il suo chat ripetuto.',
+        "Multi-live: fino a quattro video fianco a fianco, live e VOD mescolati. Aggiungi un VOD con il «+» della tua scheda o incolla il link sul mosaico; riprende dove l'hai lasciato, e quello che suona ha i suoi controlli (riproduci, ±10 s, barra posizione) e il suo chat ripetuto.",
         'Qualità preferita (Aggiusti → Riproduttore): Auto, Source, 1080p… o solo audio, per ogni diretta e ogni VOD (la più vicina sotto se il canale non ne ha). «Auto» inizia più in alto, non rimane più bloccato in 360p e mostra la qualità che si riproduce ( «Auto · 720p» ).',
-        'Diretti: il video non cambia più di velocità per raggiungere il diretto, fa un piccolo salto se necessario: il suono rimane sincronizzato con l\'immagine, anche in multi-live. Se fai 10 secondi indietro, il riproduttore non ti riporta più solo al live.',
+        "Diretti: il video non cambia più di velocità per raggiungere il diretto, fa un piccolo salto se necessario: il suono rimane sincronizzato con l'immagine, anche in multi-live. Se fai 10 secondi indietro, il riproduttore non ti riporta più solo al live.",
         'Pause pubblicitarie del canale: quando Twitch sostituisce il live con il suo schermo «Commercial break in progress», un avviso lo spiega con un conto alla rovescia, e il suono si spegne fino a quando il live ritorna (potete riavviarlo).',
-        'Installa il sito come app (Aggiusta → Installa l\'app): un\'icona sullo schermo iniziale e la propria finestra. Le notifiche dal vivo arrivano con il sito chiuso, anche su iPhone e iPad una volta installato il sito (iOS 16.4 o successivo), e le impostazioni indicano se sono attive.',
-        'Chat: il Treno dell\'Hype è già visualizzato, anche senza conto: la scheda «Entrant» con il suo conto indietro, poi la partenza, il livello in corso con la sua barra e il tempo rimanente, e la fine.',
-        'Nasconde un canale o una categoria con l\'occhio tagliato dalla scheda (si rivela dal Settings); ciò che segue o fissa non viene mai nascosto. Senza contare, «Cargar más» ora va oltre i primi 100 (categorie, video, clip e VOD di un canale), e il Top dei video lo ha anche.',
+        "Installa il sito come app (Aggiusta → Installa l'app): un'icona sullo schermo iniziale e la propria finestra. Le notifiche dal vivo arrivano con il sito chiuso, anche su iPhone e iPad una volta installato il sito (iOS 16.4 o successivo), e le impostazioni indicano se sono attive.",
+        "Chat: il Treno dell'Hype è già visualizzato, anche senza conto: la scheda «Entrant» con il suo conto indietro, poi la partenza, il livello in corso con la sua barra e il tempo rimanente, e la fine.",
+        "Nasconde un canale o una categoria con l'occhio tagliato dalla scheda (si rivela dal Settings); ciò che segue o fissa non viene mai nascosto. Senza contare, «Cargar más» ora va oltre i primi 100 (categorie, video, clip e VOD di un canale), e il Top dei video lo ha anche.",
         'VOD: velocità da 0,25× a 2× (tasti < e >), conservata da un VOD all\'altro; i live seguono a 1×. Le parti dei VOD recenti che conservano il suono non sono più contrassegnate come "suono muto".',
         'Chat: se sei bandito da un canale, il loro chat continua a leggere solo (avviso e pulsante «Riprovare con il mio account» ). E il chat si connette in pochi secondi anche se una fonte di emozioni è lenta (VPN, rete filtrata).',
         'Scheda delle emotes più complete: tipo (abbonato livello 1 a 3, punti del canale…) e il suo canale a un clic, autore e collegamento per BTTV, FFZ e 7TV; si apre anche con un clic destro nel selettore. Le emozioni animate di FFZ finalmente si muovono.',
         'Riproduzione più solida: se qualcosa fallisce, il riproduttore e il multi-live riprovano e poi cambiano il relay o il Worker invece di rimanere in ciclo; un VOD salta una parte scomparsa, e un VOD la cui ultima mancanza termina normalmente. I vecchi video upload e i momenti salienti molto antichi vengono riprodotti.',
-        'Chat: Intro invia sempre il tuo messaggio, Tab (o un clic) sceglie l\'emote o il nome suggerito; i tuoi messaggi sembrano come quelli degli altri, e gli emoti appena dopo un emoji si mostrano bene. Chat dei VOD: dopo un salto vengono visualizzati i messaggi di poco prima, e un errore di Twitch non lo ferma più.',
-        'Se Twitch non risponde all\'apertura del sito, si inizia la sesión; il logo non ricarica più la pagina; sul cellulare, un download troppo grande si ferma con un messaggio invece di bloccare la scheda.',
-        'Copia di sicurezza: un file importato recupera anche il tema, l\'accento e l\'ordine delle fonti, ma non può più cambiare il Worker usato, e l\'esportazione non include più l\'indirizzo del Worker personale.',
-        'Sondaggi: lo sviluppatore può fare una domanda sotto l\'annuncio di inizio; voti senza conto (una o più opzioni a seconda del sondaggio), puoi cambiare idea fino alla fine e vedere i risultati appena voti.',
+        "Chat: Intro invia sempre il tuo messaggio, Tab (o un clic) sceglie l'emote o il nome suggerito; i tuoi messaggi sembrano come quelli degli altri, e gli emoti appena dopo un emoji si mostrano bene. Chat dei VOD: dopo un salto vengono visualizzati i messaggi di poco prima, e un errore di Twitch non lo ferma più.",
+        "Se Twitch non risponde all'apertura del sito, si inizia la sesión; il logo non ricarica più la pagina; sul cellulare, un download troppo grande si ferma con un messaggio invece di bloccare la scheda.",
+        "Copia di sicurezza: un file importato recupera anche il tema, l'accento e l'ordine delle fonti, ma non può più cambiare il Worker usato, e l'esportazione non include più l'indirizzo del Worker personale.",
+        "Sondaggi: lo sviluppatore può fare una domanda sotto l'annuncio di inizio; voti senza conto (una o più opzioni a seconda del sondaggio), puoi cambiare idea fino alla fine e vedere i risultati appena voti.",
       ],
       fr: [
         'Multi-live : jusqu’à quatre vidéos côte à côte, directs et VODs mêlés. Ajoute une VOD avec le « + » de sa carte ou en collant son lien dans la mosaïque ; elle reprend où tu en étais, et celle qui a le son a ses commandes (lecture, ±10 s, barre de position) et son chat rejoué.',
@@ -2410,12 +2858,12 @@ export const CHANGELOG = [
     version: '2026.10.12a',
     items: {
       it: [
-        'Tematiche: fondo chiaro, scuro, nero OLED o scheda (o quella del tuo dispositivo), e sette colori di accento, come nell\'app (Aggiusti → Appearance).',
+        "Tematiche: fondo chiaro, scuro, nero OLED o scheda (o quella del tuo dispositivo), e sette colori di accento, come nell'app (Aggiusti → Appearance).",
         'Controlla i tuoi streamers preferiti: il chinchetta della tua carta (o alla fine della tua riga disconnessa) li mette in cima al Segui.',
         'Chat: una carta annuncia i drop del canale (ricompensa, tempo di visualizzazione, fine, dettagli); una volta chiusa, non torna.',
         'Chat: clicca su un emote o su un badge per vedere il suo nome esatto e da dove viene (Twitch, BetterTTV, FrankerFaceZ, 7TV), copialo o aggiungilo al tuo messaggio.',
         'Emotes di BetterTTV: le emotes personali degli abbonati BTTV Pro vengono visualizzate appena BTTV le annuncia, e quelle aggiunte al canale durante il live vengono visualizzate al momento.',
-        'Diretto: mai meno di 4 secondi dal diretto (più vicino, la riproduzione poteva essere congelata), anche all\'avanguardia o con «Direct».',
+        "Diretto: mai meno di 4 secondi dal diretto (più vicino, la riproduzione poteva essere congelata), anche all'avanguardia o con «Direct».",
         'Diretto: una breve interruzione della rete non trasmette più il video sul nostro server per una settimana; restituisce solo ai server di Twitch non appena rispondono.',
         'I miei rapporti: un avviso ti informa quando lo sviluppatore risponde.',
         'Impostazioni: la scelta della lingua non è più un problema mobile.',
@@ -2471,20 +2919,64 @@ export const CHANGELOG = [
     items: {
       it: [
         'Chat: le modalità della sala (solo seguaci e da quando, abbonati, modalità lenta…) appaiono sul campo, le regole del canale vengono accettate prima del primo messaggio, e un messaggio rifiutato da Twitch viene ritirato con il motivo.',
-        'Impostazioni avanzate: se il Worker di TwitchUnblock cade, il sito può utilizzare il tuo (disponibile dal repositorio del sito), prima per la riproduzione, o per tutto.',
+        'Impostazioni avanzate: se il Worker di Unblock cade, il sito può utilizzare il tuo (disponibile dal repositorio del sito), prima per la riproduzione, o per tutto.',
         'Categorie: filtra i direct per lingua (tutti o solo uno), una scelta che viene salvata per tutte le categorie.',
         'Da Impostazioni → Lettore puoi scegliere l’ordine delle sorgenti delle dirette. Se una sorgente non risponde, viene provata la successiva. Selezionando una sorgente nel menu ⋯ del lettore, la sposti in cima all’elenco.',
         'Luminous Europa: «Source» ha dato uno schermo nero ai canali che emettono con diverse codificazioni (gotaga…); ora ogni qualità conserva il suo nome (1080p60…).',
         'I miei rapporti: nuovo stato «Visto», quando il tuo messaggio è stato letto.',
         'Notifiche di diretta: una notifica quando un canale che segui inizia una diretta, anche con il sito chiuso (Aggiusti → Notifiche). Su iPhone e iPad, prima aggiungi il sito allo schermo iniziale.',
         'I VOD con il nuovo formato di Twitch recuperano anche il suono originale delle parti silenziose.',
-        'Scarica un VOD, o solo un pezzo (da un momento all\'altro, da dove sei, per i successivi 10 minuti), nella qualità che scegli: pulsante «Scaricare» sotto il video. Le parti silenziate da musica protetta conservano il loro suono originale finché Twitch lo ha. Chrome ed Edge lo scrivono direttamente sul disco.',
-        'Multi-live: guarda fino a quattro live uno accanto all\'altro. Il pulsante «+» di una scheda live (o «Multi-live» nella pagina di un canale e sotto il lettore) li aggiunge; clicca su un live per sentirlo, doppio clic per lo schermo completo. Su schermi più grandi, il suo chat viene visualizzato sulla destra. Il link del mosaico può essere condiviso.',
+        "Scarica un VOD, o solo un pezzo (da un momento all'altro, da dove sei, per i successivi 10 minuti), nella qualità che scegli: pulsante «Scaricare» sotto il video. Le parti silenziate da musica protetta conservano il loro suono originale finché Twitch lo ha. Chrome ed Edge lo scrivono direttamente sul disco.",
+        "Multi-live: guarda fino a quattro live uno accanto all'altro. Il pulsante «+» di una scheda live (o «Multi-live» nella pagina di un canale e sotto il lettore) li aggiunge; clicca su un live per sentirlo, doppio clic per lo schermo completo. Su schermi più grandi, il suo chat viene visualizzato sulla destra. Il link del mosaico può essere condiviso.",
       ],
-      fr: ['Chat : les modes du salon (followers uniquement et depuis combien de temps, abonnés, mode lent…) s’affichent au-dessus du champ, les règles de la chaîne s’acceptent avant le premier message, et un message refusé par Twitch est retiré avec la raison.', 'Réglages experts : si le Worker de TwitchUnblock tombe, le site peut passer par le tien (déployé depuis le dépôt du site), en premier pour la lecture, ou pour tout.', 'Catégories : filtre les lives par langue (toutes, ou une seule), un choix gardé pour toutes les catégories.', 'Direct : choisis l’ordre des sources (Réglages → Lecteur). Si une source ne répond pas, la suivante prend le relais ; en choisir une dans le menu ⚙ du lecteur la met en tête.', 'Luminous Europe : « Source » donnait un écran noir sur les chaînes qui diffusent en multi-encodage (gotaga…) ; chaque qualité y garde maintenant son nom (1080p60…).', 'Mes signalements : nouvel état « Vu », quand ton message a été lu.', 'Notifications de live : une notification quand une chaîne que tu suis passe en live, même site fermé (Réglages → Notifications). Sur iPhone et iPad, ajoute d’abord le site à l’écran d’accueil.', 'Les VODs au nouveau format de Twitch retrouvent elles aussi le son d’origine des passages coupés.', 'Télécharge une VOD, ou juste un passage (de tel instant à tel autre, depuis là où tu en es, les 10 minutes suivantes), dans la qualité de ton choix : bouton « Télécharger » sous la vidéo. Les passages coupés pour musique protégée gardent leur son d’origine tant que Twitch l’a encore. Chrome et Edge l’écrivent directement sur le disque.', 'Multi-live : regarde jusqu’à quatre directs côte à côte. Le bouton « + » d’une carte de live (ou « Multi-live » sur la page d’une chaîne et sous le lecteur) les ajoute ; un clic sur un direct lui donne le son, double-clic pour le plein écran. Sur grand écran, son chat s’affiche à droite. Le lien de la mosaïque se partage.'],
-      en: ['Chat: the room’s modes (followers only and for how long, subscribers only, slow mode…) show above the message box, the channel’s rules are accepted before your first message, and a message Twitch refuses is removed with the reason.', 'Expert settings: if TwitchUnblock’s Worker goes down, the site can use yours (deployed from the site’s repository), first for playback, or for everything.', 'Categories: filter the lives by language (all, or a single one), kept for every category.', 'Live: pick the order of the sources (Settings → Player). If a source doesn’t answer, the next one takes over; picking one from the player’s ⚙ menu moves it to the top.', 'Luminous Europe: “Source” gave a black screen on channels that stream with multiple encodes (gotaga…); each quality now keeps its own name (1080p60…).', 'My reports: a new “Seen” status, once your message has been read.', 'Live notifications: a notification when a channel you follow goes live, even with the site closed (Settings → Notifications). On iPhone and iPad, add the site to your Home Screen first.', 'VODs in Twitch’s new format get their muted parts’ original sound back too.', 'Download a VOD, or just a part of it (from one time to another, from where you are, the next 10 minutes), in the quality you pick: “Download” button under the video. Parts muted for copyrighted music keep their original sound while Twitch still has it. Chrome and Edge write it straight to disk.', 'Multi-live: watch up to four streams side by side. The “+” button on a live card (or “Multi-live” on a channel page and under the player) adds them; click a stream to hear it, double-click for fullscreen. On large screens, its chat shows on the right. The mosaic’s link can be shared.'],
-      es: ['Chat: los modos de la sala (solo seguidores y desde cuándo, suscriptores, modo lento…) aparecen sobre el campo, las reglas del canal se aceptan antes del primer mensaje, y un mensaje rechazado por Twitch se retira con el motivo.', 'Ajustes avanzados: si el Worker de TwitchUnblock cae, el sitio puede usar el tuyo (desplegado desde el repositorio del sitio), primero para la reproducción, o para todo.', 'Categorías: filtra los directos por idioma (todos, o uno solo), una elección que se guarda para todas las categorías.', 'Directo: elige el orden de las fuentes (Ajustes → Reproductor). Si una fuente no responde, la siguiente toma el relevo; elegir una en el menú ⚙ del reproductor la pone primera.', 'Luminous Europa: «Source» daba pantalla negra en los canales que emiten con varias codificaciones (gotaga…); ahora cada calidad conserva su nombre (1080p60…).', 'Mis reportes: nuevo estado «Visto», cuando tu mensaje ha sido leído.', 'Notificaciones de directos: una notificación cuando un canal que sigues empieza un directo, incluso con el sitio cerrado (Ajustes → Notificaciones). En iPhone y iPad, añade primero el sitio a la pantalla de inicio.', 'Los VODs con el nuevo formato de Twitch también recuperan el sonido original de las partes silenciadas.', 'Descarga un VOD, o solo un fragmento (de un momento a otro, desde donde estás, los 10 minutos siguientes), en la calidad que elijas: botón «Descargar» bajo el vídeo. Las partes silenciadas por música protegida conservan su sonido original mientras Twitch lo tenga. Chrome y Edge lo escriben directamente en el disco.', 'Multi-live: mira hasta cuatro directos uno al lado del otro. El botón «+» de una tarjeta de directo (o «Multi-live» en la página de un canal y bajo el reproductor) los añade; haz clic en un directo para oírlo, doble clic para pantalla completa. En pantallas grandes, su chat aparece a la derecha. El enlace del mosaico se puede compartir.'],
-      ru: ['Чат: режимы чата (только фолловеры и с какого срока, подписчики, медленный режим…) видны над полем ввода, правила канала принимаются перед первым сообщением, а отклонённое Twitch сообщение убирается с указанием причины.', 'Расширенные настройки: если Worker TwitchUnblock упадёт, сайт может работать через ваш (из репозитория сайта) — сначала для воспроизведения или для всего.', 'Категории: фильтр трансляций по языку (все или один), выбор сохраняется для всех категорий.', 'Трансляции: выберите порядок источников (Настройки → Плеер). Если источник не отвечает, его заменяет следующий; выбор источника в меню ⚙ плеера ставит его первым.', 'Luminous Европа: «Source» давал чёрный экран на каналах с несколькими кодировками (gotaga…); теперь у каждого качества своё название (1080p60…).', 'Мои обращения: новый статус «Просмотрено», когда ваше сообщение прочитано.', 'Уведомления о трансляциях: уведомление, когда отслеживаемый канал начинает трансляцию, даже если сайт закрыт (Настройки → Уведомления). На iPhone и iPad сначала добавьте сайт на экран «Домой».', 'VOD в новом формате Twitch тоже получают обратно оригинальный звук заглушённых фрагментов.', 'Скачивайте VOD целиком или только фрагмент (с одного момента до другого, с текущего места, следующие 10 минут) в выбранном качестве: кнопка «Скачать» под видео. Фрагменты, заглушённые из-за защищённой музыки, сохраняют оригинальный звук, пока он есть у Twitch. Chrome и Edge пишут файл прямо на диск.', 'Мульти-просмотр: смотрите до четырёх трансляций рядом. Кнопка «+» на карточке трансляции (или «Мульти-просмотр» на странице канала и под плеером) добавляет их; щелчок по трансляции включает её звук, двойной щелчок — полный экран. На большом экране справа показывается её чат. Ссылкой на мозаику можно поделиться.'],
+      fr: [
+        'Chat : les modes du salon (followers uniquement et depuis combien de temps, abonnés, mode lent…) s’affichent au-dessus du champ, les règles de la chaîne s’acceptent avant le premier message, et un message refusé par Twitch est retiré avec la raison.',
+        'Réglages experts : si le Worker de Unblock tombe, le site peut passer par le tien (déployé depuis le dépôt du site), en premier pour la lecture, ou pour tout.',
+        'Catégories : filtre les lives par langue (toutes, ou une seule), un choix gardé pour toutes les catégories.',
+        'Direct : choisis l’ordre des sources (Réglages → Lecteur). Si une source ne répond pas, la suivante prend le relais ; en choisir une dans le menu ⚙ du lecteur la met en tête.',
+        'Luminous Europe : « Source » donnait un écran noir sur les chaînes qui diffusent en multi-encodage (gotaga…) ; chaque qualité y garde maintenant son nom (1080p60…).',
+        'Mes signalements : nouvel état « Vu », quand ton message a été lu.',
+        'Notifications de live : une notification quand une chaîne que tu suis passe en live, même site fermé (Réglages → Notifications). Sur iPhone et iPad, ajoute d’abord le site à l’écran d’accueil.',
+        'Les VODs au nouveau format de Twitch retrouvent elles aussi le son d’origine des passages coupés.',
+        'Télécharge une VOD, ou juste un passage (de tel instant à tel autre, depuis là où tu en es, les 10 minutes suivantes), dans la qualité de ton choix : bouton « Télécharger » sous la vidéo. Les passages coupés pour musique protégée gardent leur son d’origine tant que Twitch l’a encore. Chrome et Edge l’écrivent directement sur le disque.',
+        'Multi-live : regarde jusqu’à quatre directs côte à côte. Le bouton « + » d’une carte de live (ou « Multi-live » sur la page d’une chaîne et sous le lecteur) les ajoute ; un clic sur un direct lui donne le son, double-clic pour le plein écran. Sur grand écran, son chat s’affiche à droite. Le lien de la mosaïque se partage.',
+      ],
+      en: [
+        'Chat: the room’s modes (followers only and for how long, subscribers only, slow mode…) show above the message box, the channel’s rules are accepted before your first message, and a message Twitch refuses is removed with the reason.',
+        'Expert settings: if Unblock’s Worker goes down, the site can use yours (deployed from the site’s repository), first for playback, or for everything.',
+        'Categories: filter the lives by language (all, or a single one), kept for every category.',
+        'Live: pick the order of the sources (Settings → Player). If a source doesn’t answer, the next one takes over; picking one from the player’s ⚙ menu moves it to the top.',
+        'Luminous Europe: “Source” gave a black screen on channels that stream with multiple encodes (gotaga…); each quality now keeps its own name (1080p60…).',
+        'My reports: a new “Seen” status, once your message has been read.',
+        'Live notifications: a notification when a channel you follow goes live, even with the site closed (Settings → Notifications). On iPhone and iPad, add the site to your Home Screen first.',
+        'VODs in Twitch’s new format get their muted parts’ original sound back too.',
+        'Download a VOD, or just a part of it (from one time to another, from where you are, the next 10 minutes), in the quality you pick: “Download” button under the video. Parts muted for copyrighted music keep their original sound while Twitch still has it. Chrome and Edge write it straight to disk.',
+        'Multi-live: watch up to four streams side by side. The “+” button on a live card (or “Multi-live” on a channel page and under the player) adds them; click a stream to hear it, double-click for fullscreen. On large screens, its chat shows on the right. The mosaic’s link can be shared.',
+      ],
+      es: [
+        'Chat: los modos de la sala (solo seguidores y desde cuándo, suscriptores, modo lento…) aparecen sobre el campo, las reglas del canal se aceptan antes del primer mensaje, y un mensaje rechazado por Twitch se retira con el motivo.',
+        'Ajustes avanzados: si el Worker de Unblock cae, el sitio puede usar el tuyo (desplegado desde el repositorio del sitio), primero para la reproducción, o para todo.',
+        'Categorías: filtra los directos por idioma (todos, o uno solo), una elección que se guarda para todas las categorías.',
+        'Directo: elige el orden de las fuentes (Ajustes → Reproductor). Si una fuente no responde, la siguiente toma el relevo; elegir una en el menú ⚙ del reproductor la pone primera.',
+        'Luminous Europa: «Source» daba pantalla negra en los canales que emiten con varias codificaciones (gotaga…); ahora cada calidad conserva su nombre (1080p60…).',
+        'Mis reportes: nuevo estado «Visto», cuando tu mensaje ha sido leído.',
+        'Notificaciones de directos: una notificación cuando un canal que sigues empieza un directo, incluso con el sitio cerrado (Ajustes → Notificaciones). En iPhone y iPad, añade primero el sitio a la pantalla de inicio.',
+        'Los VODs con el nuevo formato de Twitch también recuperan el sonido original de las partes silenciadas.',
+        'Descarga un VOD, o solo un fragmento (de un momento a otro, desde donde estás, los 10 minutos siguientes), en la calidad que elijas: botón «Descargar» bajo el vídeo. Las partes silenciadas por música protegida conservan su sonido original mientras Twitch lo tenga. Chrome y Edge lo escriben directamente en el disco.',
+        'Multi-live: mira hasta cuatro directos uno al lado del otro. El botón «+» de una tarjeta de directo (o «Multi-live» en la página de un canal y bajo el reproductor) los añade; haz clic en un directo para oírlo, doble clic para pantalla completa. En pantallas grandes, su chat aparece a la derecha. El enlace del mosaico se puede compartir.',
+      ],
+      ru: [
+        'Чат: режимы чата (только фолловеры и с какого срока, подписчики, медленный режим…) видны над полем ввода, правила канала принимаются перед первым сообщением, а отклонённое Twitch сообщение убирается с указанием причины.',
+        'Расширенные настройки: если Worker Unblock упадёт, сайт может работать через ваш (из репозитория сайта) — сначала для воспроизведения или для всего.',
+        'Категории: фильтр трансляций по языку (все или один), выбор сохраняется для всех категорий.',
+        'Трансляции: выберите порядок источников (Настройки → Плеер). Если источник не отвечает, его заменяет следующий; выбор источника в меню ⚙ плеера ставит его первым.',
+        'Luminous Европа: «Source» давал чёрный экран на каналах с несколькими кодировками (gotaga…); теперь у каждого качества своё название (1080p60…).',
+        'Мои обращения: новый статус «Просмотрено», когда ваше сообщение прочитано.',
+        'Уведомления о трансляциях: уведомление, когда отслеживаемый канал начинает трансляцию, даже если сайт закрыт (Настройки → Уведомления). На iPhone и iPad сначала добавьте сайт на экран «Домой».',
+        'VOD в новом формате Twitch тоже получают обратно оригинальный звук заглушённых фрагментов.',
+        'Скачивайте VOD целиком или только фрагмент (с одного момента до другого, с текущего места, следующие 10 минут) в выбранном качестве: кнопка «Скачать» под видео. Фрагменты, заглушённые из-за защищённой музыки, сохраняют оригинальный звук, пока он есть у Twitch. Chrome и Edge пишут файл прямо на диск.',
+        'Мульти-просмотр: смотрите до четырёх трансляций рядом. Кнопка «+» на карточке трансляции (или «Мульти-просмотр» на странице канала и под плеером) добавляет их; щелчок по трансляции включает её звук, двойной щелчок — полный экран. На большом экране справа показывается её чат. Ссылкой на мозаику можно поделиться.',
+      ],
     },
   },
   {
@@ -2523,18 +3015,24 @@ export const CHANGELOG = [
       it: [
         'Diretto: circa 4 secondi di ritardo invece di circa 10. Il riproduttore utilizza ora i segmenti che Twitch annuncia in anticipo, come il proprio riproduttore, recuperando solo il ritardo dopo un taglio.',
       ],
-      fr: ['Direct : environ 4 s de retard au lieu d’une dizaine. Le lecteur se sert maintenant des segments que Twitch annonce d’avance, comme son propre lecteur, et rattrape tout seul le retard pris après une coupure.'],
-      en: ['Live: about 4 s of delay instead of ten or so. The player now uses the segments Twitch announces ahead of time, like its own player, and catches up by itself after a hiccup.'],
-      es: ['Directo: unos 4 s de retraso en lugar de unos diez. El reproductor usa ahora los segmentos que Twitch anuncia por adelantado, como su propio reproductor, y recupera solo el retraso tras un corte.'],
-      ru: ['Трансляции: задержка около 4 с вместо примерно десяти. Плеер теперь использует сегменты, которые Twitch объявляет заранее, как и его собственный плеер, и сам догоняет эфир после сбоя.'],
+      fr: [
+        'Direct : environ 4 s de retard au lieu d’une dizaine. Le lecteur se sert maintenant des segments que Twitch annonce d’avance, comme son propre lecteur, et rattrape tout seul le retard pris après une coupure.',
+      ],
+      en: [
+        'Live: about 4 s of delay instead of ten or so. The player now uses the segments Twitch announces ahead of time, like its own player, and catches up by itself after a hiccup.',
+      ],
+      es: [
+        'Directo: unos 4 s de retraso en lugar de unos diez. El reproductor usa ahora los segmentos que Twitch anuncia por adelantado, como su propio reproductor, y recupera solo el retraso tras un corte.',
+      ],
+      ru: [
+        'Трансляции: задержка около 4 с вместо примерно десяти. Плеер теперь использует сегменты, которые Twitch объявляет заранее, как и его собственный плеер, и сам догоняет эфир после сбоя.',
+      ],
     },
   },
   {
     version: '2026.10.10b',
     items: {
-      it: [
-        '«I miei rapporti» si aggiornano solo: la risposta e il nuovo stato vengono visualizzati senza caricare la pagina.',
-      ],
+      it: ['«I miei rapporti» si aggiornano solo: la risposta e il nuovo stato vengono visualizzati senza caricare la pagina.'],
       fr: ['« Mes signalements » se met à jour tout seul : la réponse et le nouvel état apparaissent sans recharger la page.'],
       en: ['“My reports” updates on its own: the reply and the new status show up without reloading the page.'],
       es: ['«Mis reportes» se actualiza solo: la respuesta y el nuevo estado aparecen sin recargar la página.'],
@@ -2549,7 +3047,7 @@ export const CHANGELOG = [
         'VOD: le parti che Twitch ha silenziato (musica protetta) vengono visualizzate in arancione nella barra, con un pulsante «Salt». Un giorno o due dopo la trasmissione, Twitch conserva ancora il suono originale: il sito lo ripristina da solo.',
         'Clicca con la ruota (o Ctrl/Cmd + click) su un live, VOD, clip, categoria o canale: si apre in una nuova scheda.',
         'Conto: «Cambiamento di conto» nelle impostazioni. Dopo la chiusura della sessione, Twitch chiede quale account utilizzare invece di riconnettere il precedente.',
-        'Nuova lingua: russo, tradotto con l\'IA; le correzioni sono benvenute ( «Riferire un errore di traduzione» nelle impostazioni).',
+        "Nuova lingua: russo, tradotto con l'IA; le correzioni sono benvenute ( «Riferire un errore di traduzione» nelle impostazioni).",
         'Il sito ha un nuovo indirizzo: twitchunblock.vercel.app.',
       ],
       fr: [
@@ -2591,8 +3089,8 @@ export const CHANGELOG = [
     items: {
       it: [
         'Diretto: circa 6 secondi di ritardo invece di 20. Il riproduttore era troppo lontano dal live (Twitch annuncia segmenti di 6 secondi che durano 2).',
-        'Diretto: ←/→ e i pulsanti ±10 s funzionano anche durante un diretto, per avvicinarsi al diretto o tornare un po\' indietro, come nella modalità immagine in immagine.',
-        'Nuovo: «Informare di un errore o proporre un\'idea» : pulsante nella barra superiore, all\'inizio delle impostazioni, nel menu del riproduttore e nel suo schermo di errore.',
+        "Diretto: ←/→ e i pulsanti ±10 s funzionano anche durante un diretto, per avvicinarsi al diretto o tornare un po' indietro, come nella modalità immagine in immagine.",
+        "Nuovo: «Informare di un errore o proporre un'idea» : pulsante nella barra superiore, all'inizio delle impostazioni, nel menu del riproduttore e nel suo schermo di errore.",
         'Chat: gli annunci (messaggi framed di moderatori e bot) si mostrano bene, il nome non viene più tagliato a pezzi.',
         'Senza contare, il web spiega perché una lista si ferma a 100: è il limite di Twitch per i visitatori senza sesión.',
       ],
@@ -2623,7 +3121,7 @@ export const CHANGELOG = [
     version: '2026.10.07b',
     items: {
       it: [
-        'Link come su Twitch: cambia «twitch.tv» per l\'indirizzo del sito (/xqc, /videos/…?t=1h2m3s, /xqc/clips, /directory/category/just-chatting…). I pulsanti avanti e indietro del browser passano da una pagina all\'altra; dal riproduttore, «tras» lo riduce al minirriproduttore senza interrompere la riproduzione.',
+        "Link come su Twitch: cambia «twitch.tv» per l'indirizzo del sito (/xqc, /videos/…?t=1h2m3s, /xqc/clips, /directory/category/just-chatting…). I pulsanti avanti e indietro del browser passano da una pagina all'altra; dal riproduttore, «tras» lo riduce al minirriproduttore senza interrompere la riproduzione.",
         'Pagina di un canale: nuova scheda «Acerca di» (descrizione, follower, network e pannelli dello streamer).',
         'Clips: «Caricare di più» (100 clips senza account, senza limite di accesso). Passati 100 senza contare, il sito lo indica invece di fermarsi senza altro.',
         'Carte live: il nome apre il canale e la categoria i suoi live, come nel riproduttore.',
@@ -2664,7 +3162,7 @@ export const CHANGELOG = [
     version: '2026.10.07',
     items: {
       it: [
-        'Pagina di un canale: non c\'è più tab «Eliminate» : i VOD cancellati o nascosti vengono visualizzati direttamente tra i VOD, nella loro data, contrassegnati «VOD non elencati».',
+        "Pagina di un canale: non c'è più tab «Eliminate» : i VOD cancellati o nascosti vengono visualizzati direttamente tra i VOD, nella loro data, contrassegnati «VOD non elencati».",
         'Categorie: «Caricare di più» è riavviato (fino a 100 categorie e 100 live per categoria senza account, senza limite di accesso).',
         'Chat sincronizzato: i messaggi vengono ritardati solo in base al tuo ritardo rispetto al live. Nei canali che trasmettono in ritardo, arrivano 10 secondi tardi o più.',
       ],
@@ -2692,7 +3190,7 @@ export const CHANGELOG = [
         'Inizio: nuova scheda «Disconected» per i tuoi canali seguiti senza diretta; «Followed» mostra solo i canali diretti.',
         'Pagina di un canale: la scheda «Eliminati» va subito dopo i VOD.',
         'Nuova visita guidata interattiva, che indica i pulsanti reali del sito (Aggiusta > Visualizza il tutorial di nuovo).',
-        'Ajustamenti: il «Registro dei cambiamenti» mostra tutte le novità dall\'inizio.',
+        "Ajustamenti: il «Registro dei cambiamenti» mostra tutte le novità dall'inizio.",
       ],
       fr: [
         'Accueil : nouvel onglet « Hors ligne » pour tes chaînes suivies hors ligne ; « Suivies » ne montre plus que les lives.',
@@ -2723,9 +3221,7 @@ export const CHANGELOG = [
       fr: [
         'Nouvel onglet « Supprimées » sur la page d’une chaîne : récupère les VODs récemment supprimées, tant que Twitch sert encore leurs segments.',
       ],
-      en: [
-        'New “Deleted” tab on a channel page: recover recently deleted VODs, while Twitch still serves their segments.',
-      ],
+      en: ['New “Deleted” tab on a channel page: recover recently deleted VODs, while Twitch still serves their segments.'],
       es: [
         'Nueva pestaña «Eliminados» en la página de un canal: recupera VODs borrados recientemente, mientras Twitch siga sirviendo sus segmentos.',
       ],
@@ -2735,7 +3231,7 @@ export const CHANGELOG = [
     version: '2026.10.05c',
     items: {
       it: [
-        'Barra di riproduzione dei VOD: quando si scivola, il contatore mostra l\'istante scelto e, sugli schermi tattili, l\'etichetta rimane sopra il pollice.',
+        "Barra di riproduzione dei VOD: quando si scivola, il contatore mostra l'istante scelto e, sugli schermi tattili, l'etichetta rimane sopra il pollice.",
         'Ajustamenti: file spaziati regolarmente in «Circa».',
       ],
       fr: [
@@ -2757,7 +3253,7 @@ export const CHANGELOG = [
     items: {
       it: [
         'Pagina del streamer in schede: VOD, Highlights, Listings e Clips.',
-        'Copia di sicurezza: esporta e importa i tuoi canali seguiti, categorie e impostazioni (Aggiusti > Copia di sicurezza), compatibile con l\'app iOS.',
+        "Copia di sicurezza: esporta e importa i tuoi canali seguiti, categorie e impostazioni (Aggiusti > Copia di sicurezza), compatibile con l'app iOS.",
         'Nuova opzione: disattivare la pausa cliccando sul video (Aggiusta > Riproducibile).',
         'L’indicazione «Offline da» appare nella tua lingua, con la data dell’ultima diretta. Vale anche per ciascun canale offline nella Home.',
       ],
@@ -2872,7 +3368,7 @@ export const CHANGELOG = [
     version: '2026.10.03',
     items: {
       it: [
-        'Gli annunci dello sviluppatore sopra l\'inizio.',
+        "Gli annunci dello sviluppatore sopra l'inizio.",
         'Top di live nella lingua del tuo dispositivo, regolabile nelle impostazioni.',
         'Pagina pubblica /stats (in spagnolo, inglese, francese).',
         'Un collegamento alla Discord nel calcolo e le impostazioni.',

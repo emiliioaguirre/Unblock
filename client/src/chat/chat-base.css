@@ -1,10 +1,8 @@
 /* the chat's own styles, copied from public/assets/styles.css. our look is in chat-skin.css */
 
-
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 
-/* ── Boutons ───────────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 42px; padding: 0 18px; border-radius: var(--r-control);
@@ -33,7 +31,6 @@
 .icon-btn.sm { width: 34px; height: 34px; }
 .icon-btn.xs { width: 24px; height: 24px; border-radius: 6px; }
 
-/* Clases compartidas que también usa el chat (pestañas de emotes, fotos). */
 .segmented { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-control); background: var(--card); border: 1px solid var(--line); }
 .segmented button { padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; color: var(--muted); transition: background 0.15s, color 0.15s; }
 .segmented button:hover { color: var(--text); }
@@ -48,21 +45,13 @@
 .avatar.xs { width: 26px; height: 26px; font-size: 11px; }
 .avatar.lg { width: 72px; height: 72px; font-size: 26px; }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Chat
-   ═══════════════════════════════════════════════════════════════════════════ */
 .chat { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--card); font-size: var(--chat-size, 14px); }
 .chat-head {
   flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 6px 0 14px; border-bottom: 1px solid var(--line);
-  /* Sa largeur règle ce qui s'y affiche (@container plus bas) : la croix,
-     au bout, ne doit jamais sortir du chat. */
+  /* the close button must stay inside the chat at any width */
   container: chat-head / inline-size;
 }
 .chat-head > * { flex-shrink: 0; }
-/* Pas de titre « Chat » : il ne servait à rien et prenait la place.
-   Chat étroit (colonne de téléphone, multi-live, fenêtre réduite) : le
-   texte de l'épinglé part d'abord ; boutons et croix gardent leur
-   taille. */
 @container chat-head (max-width: 460px) {
   .chat-head .pin-chip > span { display: none; }
   .chat-head .pin-chip { padding: 0 8px; }
@@ -73,13 +62,11 @@
 }
 .chat-status { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-status[data-state='disconnected'] { color: var(--danger); }
-/* Message épinglé : bandeau compact d'une ligne, déplié au chevron. */
 .chat-pinned {
   position: relative; flex: none; overflow: hidden;
   background: var(--card-hi); border-bottom: 1px solid var(--line);
 }
 .pin-panel { position: relative; padding: 6px 6px 6px 10px; background: var(--card-hi); }
-/* Drops de la chaîne : carte à fermer sous l'épinglé. */
 .chat-drops { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 8px 8px 8px 12px; background: var(--card-hi); border-bottom: 1px solid var(--line); }
 .chat-drops[hidden] { display: none; }
 .chat-drops > img, .chat-drops .drops-ic { flex: none; width: 34px; height: 34px; object-fit: contain; display: grid; place-items: center; color: var(--purple); }
@@ -88,18 +75,14 @@
 .chat-drops .muted { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-drops .drops-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); }
 .chat-drops .drops-meta a { color: var(--purple); font-weight: 700; }
-/* Emotes et badges : un clic ouvre leur fiche. */
 .chat-list img.emote, .chat-list img.badge, .chat-pinned img.emote, .chat-pinned img.badge,
 .user-card img.emote, .user-card img.badge { cursor: pointer; }
-/* Appui long sur une emote : sa fiche (view.js, pressForInfo), pas le menu
-   d'image de Safari sur iPhone et iPad. */
+/* a long press opens the card, not Safari's image menu */
 .chat-list img.emote, .chat-pinned img.emote, .user-card img.emote { -webkit-touch-callout: none; }
 .chat-info .ci-hide { margin-top: 2px; }
 .chat-info .ci-fav { margin-top: 2px; }
 .chat-info .ci-fav.on { color: var(--purple); }
 .chat-info .ci-fav.on svg { fill: currentColor; }
-/* Plus haute qu'avant (chaîne, autres emotes) : elle défile dans un petit
-   chat, comme celui du multi-live, au lieu d'en déborder. */
 .chat-info {
   position: absolute; left: 10px; right: 10px; bottom: calc(var(--composer-h, 58px) + 12px); z-index: 30;
   display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 16px 16px;
@@ -130,7 +113,6 @@
 .chat-info .ci-title { font-size: 16px; }
 .chat-info .ci-src { margin: 0; font-size: 12px; color: var(--muted); }
 .chat-info .ci-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
-/* Déplié : par-dessus la liste, sans la pousser. */
 .chat-pinned.open { overflow: visible; z-index: 6; }
 .chat-pinned.open .pin-panel { position: absolute; top: 0; left: 0; right: 0; border-bottom: 1px solid var(--line-strong); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); }
 .chat-pinned.can-open { cursor: pointer; }
@@ -149,16 +131,12 @@
 .pin-meta { margin: 1px 0 0 20px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pin-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: color-mix(in srgb, var(--primary) 15%, transparent); }
 .pin-progress i { display: block; height: 100%; background: var(--purple); transform-origin: left center; }
-/* Réduit : pastille dans l'en-tête du chat. Flottante en haut de la liste,
-   elle couvrait la croix des drops, du raid ou de la prédiction. */
 .pin-chip {
   flex: none; display: inline-flex; align-items: center; gap: 5px;
   height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
   background: var(--card-hi); color: var(--purple); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .pin-chip:hover { background: var(--card); }
-/* Chat synchronisé : retard appliqué (« ⏱ −6 s »), barré quand la synchro
-   est coupée ; un clic coupe ou rallume. */
 .chat-sync {
   flex: none; height: 24px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--line);
   background: none; color: var(--muted); font: inherit; font-size: 12px; font-weight: 700;
@@ -177,16 +155,12 @@
 .msg-name:hover { text-decoration: underline; }
 .msg-colon { color: var(--text); }
 .emote { display: inline-block; height: 2em; max-width: 7em; margin: -0.35em 0; vertical-align: middle; object-fit: contain; }
-/* GIF du clavier GIF de Twitch : sur sa propre ligne, taille bornée. */
 .chat-gif { display: block; width: auto; height: auto; max-width: min(100%, 260px); max-height: 160px; margin: 4px 0 2px; border-radius: 8px; }
 .mention { padding: 0 3px; border-radius: 4px; font-weight: 700; background: rgb(var(--tint) / 0.08); }
 .mention.self { background: color-mix(in srgb, var(--primary) 40%, transparent); color: #fff; }
 .msg a { color: var(--purple); text-decoration: underline; text-underline-offset: 2px; }
 .msg.me { background: color-mix(in srgb, var(--primary) 14%, transparent); }
 .msg.old { opacity: 0.6; }
-/* Fond alterné des lignes (réglage du chat, comme 7TV/BTTV) : une ligne sur
-   deux (.alt) teintée, sauf celles qui ont déjà leur fond (mention, mot
-   surveillé, annonce, message du système). */
 .chat[data-alt] { --chat-alt: rgb(var(--tint) / 0.05); }
 .chat[data-alt="purple"] { --chat-alt: rgba(145, 70, 255, 0.14); }
 .chat[data-alt="blue"] { --chat-alt: rgba(47, 124, 246, 0.14); }
@@ -197,14 +171,12 @@
 .msg.deleted .msg-body { text-decoration: line-through; opacity: 0.45; }
 .msg.sys { padding: 6px 16px; color: var(--muted); font-size: 0.88em; font-style: italic; text-align: center; cursor: default; }
 .msg.sys:hover { background: none; }
-/* Ligne « En réponse à » : un bouton (historique de la conversation, showConversation). */
 .msg-reply { display: flex; align-items: center; gap: 4px; width: 100%; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.82em; text-align: left; cursor: pointer; }
 .msg-reply:hover { color: var(--text); }
 .msg-reply > svg { flex: none; }
 .msg-reply span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .msg-reply.open { align-items: flex-start; }
 .msg-reply.open span { white-space: normal; overflow-wrap: anywhere; }
-/* Message d'origine retrouvé : éclairé un instant. */
 .msg-sep { display: flex; align-items: center; gap: 10px; padding: 8px 12px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .msg-sep::before, .msg-sep::after { content: ''; flex: 1; height: 1px; background: var(--line-strong); }
 
@@ -217,7 +189,6 @@
 .chat-resume:hover { background: var(--primary-hi); }
 .chat:not(:has(.chat-composer:not([hidden]))) .chat-resume { bottom: 16px; }
 .chat-empty { position: absolute; top: 44px; left: 0; right: 0; padding: 40px 20px; color: var(--muted); text-align: center; pointer-events: none; }
-/* Chat d'une chaîne hors ligne (openOffline) : ses commandes de bots. */
 .chat-empty .btn { margin-top: 14px; pointer-events: auto; }
 
 .chat-composer { position: relative; flex: none; padding: 10px 10px calc(10px + var(--safe-b)); border-top: 1px solid var(--line); }
@@ -249,8 +220,6 @@
 .emote-search:focus { border-color: var(--primary); }
 .emote-grid { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
 .emote-section { position: sticky; top: 0; z-index: 1; padding: 8px 2px 4px; background: var(--card-hi); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-/* Onglets du sélecteur (« Mes emotes », la chaîne, les globales) ; avatar
-   de la chaîne devant son nom dans « Mes emotes ». */
 .emote-tabs { margin-top: 6px; }
 .emote-tabs button { white-space: nowrap; }
 .emote-section img { width: 16px; height: 16px; margin: -2px 6px 0 0; border-radius: 50%; object-fit: cover; vertical-align: middle; }
@@ -259,8 +228,6 @@
 .emote-cells button { height: 42px; border-radius: 8px; display: grid; place-items: center; }
 .emote-cells button:hover { background: rgb(var(--tint) / 0.08); }
 .emote-cells img { max-height: 28px; max-width: 38px; object-fit: contain; }
-/* Appui long (iPhone, iPad) : la fiche de l'emote, sans le menu d'image, la
-   sélection ni le glisser de Safari, qui l'interrompaient (view.js). */
 .emote-cells { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .emote-cells img { -webkit-user-drag: none; }
 
@@ -313,8 +280,6 @@
 .user-card-label { margin: 14px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .user-card-msgs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
 .uc-msg.deleted { text-decoration: line-through; opacity: 0.5; }
-/* Personnes dans le chat (bouton de l'en-tête) : même panneau que les
-   commandes des bots ; la fiche d'une personne s'ouvre par-dessus. */
 .chat-users .cu-note { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .chat-users .cu-note p { margin: 0; }
 .chat-users .bot-cmds-list { gap: 10px; }
@@ -323,11 +288,9 @@
 .cu-row b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cu-row .muted { font-size: 12px; }
 .chat:has(.chat-users:not([hidden])) .user-card { z-index: 8; }
-/* Modération dans la fiche (modérateurs du chat). */
 .user-card-mod { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .user-card-mod .btn.sm { height: 30px; padding: 0 10px; font-size: 12.5px; gap: 5px; }
 .user-card-mod .btn.danger.armed { background: var(--danger); color: #fff; }
-/* Conversation d'une réponse dans la fiche (showConversation). */
 .user-card-head > .muted { font-size: 13px; }
 .conv-msgs .uc-msg { margin: 0 -6px; padding: 2px 6px; border-radius: 6px; }
 .conv-msg { cursor: pointer; }
@@ -335,8 +298,6 @@
 .conv-msg.on { background: color-mix(in srgb, var(--purple) 18%, transparent); }
 .conv-gone .muted { display: block; font-size: 11px; }
 
-
-/* ── Événements du chat : raid, hype train, prédiction ──────────────────── */
 .chat-events:empty { display: none; }
 .chat-events { flex: none; display: flex; flex-direction: column; }
 .chat-raid {
@@ -363,22 +324,17 @@
 .pred-bar { height: 5px; margin-top: 3px; border-radius: 3px; background: var(--card); overflow: hidden; }
 .pred-bar i { display: block; height: 100%; border-radius: 3px; transition: width 0.4s ease; }
 
-
 /* Raid entrant, abonnements, annonces */
 .msg.notice-raid { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 4px 8px; padding: 8px 10px; border-radius: 8px; font-style: normal; color: var(--text); background: color-mix(in srgb, var(--primary) 16%, transparent); }
 .msg.notice-raid svg { color: var(--purple); flex: none; }
 .btn.xs { height: 26px; padding: 0 10px; font-size: 12px; }
 .msg.notice-sub { color: var(--purple); }
-/* Subs offerts et séries de visionnage masqués (réglages) : ceux déjà affichés aussi. */
 .chat.hide-gifts .msg.gift, .chat.hide-streaks .msg.streak { display: none; }
 .msg.msg-announce { margin: 4px 8px; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--announce) 16%, transparent); }
 
-/* Chat : modes du salon et règles à accepter */
 .chat-modes { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 2px 6px; }
 .chat-mode { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: #fde68a; background: rgba(230, 230, 25, 0.12); }
-/* Banni de ce chat : lu sans le compte, à la place du champ. */
 .chat-banned { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 6px 6px 12px; border-radius: var(--r-control); font-size: 13px; font-weight: 600; color: #fde68a; background: rgba(230, 230, 25, 0.12); }
-/* Colonne étroite (multi-live) : le bouton passe sous le texte. */
 .chat-banned span { flex: 1 1 150px; min-width: 0; }
 .chat-banned .btn { flex: none; max-width: 100%; color: inherit; }
 .chat-rules { margin: 0 0 8px; padding: 12px; border-radius: var(--r-control); background: var(--card-hi); border: 1px solid var(--line-strong); font-size: 13px; max-height: 45vh; overflow-y: auto; }

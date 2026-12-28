@@ -3,7 +3,7 @@ import { cn } from '../lib/cn'
 import { LINKS, useHiddenLinks } from '../project-links'
 import { socialIcon } from '../socialIcons'
 
-const labels: Record<string, string> = { discord: 'discord_join', kofi: 'kofi_support' }
+const labels: Record<string, string> = { sponsor: 'sponsor' }
 
 type Props = { className: string; listClassName?: string }
 

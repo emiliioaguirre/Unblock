@@ -8,7 +8,7 @@ import { Avatar } from './Avatar'
 import { Dialog } from './Dialog'
 import { WelcomeArt } from './WelcomeArt'
 
-const KOFI_URL = LINKS.find(({ id }) => id === 'kofi')!.url
+const SPONSOR_URL = LINKS.find(({ id }) => id === 'sponsor')!.url
 
 export function SupportDialog() {
   const { isOpen, contributors } = useSupport()
@@ -16,7 +16,7 @@ export function SupportDialog() {
     <Dialog className="t-dialog-soft text-center" isOpen={isOpen} onClose={closeSupport} title={ui('supportTitle')} art={<WelcomeArt className="h-40" />}>
       {contributors.length > 0 && <Contributors people={contributors} />}
       <div className="mt-6 flex flex-wrap gap-2">
-        <Link url={KOFI_URL} label={t('kofi_support')} isMain />
+        <Link url={SPONSOR_URL} label={t('sponsor')} isMain />
         <Link url={REPO_URL} label={ui('starUs')} />
       </div>
     </Dialog>

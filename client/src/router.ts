@@ -63,7 +63,7 @@ export const PATHS = {
 }
 
 // site pages, never a channel name
-const OTHER_PAGES = ['apps', 'stats', 'dashboard', 'move', 'videos', 'clip']
+const OTHER_PAGES = ['apps', 'stats', 'dashboard', 'videos', 'clip']
 
 // Twitch has a channel called kick too
 const CHANNEL_TABS = ['videos', 'clips', 'clip', 'schedule']

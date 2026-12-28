@@ -1,12 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Hermes : les événements temps réel de Twitch (successeur du PubSub).
-//
-//  Une seule connexion WebSocket par chaîne regardée, anonyme : raids,
-//  prédictions, hype train, nombre de spectateurs, fin du live, changements
-//  de message épinglé. Chaque notification transporte la même chaîne JSON que
-//  l'ancien PubSub, décodée ici et remise à `onEvent(topic, data)`.
-// ═══════════════════════════════════════════════════════════════════════════
-
 import { GQL_CLIENT_ID } from '../api.js'
 import { uid } from '../util.js'
 
@@ -18,24 +9,29 @@ export class Hermes {
     this.o = o
     this.closed = false
     this.retryDelay = 2000
-    this.subs = new Map()   // id d'abonnement → topic
+    this.subs = new Map()
     this.connect(URL_)
   }
 
   connect(url) {
     if (this.closed) return
     let ws
-    try { ws = new WebSocket(url) } catch { return this.retry() }
+    try {
+      ws = new WebSocket(url)
+    } catch {
+      return this.retry()
+    }
     this.ws = ws
-    // Nouvelle connexion : le chien de garde (toujours armé après une
-    // réouverture) lui laisse le délai entier pour dire bonjour. Avec l'heure
-    // du dernier message de l'ancienne, il coupait toutes les 5 s une
-    // connexion lente à s'établir.
+    // reset, or the old socket's silence would make the watchdog cut a slow new connection
     this.lastSeen = Date.now()
     ws.onmessage = (ev) => {
       if (ws !== this.ws) return
       let msg
-      try { msg = JSON.parse(ev.data) } catch { return }
+      try {
+        msg = JSON.parse(ev.data)
+      } catch {
+        return
+      }
       this.lastSeen = Date.now()
       if (msg.type === 'welcome') {
         this.retryDelay = 2000
@@ -48,14 +44,23 @@ export class Hermes {
         const raw = msg.notification?.pubsub
         if (!topic || typeof raw !== 'string') return
         let data
-        try { data = JSON.parse(raw) } catch { return }
-        try { this.o.onEvent(topic, data) } catch (e) { console.error(e) }
+        try {
+          data = JSON.parse(raw)
+        } catch {
+          return
+        }
+        try {
+          this.o.onEvent(topic, data)
+        } catch (e) {
+          console.error(e)
+        }
       } else if (msg.type === 'reconnect' && msg.reconnect?.url) {
-        // Le serveur demande de changer de nœud : on suit l'adresse donnée.
         this.reopen(msg.reconnect.url)
       }
     }
-    ws.onclose = () => { if (ws === this.ws) this.retry() }
+    ws.onclose = () => {
+      if (ws === this.ws) this.retry()
+    }
   }
 
   subscribeAll() {
@@ -63,15 +68,17 @@ export class Hermes {
     for (const topic of this.o.topics) {
       const id = uid()
       this.subs.set(id, topic)
-      this.ws.send(JSON.stringify({
-        type: 'subscribe', id: uid(),
-        subscribe: { id, type: 'pubsub', pubsub: { topic } },
-        timestamp: new Date().toISOString(),
-      }))
+      this.ws.send(
+        JSON.stringify({
+          type: 'subscribe',
+          id: uid(),
+          subscribe: { id, type: 'pubsub', pubsub: { topic } },
+          timestamp: new Date().toISOString(),
+        }),
+      )
     }
   }
 
-  /** Sans keepalive dans le délai prévu, la connexion est morte : on relance. */
   watch() {
     clearInterval(this.watchdog)
     this.watchdog = setInterval(() => {
@@ -82,7 +89,9 @@ export class Hermes {
   reopen(url) {
     const old = this.ws
     this.ws = null
-    try { old?.close() } catch {}
+    try {
+      old?.close()
+    } catch {}
     this.connect(url)
   }
 
@@ -100,6 +109,8 @@ export class Hermes {
     clearTimeout(this.retryTimer)
     const ws = this.ws
     this.ws = null
-    try { ws?.close() } catch {}
+    try {
+      ws?.close()
+    } catch {}
   }
 }

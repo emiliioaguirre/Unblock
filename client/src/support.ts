@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { read, write } from './lib/storage'
 import { isBusy } from './whats-new'
 
-const REPO = 'TwitchUnblock/TwitchUnblock-Web'
+const REPO = 'emiliioaguirre/Unblock'
 export const REPO_URL = `https://github.com/${REPO}`
 
 const KEPT_KEY = 'tu_contributors'

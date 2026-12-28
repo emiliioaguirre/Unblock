@@ -86,7 +86,7 @@ function OpenIn() {
     savePrefs()
     setApp(id)
   }
-  const options = [{ id: '', label: t('notif_app_off') }, { id: 'app', label: 'TwitchUnblock' }, { id: 'test', label: 'TU Test' }]
+  const options = [{ id: '', label: t('notif_app_off') }, { id: 'app', label: 'Unblock' }, { id: 'test', label: 'TU Test' }]
   return (
     <div className="mt-6">
       <RadioChips name="notif-app" label={t('notif_app')} options={options} value={app} onChange={pick} />

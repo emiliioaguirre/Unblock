@@ -1,23 +1,11 @@
-// ── Pubs cousues dans les VODs ──────────────────────────────────────────
-// Dans certains pays (Japon, fb_mxsa8iie du 18/12), Twitch coud des pubs
-// dans la playlist d'une VOD, comme dans un direct : segments titrés
-// « Amazon… », ou couverts par une DATERANGE de classe « twitch-stitched-ad »
-// (ID « stitched-ad-… »). Depuis la France on n'en voit aucune. Ces segments
-// sont retirés pour de bon, avec leurs balises propres (durée, plage
-// d'octets, date…), leurs DATERANGE, et un EXT-X-MAP ou EXT-X-KEY qui ne
-// sert qu'à eux ; deux EXT-X-DISCONTINUITY qui se suivent n'en font plus
-// qu'une. Les minutes de la VOD (chat, chapitres, reprise) restent donc
-// justes. Même règle que l'app iPhone (TwitchAdPlaylist.removingAds) et
-// Android (VodAds) : à garder pareilles.
+// in some countries, Twitch stitches ads into VOD playlists too
 
 const AD_CLASS = 'twitch-stitched-ad'
-const MAX_AD = 200 // s : une pause plus longue n'est pas crue
+const MAX_AD = 200
 const PER_SEGMENT = ['#EXTINF:', '#EXT-X-BYTERANGE:', '#EXT-X-PROGRAM-DATE-TIME:', '#EXT-X-GAP', '#EXT-X-BITRATE:']
 
 const isAd = (cls, id) => cls === AD_CLASS || Boolean(id?.startsWith('stitched-ad-'))
 
-/** Valeur d'un attribut d'une balise (guillemets retirés) ; les virgules
- *  entre guillemets ne coupent pas. */
 export function tagAttribute(line, name) {
   const colon = line.indexOf(':')
   if (colon < 0) return null
@@ -26,7 +14,10 @@ export function tagAttribute(line, name) {
   let cur = ''
   for (const ch of line.slice(colon + 1)) {
     if (ch === '"') quoted = !quoted
-    if (ch === ',' && !quoted) { fields.push(cur); cur = '' } else cur += ch
+    if (ch === ',' && !quoted) {
+      fields.push(cur)
+      cur = ''
+    } else cur += ch
   }
   fields.push(cur)
   if (quoted) return null
@@ -48,11 +39,11 @@ const date = (v) => {
   return Number.isFinite(t) ? t : null
 }
 
-/** Segments de la playlist ({ line, duration, start, title, ad }) et lignes. */
 export function vodAdSegments(text) {
-  const lines = String(text).split('\n').map((l) => l.trim())
-  // Les DATERANGE peuvent suivre leurs segments, ou répartir début et fin
-  // sur deux balises du même ID : toutes lues d'abord.
+  const lines = String(text)
+    .split('\n')
+    .map((l) => l.trim())
+  // a date range can follow its segments or be split in two tags, so read them all first
   const attrs = new Map()
   for (const l of lines) {
     if (!l.startsWith('#EXT-X-DATERANGE:')) continue
@@ -94,8 +85,6 @@ export function vodAdSegments(text) {
       epoch = segs.length
     } else if (l.startsWith('#EXT-X-PROGRAM-DATE-TIME:')) {
       next = date(l.slice('#EXT-X-PROGRAM-DATE-TIME:'.length))
-      // Première date après des segments : remontée en arrière, jamais
-      // au-delà d'une rupture.
       if (next != null) {
         let cursor = next
         for (let k = segs.length - 1; k >= epoch; k--) {
@@ -118,18 +107,13 @@ export function vodAdSegments(text) {
   })
   for (const s of segs) {
     const end = s.start == null ? null : s.start + s.duration * 1000
-    s.ad = s.title.includes('Amazon')
-      || (s.start != null && ranges.some((r) => s.start < r.end && end > r.start))
+    s.ad = s.title.includes('Amazon') || (s.start != null && ranges.some((r) => s.start < r.end && end > r.start))
   }
   return { lines, segments: segs }
 }
 
-/** Playlist sans ses segments de pub ({ text, removed }), ou null : aucune
- *  pub, ou rien que des pubs (jamais une playlist vide). */
 export function removeVodAds(text) {
   if (typeof text !== 'string' || !text.includes('#EXTINF')) return null
-  // Rien qui ressemble à une pub : la playlist reste telle quelle, sans être
-  // relue en entier (une VOD de 8 h en fait des milliers de lignes).
   if (!text.includes(AD_CLASS) && !text.includes('stitched-ad-') && !text.includes('Amazon')) return null
   const { lines, segments } = vodAdSegments(text)
   const ads = new Set(segments.filter((s) => s.ad).map((s) => s.line))
@@ -150,7 +134,9 @@ export function removeVodAds(text) {
   })
   for (const tag of ['#EXT-X-MAP:', '#EXT-X-KEY:']) {
     const at = []
-    lines.forEach((l, i) => { if (l.startsWith(tag)) at.push(i) })
+    lines.forEach((l, i) => {
+      if (l.startsWith(tag)) at.push(i)
+    })
     at.forEach((start, n) => {
       const end = n + 1 < at.length ? at[n + 1] : lines.length
       const scoped = segments.filter((s) => s.line > start && s.line < end)

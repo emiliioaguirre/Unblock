@@ -1,10 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-//  Message épinglé d'une chaîne.
-//
-//  L'IRC n'annonce pas les épinglages : on interroge GQL, dont la requête
-//  est publique — le bandeau s'affiche donc aussi sans connexion.
-// ═══════════════════════════════════════════════════════════════════════════
-
 import { gql } from '../api.js'
 import { readableColor, tokenizeSegment } from './message.js'
 import { twitchEmote } from './emotes.js'
@@ -28,11 +21,7 @@ const QUERY = `query($l: String!) {
   }
 }`
 
-/** Le message épinglé en cours, ou `null`. Lève quand Twitch ne donne pas
- *  la liste : sans épinglage, elle est vide (`edges: []`) ; une erreur de
- *  Twitch (HTTP 200 sans données) n'est pas « plus de message épinglé » —
- *  le bandeau disparaissait puis revenait à la relecture suivante.
- *  `channelId` : la chaîne du chat, pour ses emotes. */
+// throws when Twitch gives no list: an error doesn't mean nothing is pinned
 export async function fetchPinned(login, channelId) {
   const data = await gql(QUERY, { l: login })
   const edges = data?.channel?.pinnedChatMessages?.edges
@@ -40,7 +29,6 @@ export async function fetchPinned(login, channelId) {
   const node = edges[0]?.node
   const msg = node?.pinnedMessage
   if (!node || !msg) return null
-  // Un épinglage peut avoir une durée : passé son terme, il n'a plus lieu d'être.
   if (node.endsAt && Date.parse(node.endsAt) < Date.now()) return null
 
   const tokens = []
@@ -54,7 +42,10 @@ export async function fetchPinned(login, channelId) {
   if (!tokens.length && msg.content?.text) tokens.push(...tokenizeSegment(msg.content.text, undefined, null, channelId))
 
   const login_ = msg.sender?.login ?? ''
-  const time = (iso) => { const t = Date.parse(iso ?? ''); return Number.isFinite(t) ? t : null }
+  const time = (iso) => {
+    const t = Date.parse(iso ?? '')
+    return Number.isFinite(t) ? t : null
+  }
   return {
     id: node.id,
     tokens,
@@ -64,9 +55,7 @@ export async function fetchPinned(login, channelId) {
     badges: (msg.sender?.displayBadges ?? [])
       .filter((b) => b?.imageURL && /^https:\/\//.test(b.imageURL))
       .map((b) => ({ set: String(b.setID ?? ''), version: String(b.version ?? ''), url: b.imageURL })),
-    // Épinglé par l'auteur lui-même (le cas le plus courant) : inutile de
-    // répéter son nom.
-    pinnedBy: node.pinnedBy?.login && node.pinnedBy.login !== login_ ? node.pinnedBy.displayName ?? '' : '',
+    pinnedBy: node.pinnedBy?.login && node.pinnedBy.login !== login_ ? (node.pinnedBy.displayName ?? '') : '',
     startsAt: time(node.startsAt),
     endsAt: time(node.endsAt),
   }
