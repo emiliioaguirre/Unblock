@@ -5,7 +5,7 @@ What Unblock does and how to set it up. Looking for something else?
 | You want to | Read |
 |---|---|
 | Run your own copy | [Self-hosting](docs/self-hosting.md) |
-| Know exactly how a feature works | [Every feature in detail](docs/details.md) |
+| Know the rules and limits of a feature | [Features in detail](docs/features.md) |
 | Work on the code | [Guides for contributors](docs/README.md) |
 
 ## Features
@@ -108,7 +108,7 @@ Quality, speed, the sleep timer and the audio compressor are in the player's gea
 
 ### Backup
 
-**Export** saves your follows, history and settings to a file. **Import** adds them on another device or in our apps. **Move data** copies everything between `twitchunblock.tech` and `twitchunblock-web.pages.dev`.
+**Export** saves your follows, history and settings to a file. **Import** adds them on another device or in our apps.
 
 ## Unblock Connect
 
@@ -120,11 +120,11 @@ A browser extension for computers that lets the site use your twitch.tv session.
 - Watch without ads where you're subscribed or have Turbo, and in 1440p and above where the channel offers it.
 - Use up to five proxies of your own.
 
-[Install it](extension/INSTALL.md) · [Privacy](extension/PRIVACY.md) · [Its settings in detail](docs/details.md#unblock-connect-extension)
+[Install it](extension/INSTALL.md) · [Privacy](extension/PRIVACY.md) · [Features in detail](docs/features.md#unblock-connect)
 
 ## LG TV (webOS)
 
-The same Twitch and Kick, made for the remote. Install it from the Homebrew Channel or with Developer Mode, or open `/tv/` in the browser of any recent TV. [Which TVs work and how to install it](docs/tv.md).
+The same Twitch and Kick, made for the remote. Open `/tv/` in the browser of any recent TV, or install it on an LG or a Samsung. [Which TVs work and how to install it](docs/tv.md).
 
 - **Sign in with a code:** go to Settings on the TV and enter the code at `twitch.tv/activate`. You can also follow channels without an account.
 - **In the player:** press Up or Down to change the quality, the source or the chat.
@@ -132,7 +132,7 @@ The same Twitch and Kick, made for the remote. Install it from the Homebrew Chan
 
 ## Usage count
 
-Each browser sends us a small signal, at most once an hour, so we know how many people use Unblock. The totals are public at [/stats](https://twitchunblock-web.pages.dev/stats).
+Each browser sends us a small signal, at most once an hour, so we know how many people use Unblock. The totals are public at [/stats](https://unblock.emilioaguirre.dev/stats).
 
 | We count | We never keep |
 |---|---|
@@ -145,4 +145,4 @@ Turn off **Share my usage** in Settings to stop it and delete what we have. [How
 
 ## Get help
 
-Open **Report a bug or suggest an idea** in the profile menu, or ask on [Discord](https://discord.gg/cEsMRdxsVq).
+Open **Report a bug or suggest an idea** in the profile menu.
