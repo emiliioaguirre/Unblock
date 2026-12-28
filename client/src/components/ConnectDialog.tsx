@@ -1,4 +1,4 @@
-import { OWN_URL, SITE } from '../../../public/assets/js/connect.js'
+import { extBrowser, OWN_URL, SITE } from '../../../public/assets/js/connect.js'
 import { closeConnect, showConnect, useConnect, useConnectDrawer, type ConnectView } from '../connect'
 import type { IconName } from '../icons'
 import { t, ui } from '../i18n'
@@ -45,11 +45,12 @@ function Home() {
     )
   }
   if (availability === 'absent') {
+    const canInstall = extBrowser(null) === 'chrome'
     return (
       <div className="grid gap-4">
         <p className="text-pretty text-sm text-muted">{ui('connectPitch')}</p>
-        <a href={installUrl} target="_blank" rel="noopener noreferrer" className={MAIN_LINK}>{t('connect_install')}</a>
-        <p className="text-pretty text-center text-xs text-muted">{ui('connectLoad')}</p>
+        {canInstall && <a href={installUrl} target="_blank" rel="noopener noreferrer" className={MAIN_LINK}>{t('connect_install')}</a>}
+        <p className="text-pretty text-center text-xs text-muted">{ui(canInstall ? 'connectLoad' : 'connectChrome')}</p>
       </div>
     )
   }
