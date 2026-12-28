@@ -108,7 +108,7 @@ Quality, speed, the sleep timer and the audio compressor are in the player's gea
 
 ### Backup
 
-**Export** saves your follows, history and settings to a file. **Import** adds them on another device or in our apps.
+**Export** saves your follows, history and settings to a file. **Import** adds them on another device, or in the TwitchUnblock app for iPhone or Android.
 
 ## Unblock Connect
 
