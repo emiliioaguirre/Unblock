@@ -1,103 +1,58 @@
-# Unblock Connect — Privacy policy
+# Unblock Connect privacy policy
 
-_Last updated: 2026-12-26_
+_Last updated: 2026-12-27_
 
-Unblock Connect is a browser extension that lets the Unblock website
-(<https://twitchunblock.tech>, also at <https://twitchunblock-web.pages.dev>) use the Twitch session of this browser for a closed list
-of actions. This page explains what data the extension handles, where it goes, and what it
-never does.
+Unblock Connect lets the Unblock site (<https://unblock.emilioaguirre.dev>) use this browser's Twitch session for a [fixed list of actions](PROTOCOL.md).
 
-## In short
+- It sends data **only to Twitch**, or to Twitch through your own proxy, and only for the features you use.
+- It sends **nothing to us**: no server, analytics, ads, tracking or sale of data.
+- Your Twitch session and tokens are **never given to the site** or to anyone else.
 
-- The extension sends data **only to Twitch**, and only to provide the features you use.
-- It sends **nothing to the developer**: no server of ours, no analytics, no advertising, no
-  tracking, no sale of data.
-- Your Twitch session and tokens **never leave the extension**: they are not given to the
-  Unblock website, nor to anyone else.
+## What goes to Twitch
 
-## Data sent to Twitch
+| Data | When and why |
+|---|---|
+| **Your session** (`auth-token` cookie) and an integrity token | To act as your account. We read the session from your cookies each time and never see your password. To get the integrity token, we use a twitch.tv tab you have open, or open a muted one and close it after |
+| **What you do on the site** | Chests, predictions, votes, raids, rewards, drops, follows, clips and your chat badge. Spending points, following, clipping and changing the badge need a real click |
+| **The channel you watch** | About once a minute during a live, so Twitch counts your points, watch streak and drops |
+| **A connection for account events** | While an Unblock tab asks for it, to receive points, chests, prediction results and drops |
+| **Requests for a live's qualities** | When you use higher qualities, with your account |
+| **Requests for your recap and recommended channels** | When the site shows them |
 
-To work, the extension calls Twitch (`twitch.tv`, `gql.twitch.tv`, `hermes.twitch.tv`,
-`usher.ttvnw.net`, `*.playlist.ttvnw.net`, `*.hls.ttvnw.net`, `static.twitchcdn.net`) with
-your existing Twitch session, the same way the twitch.tv website does. Firefox lists these data types when you
-install the extension:
+Firefox calls these *authentication information* and *website activity*, and shows them before you install. Twitch handles them under its [privacy notice](https://www.twitch.tv/p/legal/privacy-notice/).
 
-- **Authentication information.** Your Twitch session (the `auth-token` cookie that Twitch set
-  when you logged in on twitch.tv) and, when Twitch requires one, an integrity token are sent
-  to Twitch with each request. The extension reads the session from your cookies each time it
-  needs it; it never asks for, sees or stores your password. To get the integrity token, it
-  has a www.twitch.tv page make Twitch's own request (using a twitch.tv tab that is already
-  open, or opening an inactive, muted one and closing it right after).
-- **Website activity.** The actions you take through the Unblock website — claiming
-  bonus chests, betting on predictions, voting in polls, joining raids, redeeming channel
-  rewards, claiming drops, following or unfollowing a channel, creating a clip (anything
-  that spends points, follows or clips needs a real click) — and, while you watch a live on
-  the website, a watch-presence event about once a minute (the channel being watched), so
-  that Twitch credits your channel points, watch streak and drops.
-- **Account events.** While an Unblock tab asks for them, the extension keeps a
-  connection to Twitch's `hermes.twitch.tv` (the one twitch.tv uses), authenticated with
-  your session, to receive your account's events: points earned, bonus chests, prediction
-  results and drops progress. The website only gets numbers and identifiers from them.
-- **Live playlists.** When you turn on higher qualities (1440p and above) on the website, the
-  extension asks Twitch for that live's playlists with your account.
-- **My proxy (optional).** If you add proxies of your own in the extension's window, the
-  extension asks Twitch for a live's anonymous playback token and playlists **through that
-  proxy** when the website plays a live with it. These requests are encrypted end to end
-  with Twitch (HTTPS through the proxy): the proxy sees the Twitch addresses contacted, not
-  their content. The proxy's username and password are sent only to that proxy, when it
-  asks for them. Under Chrome, the same Twitch live addresses opened elsewhere in the
-  browser go through the proxy while a live plays with it; under Firefox, only the
-  extension's own requests do.
+## Your proxies
 
-This data goes to Twitch only, is used only for these features, and is handled by Twitch
-under its own privacy notice: <https://www.twitch.tv/p/legal/privacy-notice/>.
+If you add a proxy, a live's anonymous playback token and playlists go through it, encrypted up to Twitch. The proxy sees which Twitch addresses we contact, not their content. Its username and password go only to that proxy, when it asks.
 
-## Data shared with the Unblock website, inside your browser
+In Chrome, the same Twitch addresses opened in other tabs also use the proxy while a live plays through it. In Firefox, only the extension does.
 
-The website can only ask for a closed list of operations (see [PROTOCOL.md](PROTOCOL.md)). It
-receives their results — for example your channel points balance, open predictions and
-polls, drops progress, channel rewards, the link of a clip you created, the live channels
-Twitch recommends to your account, your account's events (numbers and identifiers) and, for
-higher qualities, the live's playlists
-rewritten without any token or playlist address. It never receives your Twitch session,
-cookies or tokens. This exchange happens inside your browser.
+## What the site gets
 
-The Unblock website itself (not this extension) keeps an anonymous usage count, which
-can include whether the extension is installed, its version and the browser; it is described
-on the website's statistics page (<https://twitchunblock-web.pages.dev/stats>).
+Only the results of those actions, inside your browser: your Twitch name and ID, points, predictions, polls, drops, rewards, follows, badges, clip links, recap, recommended channels and account events. For playback, it gets playlists without tokens or playlist addresses. It never gets your session, cookies or tokens, and only learns the numbers of your proxies, not their details.
 
-## Data stored on your device
+The site has its own usage count, separate from the extension. It can include whether the extension is installed, its version and the browser. See <https://unblock.emilioaguirre.dev/stats>.
 
-- The extension's settings (`storage.local`): your choices only, no secret.
-- The proxies you add (`storage.local`, in this browser only): their addresses, usernames
-  and passwords. They are never given to the Unblock website (it only learns which
-  proxy numbers are set) nor sent anywhere but to the proxy itself. Removing a proxy in the
-  window, or uninstalling the extension, erases them.
-- Temporary session data (`storage.session`, kept in the browser's memory and erased when the
-  browser closes): the integrity token, signed playlist addresses and random identifiers used
-  for drops and higher qualities (valid for 6 hours at most), and the last list of live
-  channels recommended to your account (kept one minute).
+## What stays on your device
 
-## What the extension never does
+| Kept | Until |
+|---|---|
+| Your settings, and a random device ID if Twitch hasn't set one | You uninstall the extension |
+| Your proxies, with their usernames and passwords | You remove them or uninstall the extension |
+| The integrity token, your Twitch name and ID, recent actions, playlist addresses (6 hours at most) and recommended channels | You close the browser |
 
-- Send data to the developer or to any third party other than Twitch (and, with My proxy, the proxy you chose).
-- Collect analytics, show advertising, track you or sell data.
+## What it never does
+
+- Send data to us, or to anyone but Twitch and the proxy you choose.
+- Collect analytics, show ads, track you or sell data.
 - Run remote code.
-- Access websites other than Twitch, the Unblock website and Kick's video player
-  when that website embeds it (play, sound, volume and quality only; nothing is collected).
+- Access sites other than Twitch, Unblock, and Kick's player inside Unblock. There it only handles play, sound, volume and quality, and collects nothing.
 
 ## Your choices
 
-- In the extension's window, you can turn off the connection to the Unblock website
-  altogether, automatic claims (chests and drops), and predictions, votes and rewards.
-  Proxies are only used if you add some there.
-- In Firefox, the data types above are shown before installing; if you don't agree, cancel
-  the installation.
-- You can uninstall the extension at any time from your browser's add-ons page; this removes
-  everything it stored.
+- In the extension's window, turn off the connection to Unblock, automatic claims, or predictions, votes and rewards.
+- Uninstall it at any time. That removes everything it stored.
 
-## Contact and changes
+## Contact
 
-Questions or concerns: open an issue at
-<https://github.com/TwitchUnblock/TwitchUnblock-Web/issues>. Changes to this policy are published
-in this file, in the extension's repository.
+Choose **Report a bug or suggest an idea** in the site's profile menu. We publish changes to this policy in this file.
