@@ -1,4 +1,3 @@
-# Copie de hls.js (empreinte SRI vérifiée) : octets gardés tels quels.
+# checked by hash or read as binary: no line ending changes
 public/assets/vendor/** -text
-# Vidéo du message aux programmes extérieurs (segment MPEG-TS) : octets gardés tels quels.
 public/assets/msg/** -text
