@@ -24,3 +24,11 @@ crons = ["* * * * *"]
 
 [observability.logs]
 enabled = true
+
+# a second Worker on another account, only for video: no database, no cron
+[env.fallback]
+workers_dev = true
+routes = []
+
+[env.fallback.triggers]
+crons = []

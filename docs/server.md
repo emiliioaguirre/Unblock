@@ -41,7 +41,7 @@ A cron runs every minute. It sends live notifications and reads the relays' coun
 | `relayUrl` | Your [video relay](relay.md), if you have one |
 | `fallbackApiUrls` | Your second Workers, if you have any |
 
-**A second Worker (optional).** The free plan allows 100,000 requests a day per account. Deploy `worker.js` without a database on another account, and list its address in `fallbackApiUrls`.
+**A second Worker (optional).** The free plan allows 100,000 requests a day per account. On another account, run `npx wrangler deploy --env fallback`, which leaves out the database, and list its address in `fallbackApiUrls`.
 The site then asks it first for playback and keeps the main one as a last resort. A Worker that fails is skipped for 30 minutes.
 
 The iPhone app can use your Worker too: **Settings → Expert settings → Personal Worker**.
