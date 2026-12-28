@@ -1,7 +1,9 @@
-export const DEFAULT_SOURCES = [{ id: 'bg', url: 'https://bg.twitchunblock.tech' }, { id: 'twitch' }]
+const OWN = globalThis.TU_CONFIG?.liveSources ?? []
+export const DEFAULT_SOURCES = OWN.length ? OWN : [{ id: 'bg', url: 'https://bg.twitchunblock.tech' }, { id: 'twitch' }]
 const KEY = 'tu_sources'
-// only our domain, so a hijacked Worker can't send anyone elsewhere
+// only our domain and config.js, so a hijacked Worker can't send anyone elsewhere
 const RELAY = /^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?\.){1,3}twitchunblock\.tech$/
+const isRelay = (url) => RELAY.test(url) || OWN.some((s) => s.url === url)
 const TAKEN = /^(?:auto|account|worker|unknown|other|custom\d?|proxy\d?|as|pp|al2?|eu2?)$/
 
 export function cleanSources(raw) {
@@ -14,7 +16,7 @@ export function cleanSources(raw) {
       out.push({ id })
       continue
     }
-    if (typeof x.url !== 'string' || !RELAY.test(x.url)) continue
+    if (typeof x.url !== 'string' || !isRelay(x.url)) continue
     out.push({
       id,
       url: x.url,
@@ -29,19 +31,20 @@ export function cleanSources(raw) {
 export function storedSources() {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || 'null')
-    const list = cleanSources(v?.list)
+    // a list saved before config.js changed would hide the new relays
+    const list = OWN.length && v?.own !== JSON.stringify(OWN) ? null : cleanSources(v?.list)
     if (list) return { list, at: Number(v.at) || 0 }
   } catch {}
   return { list: DEFAULT_SOURCES, at: 0 }
 }
 export function storeSources(list) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ list, at: Date.now() }))
+    localStorage.setItem(KEY, JSON.stringify({ list, at: Date.now(), ...(OWN.length ? { own: JSON.stringify(OWN) } : {}) }))
   } catch {}
 }
 
 // clients ignore the unknown source mine, it marks the original order as a real choice
-const ORIGIN = DEFAULT_SOURCES.map((s) => s.id)
+const ORIGIN = ['bg', 'twitch']
 const MINE = 'mine'
 const isPersonal = (id) => /^(?:custom|proxy)\d?$/.test(id)
 

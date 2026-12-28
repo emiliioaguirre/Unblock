@@ -797,7 +797,7 @@ function liveSourceSteps(order, wanted, ids) {
 
 // list of live sources, read by the site and the apps at startup
 const SOURCES_KEY = 'live_sources'
-const SOURCES_MAX = 8
+const SOURCES_MAX = 12
 const DEFAULT_SOURCES = [
   { id: 'bg', url: BG_RELAY, on: true },
   { id: 'twitch', on: true },
@@ -806,11 +806,25 @@ const SOURCE_RELAY_RE = /^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?\.){1
 const SOURCE_NOT_RELAY = new Set(['api', 'www', 'relais'].map((n) => `https://${n}.twitchunblock.tech`))
 let sourcesCache = null
 
+// LIVE_SOURCES (JSON) replaces the default list, for relays outside our domain
+let ownSources = null
+function defaultSources(env) {
+  if (!env?.LIVE_SOURCES) return DEFAULT_SOURCES
+  if (ownSources) return ownSources
+  try {
+    const list = JSON.parse(env.LIVE_SOURCES)
+    if (list.some((s) => s.id === 'twitch')) ownSources = list.map((s) => ({ ...s, on: true }))
+  } catch (e) {
+    logCaught('sources/env', e)
+  }
+  return ownSources ?? DEFAULT_SOURCES
+}
+
 async function readSources(env) {
-  if (!env?.DB) return DEFAULT_SOURCES
+  if (!env?.DB) return defaultSources(env)
   if (sourcesCache && sourcesCache.until > Date.now()) return sourcesCache.value
   const saved = await store(env).get(SOURCES_KEY, 'json')
-  const value = Array.isArray(saved) && saved.some((s) => s?.id === 'twitch') ? saved : DEFAULT_SOURCES
+  const value = Array.isArray(saved) && saved.some((s) => s?.id === 'twitch') ? saved : defaultSources(env)
   sourcesCache = { value, until: Date.now() + 60 * 1000 }
   return value
 }
@@ -847,9 +861,9 @@ async function handleSourcesGet(request, env) {
 }
 
 // ids never change, saved orders and statistics use them
-function cleanSources(raw, prev) {
+function cleanSources(raw, prev, own) {
   if (!Array.isArray(raw) || raw.length > SOURCES_MAX) return { error: `${SOURCES_MAX} sources au plus` }
-  const known = new Set([...DEFAULT_SOURCES, ...prev].map((s) => s.id))
+  const known = new Set([...own, ...prev].map((s) => s.id))
   const out = []
   for (const x of raw) {
     if (x?.id === 'twitch') {
@@ -860,7 +874,7 @@ function cleanSources(raw, prev) {
       .trim()
       .toLowerCase()
       .replace(/\/+$/, '')
-    if (!SOURCE_RELAY_RE.test(url) || SOURCE_NOT_RELAY.has(url))
+    if (!own.some((s) => s.url === url) && (!SOURCE_RELAY_RE.test(url) || SOURCE_NOT_RELAY.has(url)))
       return { error: `Adresse refusée : ${cleanText(url, 80) || 'vide'}. Il faut https://….twitchunblock.tech` }
     if (out.some((s) => s.url === url)) return { error: `Adresse en double : ${url}` }
     const country = /^[A-Z]{2}$/.test(String(x?.country || '').toUpperCase()) ? String(x.country).toUpperCase() : null
@@ -904,9 +918,9 @@ async function handleAdminSources(request, env) {
   if (body.reset === true) {
     await store(env).delete(SOURCES_KEY)
     sourcesCache = null
-    return jsonResponse({ ok: true, sources: DEFAULT_SOURCES, state: await states(DEFAULT_SOURCES) })
+    return jsonResponse({ ok: true, sources: defaultSources(env), state: await states(defaultSources(env)) })
   }
-  const { list, error } = cleanSources(body.sources, prev)
+  const { list, error } = cleanSources(body.sources, prev, defaultSources(env))
   if (error) return jsonError(error, 400)
   const state = await states(list)
   const dead = list.filter((s) => s.on && s.url && state[s.id] !== 'ok').map((s) => ({ url: s.url, why: state[s.id] }))

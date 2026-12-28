@@ -60,6 +60,7 @@ In Cloudflare: *Workers & Pages → your Worker → Settings → Variables and S
 | `FEEDBACK_WEBHOOK` | A Discord webhook that gets each report and reply. In a forum channel, each report has its own post | Reports on Discord |
 | `REPORTS_KEY` | A key of 32 characters or more | [Reports from your computer](reports.md) |
 | `ALERT_WEBHOOK` | A private Discord webhook. It says when your relay goes down or [outside programs](#outside-use-of-the-proxy) use the proxy | Alerts |
+| `LIVE_SOURCES` | The live sources, as JSON, for [your own relays](relay.md#lives-from-several-countries-on-modal) | Live sources |
 | `STATS_RELAYS` | Your relays, as `name=https://address`, separated by commas | Minutes on `/dashboard` |
 | `NTFY_RELAY` | Your relay's address, to send ntfy messages and watch it. `NTFY_TOKEN`, from a paid ntfy account, sends without it | ntfy, relay alerts |
 | `PROXY_TOKEN_KEY` | The key of the [proxy token](#proxy-session-token), 32 characters or more. Give the same one to a second Worker | Sharing tokens |

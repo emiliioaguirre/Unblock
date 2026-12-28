@@ -286,6 +286,33 @@ test('base illisible : 503, pas la liste d’origine ; get-live marche encore', 
   assert.equal((await call('/api/sources', { e, w })).status, 503)
   assert.equal((await call('/api/get-live?name=essai', { e, w })).status, 404)
 })
+test('own relays: config.js and LIVE_SOURCES replace the list, other addresses stay refused', async () => {
+  const MX = { id: 'mx', url: 'https://relay-mx.example', country: 'MX', name: 'Mexico' }
+  const EU = { id: 'euw', url: 'https://relay-eu.example' }
+  const own = [MX, { id: 'twitch' }, EU]
+  globalThis.TU_CONFIG = { liveSources: own }
+  copyFileSync(new URL('public/assets/js/sources.js', ROOT), join(dir, 'own.mjs'))
+  const site = await import(pathToFileURL(join(dir, 'own.mjs')))
+  delete globalThis.TU_CONFIG
+  kept.set('tu_sources', JSON.stringify({ list: [RO, { id: 'twitch' }], at: Date.now() }))
+  assert.deepEqual(site.storedSources(), { list: own, at: 0 }, 'a list saved before the change is dropped')
+  site.storeSources(own)
+  assert.ok(site.storedSources().at > 0)
+  assert.deepEqual(site.cleanSources([{ ...MX, url: 'https://evil.example' }]), [{ id: 'twitch' }])
+  assert.deepEqual(site.completeOrder(['bg', 'twitch'], ['mx', 'twitch', 'euw']), ['mx', 'twitch', 'euw'])
+
+  const w = await load()
+  const e = { ...env, DB: d1().DB, LIVE_SOURCES: JSON.stringify(own) }
+  assert.deepEqual(
+    (await call('/api/sources', { e, w })).body.sources.map((x) => x.id),
+    ['mx', 'twitch', 'euw'],
+  )
+  const bad = { ...env, DB: d1().DB, LIVE_SOURCES: '{oups' }
+  assert.deepEqual(
+    (await call('/api/sources', { e: bad, w: await load() })).body.sources.map((x) => x.id),
+    ['bg', 'twitch'],
+  )
+})
 test('app TV et tableau de bord branchés dessus', () => {
   const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
   assert.match(read('webos/src/main.js'), /^refreshSources\(\)$/m)
