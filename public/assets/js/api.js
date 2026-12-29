@@ -1258,6 +1258,8 @@ async function feedbackPost(path, body, headers = {}) {
     const err = new Error(`HTTP ${res.status}`)
     err.status = res.status
     const data = await res.json().catch(() => null)
+    // Cloudflare answers a page of its own once the day's requests run out
+    err.isDown = !data
     err.photosDropped = data?.photosDropped || 0
     err.closed = Boolean(data?.closed)
     err.full = Boolean(data?.full)
