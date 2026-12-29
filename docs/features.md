@@ -128,7 +128,7 @@ Kick's lives play in its official player, and its data comes from public address
 | VOD progress | The account keeps the furthest point from any device. Removing a VOD erases it everywhere. | `progress-sync.ts` |
 | Changing accounts | Each account's settings and history are put aside and come back at its next login. | `settings-sync.ts`, `progress-sync.ts` |
 | Backup file | 2 MB at most. Follows and lists are added, settings are replaced, and it never holds a login. | `backup.ts` |
-| Reports | Signed ones follow your Twitch account. Unsigned ones stay in the browser that sent them. | `feedback.ts` |
+| Reports | Signed ones follow your Twitch account. Unsigned ones stay in the browser that sent them. If the server can't take a message, the browser keeps it and sends it later. | `feedback.ts` |
 
 A new synced setting goes at the end of `SHARED` and `ADDED_LATER` in `settings-sync.ts`. Otherwise, every browser reads it as a change and overwrites the account's settings.
 
