@@ -1,0 +1,18 @@
+# every channel is a page: a crawler that follows them never ends
+User-agent: *
+Allow: /$
+Allow: /assets/
+Allow: /favicon.svg
+Allow: /og.jpg
+Allow: /robots.txt
+Disallow: /
+
+# previews of shared links
+User-agent: Twitterbot
+User-agent: Discordbot
+User-agent: facebookexternalhit
+User-agent: Slackbot-LinkExpanding
+User-agent: TelegramBot
+User-agent: WhatsApp
+User-agent: LinkedInBot
+Disallow: /api/
