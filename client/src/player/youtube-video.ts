@@ -3,6 +3,7 @@ import { lang } from '../i18n'
 
 const PLAYER = 'https://www.youtube.com'
 const PLAYING = 1
+const BUFFERING = 3
 const HELLO_EVERY_MS = 500
 
 function frameOf(src: string, title: string, className: string) {
@@ -11,6 +12,9 @@ function frameOf(src: string, title: string, className: string) {
   frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write; web-share'
   return frame
 }
+
+let isOn = false
+export const isYoutubePlaying = () => isOn
 
 /** `state` reads like a <video>, for the watch time */
 export function playYoutube(host: HTMLElement, id: string, title: string) {
@@ -24,7 +28,10 @@ export function playYoutube(host: HTMLElement, id: string, title: string) {
     clearInterval(hello)
     let said: { info?: { playerState?: number } | null }
     try { said = JSON.parse(e.data) } catch { return }
-    if (typeof said?.info?.playerState === 'number') state.paused = said.info.playerState !== PLAYING
+    const now = said?.info?.playerState
+    if (typeof now !== 'number') return
+    state.paused = now !== PLAYING
+    isOn = now === PLAYING || now === BUFFERING
   }
   addEventListener('message', onMessage)
   host.replaceChildren(frame)
@@ -34,6 +41,7 @@ export function playYoutube(host: HTMLElement, id: string, title: string) {
     stop() {
       clearInterval(hello)
       removeEventListener('message', onMessage)
+      isOn = false
       frame.remove()
     },
   }

@@ -3,10 +3,11 @@ import { useSyncExternalStore } from 'react'
 import { playerPrefs, subscribePrefs } from './engine'
 import { read, write } from './lib/storage'
 import { isPlaying } from './player/engine-player'
+import { isYoutubePlaying } from './player/youtube-video'
 import { navigate, routeOf, subscribeRoute, WATCH_PAGES, type Route } from './router'
 import { isTv } from './tv/remote'
 
-const SHRINKS: Route['page'][] = ['channel', 'kick', 'video']
+const SHRINKS: Route['page'][] = ['channel', 'kick', 'youtube', 'video']
 export const canShrink = (page: Route['page']) => SHRINKS.includes(page)
 
 const here = () => location.pathname + location.search
@@ -64,7 +65,7 @@ export function startMini() {
     const from = last
     last = here()
     if (WATCH_PAGES.includes(pageOf(last))) closeMini()
-    else if (canShrink(pageOf(from)) && isOn() && isPlaying()) show(from)
+    else if (canShrink(pageOf(from)) && isOn() && (isPlaying() || isYoutubePlaying())) show(from)
   })
   subscribePrefs(() => { if (!isOn()) closeMini() })
 }

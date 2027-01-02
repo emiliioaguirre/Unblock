@@ -136,7 +136,7 @@ export default function App() {
               ? <Following channels={everywhere} twitch={channels} kick={kick} youtube={youtube} />
               : <Page route={route} channels={channels} everywhere={everywhere} />}
             {/* so the small video never covers the last cards */}
-            {mini && <div className="h-52 max-md:h-32" />}
+            {mini && <div className={watched?.page === 'youtube' ? 'h-72' : 'h-52 max-md:h-32'} />}
           </main>
         )}
         {/* always in the same place: moving a video in the page starts it again */}

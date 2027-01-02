@@ -3,6 +3,8 @@ import { setMiniWidth } from '../mini'
 import { cssMs } from './cssMs'
 
 const WIDTH = '--mini-w'
+// the bar keeps its height while the rest scales
+const BAR_SCALE = '--mini-scale'
 // what each press of the button grows it to, in times its usual size
 const STEPS = [2, 3]
 const NEAR_PX = 8
@@ -23,6 +25,7 @@ export function cornerResize(frame: HTMLElement, controls: HTMLElement, onSize: 
   let drawing = 0
   let growing: Animation | null = null
   let isResized = false
+  const hasBar = frame.dataset.bar !== undefined
 
   const setWidth = (width: number | null) => {
     if (width === null) frame.style.removeProperty(WIDTH)
@@ -64,6 +67,7 @@ export function cornerResize(frame: HTMLElement, controls: HTMLElement, onSize: 
     if (!hold) return
     const scale = next / hold.width
     frame.style.scale = String(scale)
+    if (hasBar) frame.style.setProperty(BAR_SCALE, String(scale))
     frame.style.translate = `${(Math.min(hold.start, hold.side + hold.max - next) - hold.from) * hold.toX}px`
     frame.style.borderRadius = `${hold.radius / scale}px`
   }
@@ -121,6 +125,7 @@ export function cornerResize(frame: HTMLElement, controls: HTMLElement, onSize: 
     hold = null
     delete frame.dataset.resizing
     for (const key of ['scale', 'translate', 'borderRadius', 'transformOrigin'] as const) frame.style[key] = ''
+    frame.style.removeProperty(BAR_SCALE)
   }
 
   const up = (e: PointerEvent) => {
@@ -140,8 +145,11 @@ export function cornerResize(frame: HTMLElement, controls: HTMLElement, onSize: 
     if (isStill()) return
     const to = growsTo()
     pin(to)
-    const start = { scale: from / frame.offsetWidth, translate: `${(fromSide - sideGap()) * to.toX}px` }
-    growing = frame.animate([start, { scale: 1, translate: '0px' }], { duration: cssMs('--resize-dur'), easing: cssEase('--resize-ease') })
+    const scale = from / frame.offsetWidth
+    const start = { scale, translate: `${(fromSide - sideGap()) * to.toX}px` }
+    const timing = { duration: cssMs('--resize-dur'), easing: cssEase('--resize-ease') }
+    growing = frame.animate([start, { scale: 1, translate: '0px' }], timing)
+    if (hasBar) frame.animate([{ [BAR_SCALE]: scale }, { [BAR_SCALE]: 1 }], timing)
     growing.onfinish = growing.oncancel = () => { if (!hold) frame.style.transformOrigin = '' }
   }
 

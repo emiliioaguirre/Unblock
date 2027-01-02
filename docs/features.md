@@ -133,7 +133,8 @@ YouTube's lives play in its official player, beside its official chat. Its data 
 | Most watched lives | 2 searches every 4 hours for each language: everything and games. Their viewers are read every 3 minutes. | `worker.js` |
 | Search | Finds a channel by its exact handle, and by name those someone already opened here. YouTube only allows 100 searches a day for the whole site. | `search.ts`, `worker.js` |
 | Daily limit | 10,000 units for the whole site. Channels nobody asked for before get 3,000 of them. Once spent, the last answers stay until midnight Pacific time. | `worker.js` |
-| Not available | Categories, multi-live, the mini player and the TV app. | |
+| Mini player | YouTube allows nothing on top of its player and asks for 200 px at least, so the buttons go in a bar above it. Drag it by the bar. On phones it takes the whole width. | `components/MiniPlayer.tsx` |
+| Not available | Categories, multi-live and the TV app. | |
 
 ## Accounts and sync
 

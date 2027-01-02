@@ -42,6 +42,8 @@ export function WatchYoutube({ slug }: { slug: string }) {
       isLoading={phase.kind === 'loading'}
       hasChat={Boolean(channel?.video?.isLive)}
       header={(switches) => channel && <YoutubeHeader channel={channel} switches={switches} />}
+      mini={channel && { ...channel, title: channel.stream?.title }}
+      hasMiniBar
       about={channel && <PlainAbout about={channel.about} login={channel.login} name={channel.name} />}
     />
   )

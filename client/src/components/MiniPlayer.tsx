@@ -15,6 +15,7 @@ import { SiteBadge } from './SiteMark'
 export type MiniInfo = { login: string; name: string; avatar: string; title?: string }
 
 const BUTTON = 'press absolute grid place-items-center rounded-full bg-black/60 text-white hover:bg-black/80'
+const BAR_BUTTON = 'press relative grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg'
 
 function close(frame: HTMLElement | null) {
   if (!frame || isStill()) return closeMini()
@@ -27,7 +28,9 @@ function close(frame: HTMLElement | null) {
   }
 }
 
-export function MiniControls({ href, info, frame }: { href: string; info: MiniInfo | null; frame: RefObject<HTMLElement | null> }) {
+type ControlsProps = { href: string; info: MiniInfo | null; frame: RefObject<HTMLElement | null>; /** in a bar, not over the video */ hasBar?: boolean }
+
+export function MiniControls({ href, info, frame, hasBar = false }: ControlsProps) {
   const isOn = useSyncExternalStore(subscribePlaying, isPlaying)
   const label = t(isOn ? 'pause' : 'play')
   const controls = useRef<HTMLDivElement>(null)
@@ -44,31 +47,33 @@ export function MiniControls({ href, info, frame }: { href: string; info: MiniIn
     }
   }, [frame])
   return (
-    <div ref={controls} className="mini-controls absolute inset-0 text-white">
-      <a href={href} aria-label={info?.name ?? ui('miniPlayer')} className="mini-shade absolute inset-0 flex items-end gap-2.5 p-3 max-md:p-2">
+    <div ref={controls} className={cn('mini-controls absolute', hasBar ? 'mini-bar inset-x-0 top-0 flex items-center gap-1 bg-panel px-1.5' : 'inset-0 text-white')}>
+      <a href={href} aria-label={info?.name ?? ui('miniPlayer')} className={hasBar ? 'order-1 flex h-full min-w-0 flex-1 items-center gap-2' : 'mini-shade absolute inset-0 flex items-end gap-2.5 p-3 max-md:p-2'}>
         {info && (
           <>
-            <span className="relative shrink-0 max-md:hidden">
-              <Avatar src={info.avatar} name={info.name} className="size-8" />
-              <SiteBadge login={info.login} className="ring-black" />
+            <span className={cn('relative shrink-0', !hasBar && 'max-md:hidden')}>
+              <Avatar src={info.avatar} name={info.name} className={hasBar ? 'size-7' : 'size-8'} />
+              <SiteBadge login={info.login} className={hasBar ? 'ring-panel' : 'ring-black'} />
             </span>
             <span className="min-w-0 flex-1 text-xs">
               <span className="block truncate font-medium">{info.name}</span>
-              {info.title && <span className="block truncate text-white/75 max-md:hidden">{info.title}</span>}
+              {info.title && <span className={cn('block truncate', hasBar ? 'text-muted' : 'text-white/75 max-md:hidden')}>{info.title}</span>}
             </span>
           </>
         )}
       </a>
       {(['x', 'y', 'xy'] as const).map((edge) => <span key={edge} data-grip={edge} aria-hidden="true" className="mini-grip absolute" />)}
-      <button type="button" onClick={togglePlay} aria-label={label} title={label} className={cn(BUTTON, 't-pair inset-0 m-auto size-11', isOn && 'is-on')}>
-        <Icon name="play-fill" />
-        <Icon name="pause-fill" />
-      </button>
-      <button type="button" onClick={() => resize.current?.toggle()} aria-label={sizeLabel} title={sizeLabel} className={cn(BUTTON, 't-pair start-2 top-2 size-8', !canGrow && 'is-on')}>
+      {!hasBar && (
+        <button type="button" onClick={togglePlay} aria-label={label} title={label} className={cn(BUTTON, 't-pair inset-0 m-auto size-11', isOn && 'is-on')}>
+          <Icon name="play-fill" />
+          <Icon name="pause-fill" />
+        </button>
+      )}
+      <button type="button" onClick={() => resize.current?.toggle()} aria-label={sizeLabel} title={sizeLabel} className={cn(hasBar ? cn(BAR_BUTTON, 'max-md:hidden') : cn(BUTTON, 'start-2 top-2 size-8'), 't-pair', !canGrow && 'is-on')}>
         <Icon name="fullscreen" className="size-4" />
         <Icon name="shrink" className="size-4" />
       </button>
-      <button type="button" onClick={() => close(frame.current)} aria-label={t('close')} title={t('close')} className={cn(BUTTON, 'end-2 top-2 size-8')}>
+      <button type="button" onClick={() => close(frame.current)} aria-label={t('close')} title={t('close')} className={hasBar ? cn(BAR_BUTTON, 'order-2') : cn(BUTTON, 'end-2 top-2 size-8')}>
         <Icon name="x" className="size-4" />
       </button>
     </div>
@@ -81,6 +86,8 @@ type Before = { rect: DOMRect; radius: number; around: Map<HTMLElement, DOMRect>
 /** the texts under the video, and the chat */
 const aroundOf = (frame: HTMLElement) =>
   [frame.nextElementSibling, frame.closest('main')?.querySelector('.chat-slide')].filter((el) => el instanceof HTMLElement)
+/** without the bar of the small one */
+const pictureOf = (frame: HTMLElement) => (frame.querySelector('.youtube-frame') ?? frame).getBoundingClientRect()
 const radiusOf = (frame: HTMLElement) => parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0
 
 /** a class: only it can measure right before the page changes */
@@ -91,7 +98,7 @@ export class MiniMove extends Component<MoveProps> {
     const { isMini, frame: { current: frame } } = this.props
     // a channel's pages move by themselves (router.ts)
     if (!frame || was.isMini === isMini || isStill() || document.hidden || document.documentElement.hasAttribute('data-channel-move')) return null
-    const rect = frame.getBoundingClientRect()
+    const rect = pictureOf(frame)
     return {
       rect,
       radius: radiusOf(frame) * (rect.width / frame.offsetWidth),
@@ -104,11 +111,13 @@ export class MiniMove extends Component<MoveProps> {
     if (!frame || !before) return
     // after measuring, so turning back halfway starts from where it is
     for (const move of this.running) move.cancel()
-    const { x, y, scale } = wayBack(frame, before.rect, frame.getBoundingClientRect())
+    const [box, picture] = [frame.getBoundingClientRect(), pictureOf(frame)]
+    const { x, y, scale } = wayBack(frame, before.rect, picture)
+    const transformOrigin = `50% ${picture.y + picture.height / 2 - box.y}px`
     const timing = { duration: cssMs('--mini-dur'), easing: cssEase('--mini-ease') }
     // each on its own: with anything else in it, Chrome does not move it on the graphics card
     const moves = [
-      frame.animate([{ transform: `translate(${x}px, ${y}px) scale(${scale})` }, { transform: 'none' }], timing),
+      frame.animate([{ transform: `translate(${x}px, ${y}px) scale(${scale})`, transformOrigin }, { transform: 'none', transformOrigin }], timing),
       frame.animate([{ borderRadius: `${before.radius / scale}px` }, { borderRadius: `${radiusOf(frame)}px` }], timing),
       // over the chat on its way
       frame.animate([{ zIndex: 30 }, { zIndex: 30 }], timing),

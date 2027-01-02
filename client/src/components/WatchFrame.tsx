@@ -33,9 +33,11 @@ type Props = {
   about: ReactNode
   hasChat?: boolean
   mini?: MiniInfo | null
+  /** for a player that allows nothing on top: the small one gets its buttons in a bar */
+  hasMiniBar?: boolean
 }
 
-export function WatchFrame({ mount, overlay, isLoading, header, about, hasChat = true, mini = null }: Props) {
+export function WatchFrame({ mount, overlay, isLoading, header, about, hasChat = true, mini = null, hasMiniBar = false }: Props) {
   const frame = useRef<HTMLDivElement>(null)
   const playerHost = useRef<HTMLDivElement>(null)
   const chatHost = useRef<HTMLElement>(null)
@@ -86,6 +88,7 @@ export function WatchFrame({ mount, overlay, isLoading, header, about, hasChat =
           ref={frame}
           data-glide
           data-corner={isMini ? miniCorner() : undefined}
+          data-bar={isMini && hasMiniBar ? '' : undefined}
           style={isMini && miniWidth() ? { '--mini-w': `${miniWidth()}px` } as CSSProperties : undefined}
           className={cn(
             'watch-frame aspect-video overflow-hidden bg-black',
@@ -99,7 +102,7 @@ export function WatchFrame({ mount, overlay, isLoading, header, about, hasChat =
           <div ref={playerHost} className="contents" />
           <WatchLoading isLoading={isLoading} />
           {overlay}
-          {isMini && <MiniControls href={miniHref} info={mini} frame={frame} />}
+          {isMini && <MiniControls href={miniHref} info={mini} frame={frame} hasBar={hasMiniBar} />}
         </div>
         {isTheatre && hasSwitches && <div className="flex h-11 items-center justify-end px-2 max-lg:hidden">{switches}</div>}
         <div className={cn(isTheatre && 'lg:hidden')}>

@@ -639,8 +639,8 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
 [data-mini] .watch-message { padding: 0.75rem; font-size: 0.8125rem; }
 /* lib/cornerDrag.ts moves it: under the top bar and beside the sidebar, or over it when it does not fit */
 [data-corner] {
-  --mini-gap: 1rem; --mini-start: 1rem; --mini-bottom: 1rem; --mini-min: 20rem;
-  --mini-size: clamp(var(--mini-min), var(--mini-w, 0px), min(100vw - 2 * var(--mini-gap), (100dvh - 4rem - var(--mini-gap) / 2 - var(--mini-bottom)) * 16 / 9));
+  --mini-gap: 1rem; --mini-start: 1rem; --mini-bottom: 1rem; --mini-min: 20rem; --mini-bar-h: 0px;
+  --mini-size: clamp(var(--mini-min), var(--mini-w, 0px), min(100vw - 2 * var(--mini-gap), (100dvh - 4rem - var(--mini-gap) / 2 - var(--mini-bottom) - var(--mini-bar-h)) * 16 / 9));
   --mini-cursor: nesw-resize;
   width: var(--mini-size);
 }
@@ -655,6 +655,23 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
   .side-slot ~ main [data-corner] { --mini-start: calc(276px + 1rem); }
   .side-slot[data-collapsed='true'] ~ main [data-corner] { --mini-start: calc(84px + 1rem); }
 }
+/* YouTube's: a bar above the video, which keeps the 200 px it asks for */
+@property --mini-scale { syntax: '<number>'; inherits: true; initial-value: 1; }
+[data-corner][data-bar] {
+  --mini-min: 22.25rem; --mini-bar-h: 2.75rem;
+  --mini-bar: calc(var(--mini-bar-h) / var(--mini-scale));
+  aspect-ratio: auto; height: calc(max(200px, var(--mini-size) * 9 / 16) + var(--mini-bar)); background: none;
+}
+@media (max-width: 47.99rem) {
+  [data-corner][data-bar] { --mini-min: calc(100vw - 2 * var(--mini-gap)); }
+}
+[data-bar] :is(.youtube-frame, .watch-message, .watch-loading) { top: var(--mini-bar); height: auto; }
+[data-bar] .youtube-frame { height: calc(100% - var(--mini-bar)); }
+/* or the drag is lost when the pointer gets into it */
+[data-bar]:has(.mini-bar:active) .youtube-frame { pointer-events: none; }
+.mini-bar { height: var(--mini-bar); transition: opacity 200ms ease-out calc(var(--mini-dur) - 200ms); }
+@starting-style { .mini-bar { opacity: 0; } }
+[data-corner^='top'] .mini-bar .mini-grip, .mini-bar .mini-grip[data-grip='x'] { display: none; }
 .mini-controls { touch-action: none; -webkit-touch-callout: none; }
 [data-dragging] .mini-controls * { cursor: grabbing; }
 [data-dragging] { will-change: translate; }
@@ -677,7 +694,7 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
 .mini-shade { background: linear-gradient(to top, rgb(0 0 0 / 0.75), transparent 60%); }
 .mini-controls > * { transition: opacity 150ms ease-out, transform 150ms ease-out, background-color 150ms ease-out; }
 @media (hover: hover) and (pointer: fine) {
-  .watch-frame:not(:hover, :has(.mini-controls :focus-visible)) > .mini-controls > * { opacity: 0; }
+  .watch-frame:not(:hover, :has(.mini-controls :focus-visible)) > .mini-controls:not(.mini-bar) > * { opacity: 0; }
 }
 
 /* theatre mode: lib/glide.ts moves the rest */
