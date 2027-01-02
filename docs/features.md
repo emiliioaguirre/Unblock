@@ -12,6 +12,7 @@ In the **Code** columns, `js/` is `public/assets/js/`. The rest starts at `clien
 | Both sites mixed | If one site takes more than 3 seconds, the list shows the other alone. | `lib/mixPages.ts` |
 | Show Twitch, Show Kick | One always stays on: turning one off brings the other back. Links to a hidden site still open. | `site.ts` |
 | Kept answers | A list you already saw opens at once for 5 minutes. | `lib/keep.ts` |
+| Order of the follows | By most or fewest viewers, most watched, recently started or name. The sidebar and Following share it. | `lib/sortFollowed.ts`, `components/FollowSortMenu.tsx` |
 | Follows on this device | Up to 300 Twitch channels, 100 Kick channels and 200 categories per site. | `engine.ts`, `lists.ts` |
 | Followed lives | Checked every 30 seconds while the tab shows, and at once when you come back to it. | `App.tsx`, `lib/whileSeen.ts` |
 | Pins | Up to 300 per site. Live channels still go before offline ones. | `lists.ts` |
@@ -64,7 +65,7 @@ Sources are tried in your order until one answers. No source can promise a live 
 | Feature | How it works | Code |
 |---|---|---|
 | Rewind a live | It opens the VOD that Twitch is recording at that moment. It's unavailable when the channel doesn't record. | `player/rewind.ts` |
-| Mini player | It moves the same video without loading it again. Drag or throw it to any corner, or use the arrow keys. It stays there next time. | `mini.ts`, `lib/cornerDrag.ts` |
+| Mini player | It moves the same video without loading it again. Drag or throw it to any corner, or use the arrow keys. Its button or its free edges make it bigger. Place and size stay for next time. | `mini.ts`, `lib/cornerDrag.ts`, `lib/cornerResize.ts` |
 | Resume | A link's `?t=` always wins over the saved position. | `components/WatchVideo.tsx` |
 | Muted parts of a VOD | For a day or two, Twitch still has the original sound, and we play it. Then the part shows in orange. | `js/player.js` |
 | Download | Chrome and Edge write to disk. Others keep the file in memory: 1.5 GB on a computer, 400 or 800 MB on a phone. | `js/download.js` |
@@ -110,7 +111,7 @@ Kick's lives play in its official player, and its data comes from public address
 
 | Feature | How it works | Code |
 |---|---|---|
-| Player | A page can't control it, so it shows its own controls. With Connect it shows ours, up to 720p. | `player/kick-video.ts`, `extension/kick.js` |
+| Player | A page can't control it, so it shows its own controls. With Connect it shows ours, with the quality up to 720p. Without it, a button under the video offers Connect. | `player/kick-video.ts`, `extension/kick.js` |
 | Player size | It always gets at least 800 px and is scaled down: any narrower, it loses its volume control and unmutes itself. Phones get the narrow version. | `player/kick-video.ts` |
 | Chat | Read every 5 seconds and spread out over time. Very busy chats lose some messages. | `chat/kick-chat.ts` |
 | Account | Gives your name, your picture and writing in the chat. Kick doesn't share who you follow. | `kick-session.ts` |
