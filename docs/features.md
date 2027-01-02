@@ -127,12 +127,13 @@ YouTube's lives play in its official player, beside its official chat. Its data 
 | Feature | How it works | Code |
 |---|---|---|
 | Player and chat | They belong to YouTube, ads included. Its rules allow nothing on top of the player and ask for 200 px at least. We only listen to it, to count the time watched. | `player/youtube-video.ts` |
+| Connect YouTube | Adds up to 100 of the channels you subscribe to, the most relevant first. The Worker reads them once, gives the access back to Google and keeps nothing of the account. New subscriptions need it again. | `youtube-import.ts`, `worker.js` |
 | Follows | Checked every 3 minutes. They stay in this browser and in the backup. The Worker gets their IDs to ask about them, and doesn't keep who asked. | `youtube.ts`, `lists.ts` |
 | Who is live | The Worker reads the free feed of each channel's lives, which runs up to 15 minutes late. Every 12 hours, and when you open the channel, it reads the full list. | `worker.js` |
 | Most watched lives | 2 searches every 4 hours for each language: everything and games. Their viewers are read every 3 minutes. | `worker.js` |
 | Search | Finds a channel by its exact handle, and by name those someone already opened here. YouTube only allows 100 searches a day for the whole site. | `search.ts`, `worker.js` |
 | Daily limit | 10,000 units for the whole site. Channels nobody asked for before get 3,000 of them. Once spent, the last answers stay until midnight Pacific time. | `worker.js` |
-| Not available | Categories, multi-live, the mini player, the TV app and importing your subscriptions. | |
+| Not available | Categories, multi-live, the mini player and the TV app. | |
 
 ## Accounts and sync
 

@@ -27,6 +27,7 @@ What Unblock does and how to set it up. Looking for something else?
 - **Mini player:** the video goes on in a corner while you look around.
 - **Kick** lives play in Kick's official player.
 - **YouTube** lives play in YouTube's official player, with its own chat and its ads. To write, sign in to YouTube in the same browser. [YouTube's terms](https://www.youtube.com/t/terms) and [Google's privacy policy](https://policies.google.com/privacy) apply.
+- **Your YouTube subscriptions:** choose **Connect YouTube** in the settings menu to follow them here.
 
 | Key | Does |
 |---|---|
