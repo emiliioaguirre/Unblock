@@ -48,7 +48,7 @@
 A website can't use your twitch.tv session or control Kick's player. This small browser extension lets the site do both, and your session never leaves it.
 
 <p align="center">
-  <img src=".github/images/extension.webp" width="700" alt="The extension window, in purple on a Twitch page and in green on a Kick live">
+  <img src=".github/images/extension.webp" width="700" alt="The extension window, in purple on a Twitch page, in green on a Kick live and in red on a YouTube live">
 </p>
 
 <p align="center">

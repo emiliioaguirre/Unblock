@@ -39,6 +39,7 @@ The site has its own usage count, separate from the extension. It can include wh
 |---|---|
 | Your settings, and a random device ID if Twitch hasn't set one | You uninstall the extension |
 | Your proxies, with their usernames and passwords | You remove them or uninstall the extension |
+| The name of the Kick account you connect in Unblock, which the site gives us to show it in the window | You disconnect it in Unblock or uninstall the extension |
 | The integrity token, your Twitch name and ID, recent actions, playlist addresses (6 hours at most) and recommended channels | You close the browser |
 
 ## What it never does
@@ -48,6 +49,7 @@ The site has its own usage count, separate from the extension. It can include wh
 - Run remote code.
 - Access sites other than Twitch, Unblock, and Kick's player inside Unblock. There it only handles play, sound, volume and quality, and collects nothing.
 - Touch kick.com, unless you turn on **Open Kick links in Unblock**. Then it only reads the address of the page, to open it here.
+- Touch youtube.com, unless you turn on **Open YouTube lives in Unblock**. Then it only reads the address of a channel's live page, to open it here.
 
 ## Your choices
 
@@ -56,4 +58,4 @@ The site has its own usage count, separate from the extension. It can include wh
 
 ## Contact
 
-Choose **Report a bug or suggest an idea** in the site's profile menu. We publish changes to this policy in this file.
+Choose **Bug or idea?** in the site's profile menu. We publish changes to this policy in this file.

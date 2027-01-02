@@ -4,7 +4,7 @@
 
 # Unblock Connect
 
-**Get more from Twitch and Kick on [Unblock](https://unblock.emilioaguirre.dev).<br>Your session never leaves the extension.**
+**Get more from Twitch, Kick and YouTube on [Unblock](https://unblock.emilioaguirre.dev).<br>Your session never leaves the extension.**
 
 <a href="https://github.com/emiliioaguirre/Unblock/releases/latest"><img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Brave-zip-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Download for Chrome, Edge and Brave"></a>
 
@@ -14,7 +14,7 @@
 
 ## Features
 
-The button and its window wear the colors of the site on screen, Twitch or Kick.
+The button and its window wear the colors of the site on screen: Twitch, Kick or YouTube.
 
 ### Twitch
 
@@ -33,8 +33,13 @@ The button and its window wear the colors of the site on screen, Twitch or Kick.
 ### Kick
 
 - **Player controls:** pause, sound and quality up to 720p, from the site.
-- **What you watch:** see the channel and its quality in the window.
+- **Your account and what you watch:** see them in the window.
 - **Kick links:** open kick.com pages in Unblock, if you turn it on.
+
+### YouTube
+
+- **What you watch:** see the channel in the window.
+- **YouTube lives:** open links like `youtube.com/@channel/live` in Unblock, if you turn it on.
 
 ## Privacy and security
 

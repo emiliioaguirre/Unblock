@@ -174,6 +174,7 @@ The extension keeps your twitch.tv session and only runs a closed list of action
 | Your proxies | In Chrome, Twitch's live addresses use the proxy in the whole browser while it plays. Firefox limits it to the extension. | `extension/background.js` |
 | Twitch tab that flashes | Some actions need a token that only a twitch.tv page can make, so the extension may open one for a moment. | `extension/background.js` |
 | Kick links | Off at first. Turning it on asks the browser for access to kick.com. Only channels, categories and the home page open here. | `extension/redirect.js` |
+| YouTube links | Off at first, with its own access. Only a channel's `/live` link opens here: a video's address doesn't say if it's a live. | `extension/redirect.js` |
 | Window | Wears the colors of the site on screen, which the page tells it. Its main switch turns off Kick's controls too, from the next live. | `extension/popup.js`, `connect.ts` |
 | Updates | You install each version by hand, and the site announces it. | `js/connect.js` (`CONNECT_LATEST`) |
 

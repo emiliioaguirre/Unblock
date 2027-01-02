@@ -9,7 +9,7 @@ For people who work on the extension or want to know what it does inside. To ins
 | `background.js` | Talks to Twitch: session, integrity token, limits and cache |
 | `content.js` | Passes messages between the site and the background |
 | `kick.js` | Runs in Kick's official player: play, sound, volume and quality from the site |
-| `redirect.js` | Opens twitch.tv or kick.com pages in Unblock, only while each setting is on |
+| `redirect.js` | Opens twitch.tv pages, kick.com pages or YouTube channel lives in Unblock, only while each setting is on |
 | `popup.html`, `popup.js` | The extension's window |
 | `_locales/` | Its texts, one folder per language |
 | `manifest.json` | The Chrome version. `dev/build-firefox.mjs` makes the Firefox one |
@@ -47,13 +47,16 @@ Only to Twitch, or to Twitch through your proxy. We have no server for the exten
 | `*.hls.ttvnw.net` | Video segments, to count drops |
 | `unblock.emilioaguirre.dev` | The content script |
 | `kick.com` | Optional. The browser asks for it when you turn on **Open Kick links in Unblock**, and it goes away when you turn it off |
+| `www.youtube.com`, `m.youtube.com` | Optional, in the same way, for **Open YouTube lives in Unblock** |
 | `player.kick.com` | `kick.js`, inside Kick's player. It only listens to the site that embeds it, stays at 720p or below, reads no account and sends nothing |
 
 ## How each part works
 
-### Twitch and Kick in the window
+### The window
 
-The site says which of the two it shows ([message](PROTOCOL.md#messages)). The toolbar button takes that color, and the window opens on that site's tab. Over any other page, it opens on the last tab you picked.
+The three tabs follow the same order: your account and what you watch, then that site's settings, then the ones for all. Proxies, language and security open on their own page (`data-view`), from a row with `data-open`.
+
+The site says which one it shows, and the name of your Kick account ([message](PROTOCOL.md#messages)). The toolbar button takes that color, and the window opens on that site's tab. Over any other page, it opens on the last tab you picked.
 
 To add a site:
 
