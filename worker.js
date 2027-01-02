@@ -1622,6 +1622,7 @@ let ytPausedUntil = 0
 
 async function handleYoutube(url, request, env) {
   if (!env.YOUTUBE_API_KEY || !env.DB) return new Response('Not Found', { status: 404, headers: RESPONSE_HEADERS })
+  if (request.method === 'POST') return ytSubscriptions(request, env)
   if (request.method !== 'GET') return pairJson({ error: 'Méthode non autorisée' }, 405)
   if (overLimit(ytHits, clientKey(request), YT_PER_MINUTE, YT_MINUTE)) {
     return pairJson({ error: 'Trop de requêtes, réessaie dans une minute' }, 429)
@@ -1653,6 +1654,89 @@ async function handleYoutube(url, request, env) {
     logCaught('youtube', e)
     return pairJson({ error: 'YouTube ne répond pas' }, 502)
   }
+}
+
+const GOOGLE_OAUTH = 'https://oauth2.googleapis.com'
+const YT_IMPORTS_PER_HOUR = 10
+const YT_IMPORT_MAX = 100
+const YT_BODY_MAX = 4096
+const ytImports = new Map()
+
+const googleForm = (path, form) =>
+  fetch(`${GOOGLE_OAUTH}/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(form),
+    signal: AbortSignal.timeout(8000),
+  })
+
+// who someone follows on YouTube. the access is used here once and given back: it is never kept nor sent to the site
+async function ytSubscriptions(request, env) {
+  const { YOUTUBE_CLIENT_ID: id, YOUTUBE_CLIENT_SECRET: secret } = env
+  if (!id || !secret) return new Response('Not Found', { status: 404, headers: RESPONSE_HEADERS })
+  const client = clientKey(request)
+  if (overLimit(ytImports, client, YT_IMPORTS_PER_HOUR, 60 * YT_MINUTE)) {
+    return pairJson({ error: 'Trop de requêtes, réessaie dans une heure' }, 429)
+  }
+  if (Number(request.headers.get('Content-Length')) > YT_BODY_MAX) return pairJson({ error: 'Données invalides' }, 413)
+  const text = await request.text().catch(() => '')
+  const asked = text.length <= YT_BODY_MAX ? parseMeta(text) : null
+  if (!['code', 'verifier', 'redirectUri'].every((k) => typeof asked?.[k] === 'string' && asked[k])) {
+    return pairJson({ error: 'Données invalides' }, 400)
+  }
+  const r = await googleForm('token', {
+    grant_type: 'authorization_code',
+    code: asked.code,
+    code_verifier: asked.verifier,
+    redirect_uri: asked.redirectUri,
+    client_id: id,
+    client_secret: secret,
+  }).catch(() => null)
+  if (!r?.ok) return pairJson({ error: 'Google a refusé' }, r?.status === 400 || r?.status === 401 ? r.status : 502)
+  const { access_token: token } = await r.json()
+  await ensureSchema(env)
+  env = Object.create(env, { client: { value: client } })
+  try {
+    return pairJson(await ytFollowedBy(env, token))
+  } catch (e) {
+    logCaught('youtube/subscriptions', e)
+    return pairJson({ error: 'YouTube ne répond pas' }, 502)
+  } finally {
+    await googleForm('revoke', { token }).catch(() => {})
+  }
+}
+
+async function ytFollowedBy(env, token) {
+  const saved = []
+  let total = 0
+  let pageToken = ''
+  do {
+    const query = new URLSearchParams({
+      part: 'snippet',
+      mine: 'true',
+      order: 'relevance',
+      maxResults: '50',
+      ...(pageToken && { pageToken }),
+    })
+    const r = await fetch(`${YT_API}subscriptions?${query}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!r.ok) throw new Error(`subscriptions: ${r.status}`)
+    const page = await r.json()
+    saved.push(...(page.items || []).map((i) => i.snippet))
+    total = page.pageInfo?.totalResults || 0
+    pageToken = page.nextPageToken || ''
+  } while (pageToken && saved.length < YT_IMPORT_MAX)
+  const byId = new Map(saved.filter((s) => YT_ID_RE.test(s?.resourceId?.channelId)).map((s) => [s.resourceId.channelId, s]))
+  // only to get their @names: they can be followed without one
+  const known = await ytRead(env, [...byId.keys()]).catch(() => [])
+  const names = new Map(known.map((c) => [c.id, c]))
+  const channels = [...byId].map(([id, s]) => {
+    const c = names.get(id)
+    return { id, slug: c?.handle || id, name: c?.name || s.title, avatar: c?.avatar || s.thumbnails?.default?.url || '' }
+  })
+  return { channels, total: Math.max(total, channels.length) }
 }
 
 async function ytApi(env, path, params) {

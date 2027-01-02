@@ -46,6 +46,7 @@ const video = (name, channelId, state, viewers) => ({
 })
 
 let calls, videos, names, fails
+let tokenAnswer = () => Response.json({ access_token: 'acces-prive' })
 function start() {
   calls = []
   fails = null
@@ -55,6 +56,10 @@ function start() {
 globalThis.fetch = async (input, init) => {
   const url = new URL(input)
   const kind = url.pathname.split('/').pop()
+  if (url.host === 'oauth2.googleapis.com') {
+    calls.push({ kind, url, body: Object.fromEntries(init.body) })
+    return kind === 'token' ? tokenAnswer() : new Response('{}')
+  }
   calls.push({ kind, url, headers: init.headers })
   if (kind === 'videos.xml') {
     const list = url.searchParams.get('playlist_id').replace('UULV', 'UC')
@@ -67,6 +72,12 @@ globalThis.fetch = async (input, init) => {
   }
   if (fails) return Response.json({ error: { errors: [{ reason: fails }] } }, { status: 403 })
   const q = url.searchParams
+  if (kind === 'subscriptions') {
+    const from = Number(q.get('pageToken') || 0)
+    const all = [A, B, ...Array.from({ length: 128 }, (_, i) => `UC${String(i).padStart(22, '0')}`)]
+    const items = all.slice(from, from + 50).map((channelId) => ({ snippet: { title: 'x', resourceId: { channelId } } }))
+    return Response.json({ items, nextPageToken: String(from + 50), pageInfo: { totalResults: 130 } })
+  }
   const items = {
     channels: () =>
       Object.entries(names)
@@ -86,10 +97,14 @@ const site = async () => {
   start()
   const worker = await freshWorker()
   const env = { YOUTUBE_API_KEY: 'cle-secrete', DB: fakeD1() }
-  const ask = async (query, { e = env, method = 'GET' } = {}) => {
+  const ask = async (query, { e = env, method = 'GET', body } = {}) => {
     const before = calls.length
     const res = await worker.fetch(
-      new Request(`https://w.example/api/youtube?${query}`, { method, headers: { 'CF-Connecting-IP': '10.0.0.1' } }),
+      new Request(`https://w.example/api/youtube?${query}`, {
+        method,
+        body: body && JSON.stringify(body),
+        headers: { 'CF-Connecting-IP': '10.0.0.1' },
+      }),
       e,
       {
         waitUntil() {},
@@ -99,7 +114,7 @@ const site = async () => {
     assert.ok(!text.includes('cle-secrete'))
     return { status: res.status, data: res.status === 404 ? null : JSON.parse(text), asked: calls.slice(before).map((c) => c.kind) }
   }
-  return Object.assign(ask, { db: env.DB })
+  return Object.assign(ask, { db: env.DB, env })
 }
 
 const later = async (ms, run) => {
@@ -124,7 +139,7 @@ test('demandes invalides : refusées sans appeler YouTube', async () => {
   for (const q of ['', 'channels=x', 'channel=ana', 'channel=@a/b', 'video=x', 'find=an', 'lives=xx', 'toString=1']) {
     assert.equal((await ask(q)).status, 400, q)
   }
-  assert.equal((await ask(`channels=${A}`, { method: 'POST' })).status, 405)
+  assert.equal((await ask(`channels=${A}`, { method: 'PUT' })).status, 405)
   assert.equal(calls.length, 0)
 })
 
@@ -236,4 +251,38 @@ test('identifiant inconnu : gardé un jour, et un plafond par visiteur', async (
   for (let i = 0; i < 62; i++) statuses.push((await ask(`channel=@nadie${i}`)).status)
   assert.deepEqual([statuses[0], statuses.at(-1)], [200, 502])
   assert.equal((await ask(`channels=${nobody}`)).status, 200)
+})
+
+const LOGIN = { code: 'c', verifier: 'v', redirectUri: 'https://site.example/' }
+const google = (e) => Object.assign(Object.create(e), { YOUTUBE_CLIENT_ID: 'app', YOUTUBE_CLIENT_SECRET: 'secret-google' })
+
+test('abonnements : lus une fois, accès rendu, rien de privé envoyé au site', async () => {
+  const ask = await site()
+  const e = google(ask.env)
+  const { status, data } = await ask('', { e, method: 'POST', body: LOGIN })
+  assert.equal(status, 200)
+  assert.deepEqual([data.channels.length, data.total], [100, 130])
+  assert.deepEqual([data.channels[0].slug, data.channels[2].slug], ['@ana', `UC${'0'.repeat(22)}`])
+  assert.ok(!/acces-prive|secret-google/.test(JSON.stringify(data)))
+  const [exchange] = calls.filter((c) => c.kind === 'token')
+  assert.deepEqual([exchange.body.code_verifier, exchange.body.client_secret], ['v', 'secret-google'])
+  assert.ok(calls.every((c) => !/acces-prive|secret-google/.test(String(c.url))))
+  assert.equal(calls.filter((c) => c.kind === 'subscriptions').length, 2)
+  assert.deepEqual(calls.at(-1).body, { token: 'acces-prive' })
+  const kept = (await ask.db.prepare(`SELECT value FROM kv UNION ALL SELECT value FROM youtube`).all()).results
+  assert.ok(!/acces-prive/.test(JSON.stringify(kept)))
+})
+
+test('abonnements : erreur après l’accès, rendu quand même ; code refusé ; sans app', async () => {
+  const ask = await site()
+  const e = google(ask.env)
+  fails = 'insufficientPermissions'
+  assert.equal((await ask('', { e, method: 'POST', body: LOGIN })).status, 502)
+  assert.equal(calls.at(-1).kind, 'revoke')
+  const before = tokenAnswer
+  tokenAnswer = () => new Response('{}', { status: 400 })
+  assert.equal((await ask('', { e, method: 'POST', body: LOGIN })).status, 400)
+  tokenAnswer = before
+  assert.equal((await ask('', { e, method: 'POST', body: { code: 'c' } })).status, 400)
+  assert.equal((await ask('', { method: 'POST', body: LOGIN })).status, 404)
 })
