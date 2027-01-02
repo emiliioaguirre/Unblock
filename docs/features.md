@@ -65,7 +65,7 @@ Sources are tried in your order until one answers. No source can promise a live 
 | Feature | How it works | Code |
 |---|---|---|
 | Rewind a live | It opens the VOD that Twitch is recording at that moment. It's unavailable when the channel doesn't record. | `player/rewind.ts` |
-| Mini player | It moves the same video without loading it again. Drag or throw it to any corner, or use the arrow keys. Its button or its free edges make it bigger. Place and size stay for next time. | `mini.ts`, `lib/cornerDrag.ts`, `lib/cornerResize.ts` |
+| Mini player | It moves the same video without loading it again. Drag or throw it to any corner, or use the arrow keys. Its button makes it bigger in steps, and pulling its free corner or edges gives it any size, up to almost the whole window. Place and size stay for next time. | `mini.ts`, `lib/cornerDrag.ts`, `lib/cornerResize.ts` |
 | Resume | A link's `?t=` always wins over the saved position. | `components/WatchVideo.tsx` |
 | Muted parts of a VOD | For a day or two, Twitch still has the original sound, and we play it. Then the part shows in orange. | `js/player.js` |
 | Download | Chrome and Edge write to disk. Others keep the file in memory: 1.5 GB on a computer, 400 or 800 MB on a phone. | `js/download.js` |
