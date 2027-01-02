@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { toast } from '../../public/assets/js/util.js'
 import App from './App'
 import { startConnect } from './connect'
+import { startConnectLink } from './connect-link'
 import { followOtherTabs } from './engine'
 import { startFeedback } from './feedback'
 import './index.css'
@@ -38,6 +39,8 @@ startTheme()
 startJournal()
 adoptEngineToast()
 startTooltips()
+// first: a sign-in left halfway changes the address
+startConnectLink()
 startKick()
 startYoutubeImport()
 startRouter()

@@ -277,7 +277,7 @@
   const QUALITY_RE = /^[0-9]{3,4}p[0-9]{0,3}$/
   let shownSite = SITES[0]
   let quality = ''
-  let kickName = null
+  let accounts = ''
 
   function onShown(event) {
     const m = event.data
@@ -288,9 +288,10 @@
       return
     }
     if (event.source !== window || event.origin !== ORIGIN || m.tuConnect !== 1 || m.dir !== 'site') return
-    if (typeof m.kickName === 'string' && m.kickName !== kickName && /^[\w-]{0,60}$/.test(m.kickName)) {
-      kickName = m.kickName
-      toBackground({ tuConnect: 1, kind: 'kickAccount', name: kickName }).catch(() => {})
+    const said = m.kickName + ' ' + m.hasYoutube
+    if (said !== accounts && typeof m.kickName === 'string' && /^[\w-]{0,60}$/.test(m.kickName)) {
+      accounts = said
+      toBackground({ tuConnect: 1, kind: 'accounts', kick: m.kickName, youtube: m.hasYoutube === true }).catch(() => {})
     }
     if (!SITES.includes(m.site) || m.site === shownSite) return
     shownSite = m.site

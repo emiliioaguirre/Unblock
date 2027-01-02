@@ -82,14 +82,18 @@ function showView(name) {
   slide(views, before, isBack === (document.documentElement.dir === 'rtl'))
 }
 
-// the site says it, this window never reads the account
-const KICK_ACCOUNT_KEY = 'kickAccount'
-async function showKickAccount() {
-  const got = await api.storage.local.get(KICK_ACCOUNT_KEY).catch(() => null)
-  const name = got && typeof got[KICK_ACCOUNT_KEY] === 'string' ? got[KICK_ACCOUNT_KEY] : ''
-  setDot($('kick-account-dot'), name ? 'ok' : 'err')
-  $('kick-account').textContent = name ? t('sessionConnected', [name]) : t('kickNone')
-  $('kick-open').hidden = Boolean(name)
+// the site says it, this window never reads the accounts
+async function showAccounts() {
+  const got = await api.storage.local.get('accounts').catch(() => null)
+  const { kick, youtube } = (got && got.accounts) || {}
+  showAccount('kick', kick && t('sessionConnected', [kick]))
+  showAccount('youtube', youtube && t('connected'))
+}
+
+function showAccount(site, text) {
+  setDot($(site + '-account-dot'), text ? 'ok' : 'err')
+  $(site + '-account').textContent = text || t('notConnected')
+  $(site + '-connect').hidden = Boolean(text)
 }
 
 function showWatching() {
@@ -98,7 +102,6 @@ function showWatching() {
     setDot($(site + '-dot'), channel ? 'ok' : '')
     $(site + '-text').textContent = channel ? t('watching', [channel]) : t(site + 'Idle')
   }
-  $('youtube-open').hidden = Boolean(page && page.site === 'youtube')
   $('kick-quality').textContent = (page && page.site === 'kick' && page.quality) || ''
 }
 
@@ -142,7 +145,7 @@ async function pickLanguage(lang) {
   showProxyNote()
   renderProxies()
   showState()
-  showKickAccount()
+  showAccounts()
   showWatching()
   await api.storage.local.set({ [LANG_KEY]: lang })
 }
@@ -204,7 +207,7 @@ async function showState() {
     return
   }
   const s = st.session || {}
-  $('open-twitch').hidden = s.state === 'ok' || s.state === 'error'
+  $('twitch-connect').hidden = s.state === 'ok' || s.state === 'error'
   if (s.state === 'ok') {
     setDot(sDot, 'ok')
     sText.textContent = t('sessionConnected', [s.login])
@@ -216,7 +219,7 @@ async function showState() {
     sText.textContent = t('sessionError')
   } else {
     setDot(sDot, 'err')
-    sText.textContent = t('sessionNone')
+    sText.textContent = t('notConnected')
   }
   if (st.integrity && st.integrity.until) {
     setDot(iDot, 'ok')
@@ -737,13 +740,13 @@ async function start() {
   $('grant').addEventListener('click', grant)
   $('proxy-add').addEventListener('click', addProxy)
   $('proxy-grant').addEventListener('click', grantProxy)
-  $('open-twitch').addEventListener('click', () => {
+  $('twitch-connect').addEventListener('click', () => {
     Promise.resolve(api.tabs.create({ url: 'https://www.twitch.tv/login' })).catch(() => {})
     window.close()
   })
   for (const site of ['kick', 'youtube']) {
-    $(site + '-open').addEventListener('click', () => {
-      Promise.resolve(api.tabs.create({ url: SITE_PAGES[0].slice(0, -1) })).catch(() => {})
+    $(site + '-connect').addEventListener('click', () => {
+      Promise.resolve(api.tabs.create({ url: SITE_PAGES[0].slice(0, -1) + '?connect=' + site })).catch(() => {})
       window.close()
     })
   }
@@ -753,7 +756,7 @@ async function start() {
   loadSettings()
   checkPermissions()
   showState()
-  showKickAccount()
+  showAccounts()
   showWatching()
   loadProxies()
 }

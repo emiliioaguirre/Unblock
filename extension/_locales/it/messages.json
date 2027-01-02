@@ -19,17 +19,11 @@
       }
     }
   },
-  "sessionNone": {
-    "message": "Accedi a twitch.tv"
-  },
   "sessionInvalid": {
-    "message": "La sessione è scaduta. Accedi di nuovo a twitch.tv."
+    "message": "La sessione è scaduta"
   },
   "sessionError": {
     "message": "Impossibile verificare la sessione. Controlla la connessione."
-  },
-  "openTwitch": {
-    "message": "Apri twitch.tv"
   },
   "integrityUntil": {
     "message": "Verificato fino al $DATE$",
@@ -228,9 +222,6 @@
   "youtubeIdle": {
     "message": "Apri una live di YouTube su Unblock"
   },
-  "openSite": {
-    "message": "Apri Unblock"
-  },
   "setOpenKick": {
     "message": "Apri qui i link di Kick"
   },
@@ -243,10 +234,16 @@
   "setOpenYoutubeHelp": {
     "message": "Link come youtube.com/@canale/live. Aggiungi ?tu=0 per restare su YouTube"
   },
-  "kickNone": {
-    "message": "Collega il tuo account Kick su Unblock"
-  },
   "back": {
     "message": "Indietro"
+  },
+  "connect": {
+    "message": "Collega"
+  },
+  "connected": {
+    "message": "Collegato"
+  },
+  "notConnected": {
+    "message": "Non collegato"
   }
 }

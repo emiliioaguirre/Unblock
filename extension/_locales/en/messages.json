@@ -19,17 +19,11 @@
       }
     }
   },
-  "sessionNone": {
-    "message": "Log in to twitch.tv"
-  },
   "sessionInvalid": {
-    "message": "Session expired. Log in to twitch.tv again."
+    "message": "Session expired"
   },
   "sessionError": {
     "message": "We couldn’t check your session"
-  },
-  "openTwitch": {
-    "message": "Open twitch.tv"
   },
   "integrityUntil": {
     "message": "Browser verified until $DATE$",
@@ -228,9 +222,6 @@
   "youtubeIdle": {
     "message": "Open a YouTube live on Unblock"
   },
-  "openSite": {
-    "message": "Open Unblock"
-  },
   "setOpenKick": {
     "message": "Open Kick links in Unblock"
   },
@@ -243,10 +234,16 @@
   "setOpenYoutubeHelp": {
     "message": "Links like youtube.com/@channel/live. Add ?tu=0 to stay on YouTube"
   },
-  "kickNone": {
-    "message": "Connect your Kick account in Unblock"
-  },
   "back": {
     "message": "Back"
+  },
+  "connect": {
+    "message": "Connect"
+  },
+  "connected": {
+    "message": "Connected"
+  },
+  "notConnected": {
+    "message": "Not connected"
   }
 }

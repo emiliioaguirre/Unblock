@@ -18,11 +18,12 @@ export const canImportYoutube = Boolean(canYoutube && clientId && window.crypto?
 
 let isDone = read(DONE_KEY, false)
 const listeners = new Set<() => void>()
-const subscribe = (fn: () => void) => {
+export const hasImportedYoutube = () => isDone
+export const subscribeImport = (fn: () => void) => {
   listeners.add(fn)
   return () => { listeners.delete(fn) }
 }
-export const useYoutubeImported = () => useSyncExternalStore(subscribe, () => isDone)
+export const useYoutubeImported = () => useSyncExternalStore(subscribeImport, hasImportedYoutube)
 
 // has to match the one of the app on Google, slash included
 const redirectUri = () => `${location.origin}/`

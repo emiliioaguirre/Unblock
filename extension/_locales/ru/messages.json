@@ -19,17 +19,11 @@
       }
     }
   },
-  "sessionNone": {
-    "message": "Войдите на twitch.tv"
-  },
   "sessionInvalid": {
-    "message": "Сессия истекла. Войдите на twitch.tv снова."
+    "message": "Сессия истекла"
   },
   "sessionError": {
     "message": "Не удалось проверить сессию. Проверьте подключение."
-  },
-  "openTwitch": {
-    "message": "Открыть twitch.tv"
   },
   "integrityUntil": {
     "message": "Подтверждено до $DATE$",
@@ -228,9 +222,6 @@
   "youtubeIdle": {
     "message": "Откройте стрим YouTube на Unblock"
   },
-  "openSite": {
-    "message": "Открыть Unblock"
-  },
   "setOpenKick": {
     "message": "Открывать ссылки Kick здесь"
   },
@@ -243,10 +234,16 @@
   "setOpenYoutubeHelp": {
     "message": "Ссылки вида youtube.com/@канал/live. Добавьте ?tu=0, чтобы остаться на YouTube"
   },
-  "kickNone": {
-    "message": "Подключите аккаунт Kick на Unblock"
-  },
   "back": {
     "message": "Назад"
+  },
+  "connect": {
+    "message": "Подключить"
+  },
+  "connected": {
+    "message": "Подключено"
+  },
+  "notConnected": {
+    "message": "Не подключено"
   }
 }

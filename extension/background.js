@@ -3902,10 +3902,10 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (fromSite(sender)) wearSite(sender.tab.id, msg.site)
     return false
   }
-  // only the name, for the window: the site keeps the Kick account
-  if (msg.tuConnect === 1 && msg.kind === 'kickAccount') {
-    if (fromSite(sender) && typeof msg.name === 'string' && /^[\w-]{0,60}$/.test(msg.name)) {
-      api.storage.local.set({ kickAccount: msg.name }).catch(() => {})
+  // only what the window shows: the site keeps the accounts
+  if (msg.tuConnect === 1 && msg.kind === 'accounts') {
+    if (fromSite(sender) && typeof msg.kick === 'string' && /^[\w-]{0,60}$/.test(msg.kick)) {
+      api.storage.local.set({ accounts: { kick: msg.kick, youtube: msg.youtube === true } }).catch(() => {})
     }
     return false
   }

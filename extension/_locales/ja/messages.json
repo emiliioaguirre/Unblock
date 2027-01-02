@@ -19,17 +19,11 @@
       }
     }
   },
-  "sessionNone": {
-    "message": "twitch.tv にログインしてください"
-  },
   "sessionInvalid": {
-    "message": "セッションの期限が切れました。twitch.tv に再度ログインしてください。"
+    "message": "セッションの期限が切れました"
   },
   "sessionError": {
     "message": "セッションを確認できませんでした。接続を確認してください。"
-  },
-  "openTwitch": {
-    "message": "twitch.tv を開く"
   },
   "integrityUntil": {
     "message": "$DATE$ まで認証済み",
@@ -228,9 +222,6 @@
   "youtubeIdle": {
     "message": "Unblock で YouTube の配信を開いてください"
   },
-  "openSite": {
-    "message": "Unblock を開く"
-  },
   "setOpenKick": {
     "message": "Kick のリンクをここで開く"
   },
@@ -243,10 +234,16 @@
   "setOpenYoutubeHelp": {
     "message": "youtube.com/@channel/live のようなリンク。YouTube に残るには ?tu=0 を追加"
   },
-  "kickNone": {
-    "message": "Unblock で Kick アカウントを接続してください"
-  },
   "back": {
     "message": "戻る"
+  },
+  "connect": {
+    "message": "接続"
+  },
+  "connected": {
+    "message": "接続済み"
+  },
+  "notConnected": {
+    "message": "未接続"
   }
 }

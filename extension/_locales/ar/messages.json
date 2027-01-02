@@ -19,17 +19,11 @@
       }
     }
   },
-  "sessionNone": {
-    "message": "سجّل الدخول إلى twitch.tv"
-  },
   "sessionInvalid": {
-    "message": "انتهت جلستك. سجّل الدخول إلى twitch.tv من جديد."
+    "message": "انتهت جلستك"
   },
   "sessionError": {
     "message": "تعذّر التحقق من جلستك. تحقق من الاتصال."
-  },
-  "openTwitch": {
-    "message": "فتح twitch.tv"
   },
   "integrityUntil": {
     "message": "تم التحقق حتى $DATE$",
@@ -228,9 +222,6 @@
   "youtubeIdle": {
     "message": "افتح بثًا من YouTube على Unblock"
   },
-  "openSite": {
-    "message": "فتح Unblock"
-  },
   "setOpenKick": {
     "message": "فتح روابط Kick هنا"
   },
@@ -243,10 +234,16 @@
   "setOpenYoutubeHelp": {
     "message": "روابط مثل youtube.com/@channel/live. أضف ?tu=0 للبقاء في YouTube"
   },
-  "kickNone": {
-    "message": "اربط حسابك في Kick على Unblock"
-  },
   "back": {
     "message": "رجوع"
+  },
+  "connect": {
+    "message": "ربط"
+  },
+  "connected": {
+    "message": "متصل"
+  },
+  "notConnected": {
+    "message": "غير متصل"
   }
 }

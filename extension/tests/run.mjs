@@ -3378,25 +3378,31 @@ test('« Ouvrir les lives YouTube sur Unblock » : seulement le live d’une cha
   assert.equal(redirectOf('https://www.youtube.com/@SkyNews/live', SITE + '/'), null, 'ouverte depuis le site')
 })
 
-test('compte Kick : son nom seulement, dit par le site', async () => {
+test('comptes reliés : dits par le site, sans rien d’autre', async () => {
   const page = loadContent({ pathname: '/kick/xqc' })
-  const say = (kickName, over) => page.dispatch({ tuConnect: 1, dir: 'site', site: 'kick', kickName }, over)
-  say('intrus', { origin: 'https://evil.example' })
-  say('<b>x</b>')
-  say('Emilio_1')
-  say('Emilio_1')
-  say('')
+  const say = (kickName, hasYoutube, over) => page.dispatch({ tuConnect: 1, dir: 'site', site: 'kick', kickName, hasYoutube }, over)
+  say('intrus', true, { origin: 'https://evil.example' })
+  say('<b>x</b>', true)
+  say('Emilio_1', false)
+  say('Emilio_1', false)
+  say('Emilio_1', true)
+  say('', 'oui')
   assert.deepEqual(
-    page.sent.filter((m) => m.kind === 'kickAccount').map((m) => m.name),
-    ['Emilio_1', ''],
+    page.sent.filter((m) => m.kind === 'accounts').map((m) => [m.kick, m.youtube]),
+    [
+      ['Emilio_1', false],
+      ['Emilio_1', true],
+      ['', false],
+    ],
   )
 
   const h = loadBackground({})
-  const tell = (name, over) => h.deliver({ tuConnect: 1, kind: 'kickAccount', name }, h.siteSender(over))
+  const tell = (kick, over) => h.deliver({ tuConnect: 1, kind: 'accounts', kick, youtube: true, token: 'x' }, h.siteSender(over))
   await tell('Emilio_1')
   await tell('intrus', { url: 'https://evil.example/', origin: 'https://evil.example' })
   await tell({ name: 'x' })
-  assert.equal((await h.chrome.storage.local.get('kickAccount')).kickAccount, 'Emilio_1')
+  const { accounts } = await h.chrome.storage.local.get('accounts')
+  assert.deepEqual({ ...accounts }, { kick: 'Emilio_1', youtube: true })
 })
 
 test('page YouTube : la chaîne, sans qualité', () => {
