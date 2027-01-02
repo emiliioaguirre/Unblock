@@ -53,5 +53,10 @@
     "https://*.playlist.ttvnw.net/*",
     "https://unblock.emilioaguirre.dev/*"
   ],
-  "optional_host_permissions": ["https://kick.com/*", "https://www.kick.com/*"]
+  "optional_host_permissions": [
+    "https://kick.com/*",
+    "https://www.kick.com/*",
+    "https://www.youtube.com/*",
+    "https://m.youtube.com/*"
+  ]
 }

@@ -3351,6 +3351,61 @@ test('« Ouvrir kick.com sur Unblock » : canaux et catégories, jamais la conne
   assert.equal(redirectOf('https://kick.com/xqc', SITE + '/kick/xqc'), null, 'ouverte depuis le site')
 })
 
+test('« Ouvrir les lives YouTube sur Unblock » : seulement le live d’une chaîne', async () => {
+  const h = loadBackground({ local: { settings: { siteEnabled: true, openYoutube: true } } })
+  await ticks(5)
+  assert.deepEqual(
+    h.tabLog.registered.map((s) => s.id),
+    ['tu-open-youtube'],
+  )
+  assert.ok(h.tabLog.registered[0].matches.every((m) => /^https:[/][/](www|m)[.]youtube[.]com[/](@|channel[/])[*][/]live[*]$/.test(m)))
+  const ID = 'UCoMdktPbSTixAyNGwb-UYkQ'
+  assert.equal(redirectOf('https://www.youtube.com/@SkyNews/live'), SITE + '/youtube/@SkyNews')
+  assert.equal(redirectOf('https://m.youtube.com/@SkyNews/live/?si=x'), SITE + '/youtube/@SkyNews')
+  assert.equal(redirectOf('https://www.youtube.com/channel/' + ID + '/live'), SITE + '/youtube/' + ID)
+  for (const stay of [
+    '/',
+    '/@SkyNews',
+    '/@SkyNews/videos',
+    '/@SkyNews/live/x',
+    '/@SkyNews/live?tu=0',
+    '/watch?v=abcdefghijk',
+    '/channel/autre/live',
+    '/live/abcdefghijk',
+  ]) {
+    assert.equal(redirectOf('https://www.youtube.com' + stay), null, stay)
+  }
+  assert.equal(redirectOf('https://www.youtube.com/@SkyNews/live', SITE + '/'), null, 'ouverte depuis le site')
+})
+
+test('compte Kick : son nom seulement, dit par le site', async () => {
+  const page = loadContent({ pathname: '/kick/xqc' })
+  const say = (kickName, over) => page.dispatch({ tuConnect: 1, dir: 'site', site: 'kick', kickName }, over)
+  say('intrus', { origin: 'https://evil.example' })
+  say('<b>x</b>')
+  say('Emilio_1')
+  say('Emilio_1')
+  say('')
+  assert.deepEqual(
+    page.sent.filter((m) => m.kind === 'kickAccount').map((m) => m.name),
+    ['Emilio_1', ''],
+  )
+
+  const h = loadBackground({})
+  const tell = (name, over) => h.deliver({ tuConnect: 1, kind: 'kickAccount', name }, h.siteSender(over))
+  await tell('Emilio_1')
+  await tell('intrus', { url: 'https://evil.example/', origin: 'https://evil.example' })
+  await tell({ name: 'x' })
+  assert.equal((await h.chrome.storage.local.get('kickAccount')).kickAccount, 'Emilio_1')
+})
+
+test('page YouTube : la chaîne, sans qualité', () => {
+  const page = loadContent({ pathname: '/youtube/@se%C3%B1al.tv' })
+  page.dispatch({ tuConnect: 1, dir: 'site', site: 'youtube' })
+  assert.deepEqual(page.pageInfo(), { site: 'youtube', channel: '@señal.tv', quality: '' })
+  for (const size of [16, 32]) readFileSync(join(DIR, 'icons', 'youtube-' + size + '.png'))
+})
+
 test('couleur du site : le bouton suit la page, la fenêtre la demande', async () => {
   const icons = []
   const h = loadBackground({ extraApi: () => ({ action: { setIcon: async (o) => icons.push(clone(o)) } }) })
@@ -3388,7 +3443,11 @@ test('manifeste : origines, permissions et arrière-plan attendus', () => {
   assert.deepEqual([...MANIFEST.permissions].sort(), ['cookies', 'proxy', 'scripting', 'storage', 'webRequest', 'webRequestAuthProvider'])
   assert.equal(MANIFEST.declarative_net_request, undefined)
   assert.equal(MANIFEST.optional_permissions, undefined)
-  assert.deepEqual(MANIFEST.optional_host_permissions, ['https://kick.com/*', 'https://www.kick.com/*'], 'Kick : demandé au besoin')
+  assert.deepEqual(
+    MANIFEST.optional_host_permissions,
+    ['https://kick.com/*', 'https://www.kick.com/*', 'https://www.youtube.com/*', 'https://m.youtube.com/*'],
+    'Kick et YouTube : demandés au besoin',
+  )
   assert.equal(MANIFEST.externally_connectable, undefined)
   assert.equal(MANIFEST.web_accessible_resources, undefined)
   const firefox = firefoxManifest(MANIFEST)

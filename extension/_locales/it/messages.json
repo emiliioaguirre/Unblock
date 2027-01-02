@@ -3,7 +3,7 @@
     "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Twitch e Kick su Unblock: i tuoi punti e drop, più qualità e i nostri controlli. La tua sessione resta qui."
+    "message": "Twitch, Kick e YouTube su Unblock: i tuoi punti e drop, più qualità e i nostri controlli. La tua sessione resta qui."
   },
   "actionTitle": {
     "message": "Unblock Connect"
@@ -51,14 +51,11 @@
   "permsHint": {
     "message": "Non succede nulla? Nei componenti aggiuntivi, apri Permessi e consenti tutti i siti."
   },
-  "settingsTitle": {
-    "message": "Impostazioni"
-  },
   "setSite": {
     "message": "Collega a Unblock"
   },
   "setSiteHelp": {
-    "message": "Twitch e Kick"
+    "message": "Twitch, Kick e YouTube"
   },
   "setClaim": {
     "message": "Riscatta automaticamente"
@@ -77,9 +74,6 @@
   },
   "setOpenOnSiteHelp": {
     "message": "Aggiungi ?tu=0 a un link per restare su Twitch"
-  },
-  "diagTitle": {
-    "message": "Test di connessione"
   },
   "diagButton": {
     "message": "Verifica connessione"
@@ -116,7 +110,7 @@
     "message": "Sicurezza"
   },
   "securityText": {
-    "message": "La sessione e i token non lasciano mai l’estensione. Il sito può chiedere solo un elenco fisso di azioni, e scommesse, voti e premi richiedono il tuo clic. Inviamo dati solo a Twitch. In 1440p il sito riceve gli indirizzi video, mai il tuo token di riproduzione. Con il tuo proxy, token e playlist passano da lì, cifrati fino a Twitch. Su Kick gestiamo solo il suo player dentro Unblock e non leggiamo alcun account."
+    "message": "La sessione e i token non lasciano mai l’estensione. Il sito può chiedere solo un elenco fisso di azioni, e scommesse, voti e premi richiedono il tuo clic. Inviamo dati solo a Twitch. In 1440p il sito riceve gli indirizzi video, mai il tuo token di riproduzione. Con il tuo proxy, token e playlist passano da lì, cifrati fino a Twitch. Su Kick gestiamo solo il suo player dentro Unblock e conserviamo solo il nome dell’account collegato. Su YouTube non tocchiamo né il player né il tuo account."
   },
   "versionLabel": {
     "message": "Versione $VERSION$",
@@ -220,7 +214,7 @@
   "sites": {
     "message": "Sito"
   },
-  "kickWatching": {
+  "watching": {
     "message": "Stai guardando $CHANNEL$",
     "placeholders": {
       "channel": {
@@ -231,19 +225,28 @@
   "kickIdle": {
     "message": "Apri una live di Kick su Unblock"
   },
+  "youtubeIdle": {
+    "message": "Apri una live di YouTube su Unblock"
+  },
   "openSite": {
     "message": "Apri Unblock"
-  },
-  "kickControls": {
-    "message": "I nostri controlli"
-  },
-  "kickControlsHelp": {
-    "message": "Pausa, audio e qualità fino a 720p"
   },
   "setOpenKick": {
     "message": "Apri qui i link di Kick"
   },
   "setOpenKickHelp": {
     "message": "Aggiungi ?tu=0 a un link per restare su Kick"
+  },
+  "setOpenYoutube": {
+    "message": "Apri qui le live di YouTube"
+  },
+  "setOpenYoutubeHelp": {
+    "message": "Link come youtube.com/@canale/live. Aggiungi ?tu=0 per restare su YouTube"
+  },
+  "kickNone": {
+    "message": "Collega il tuo account Kick su Unblock"
+  },
+  "back": {
+    "message": "Indietro"
   }
 }

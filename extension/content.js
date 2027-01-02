@@ -271,11 +271,13 @@
   )
 
   // the extension's button and window wear the colors of the site on screen
-  const SITES = ['twitch', 'kick']
+  const SITES = ['twitch', 'kick', 'youtube']
+  const CHANNELS = { kick: /^\/kick\/([\w-]{1,60})\/?$/, youtube: /^\/youtube\/(@[\p{L}\p{N}_.·-]{3,30})\/?$/u }
   const KICK_PLAYER = 'https://player.kick.com'
   const QUALITY_RE = /^[0-9]{3,4}p[0-9]{0,3}$/
   let shownSite = SITES[0]
   let quality = ''
+  let kickName = null
 
   function onShown(event) {
     const m = event.data
@@ -286,14 +288,27 @@
       return
     }
     if (event.source !== window || event.origin !== ORIGIN || m.tuConnect !== 1 || m.dir !== 'site') return
+    if (typeof m.kickName === 'string' && m.kickName !== kickName && /^[\w-]{0,60}$/.test(m.kickName)) {
+      kickName = m.kickName
+      toBackground({ tuConnect: 1, kind: 'kickAccount', name: kickName }).catch(() => {})
+    }
     if (!SITES.includes(m.site) || m.site === shownSite) return
     shownSite = m.site
     toBackground({ tuConnect: 1, kind: 'site', site: shownSite }).catch(() => {})
   }
 
+  // YouTube names can have any letter, encoded in the address
+  function pathName() {
+    try {
+      return decodeURIComponent(location.pathname)
+    } catch (e) {
+      return ''
+    }
+  }
+
   function pageInfo() {
-    const [, channel] = (shownSite === 'kick' && /^\/kick\/([\w-]{1,60})\/?$/.exec(location.pathname)) || []
-    return { site: shownSite, channel: channel || null, quality: channel ? quality : '' }
+    const [, channel] = (CHANNELS[shownSite] && CHANNELS[shownSite].exec(pathName())) || []
+    return { site: shownSite, channel: channel || null, quality: channel && shownSite === 'kick' ? quality : '' }
   }
 
   const NUM_ID_RE = /^[0-9]{1,20}$/

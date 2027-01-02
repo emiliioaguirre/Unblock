@@ -3,7 +3,7 @@
     "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Twitch et Kick sur Unblock : vos points et drops, plus de qualité et nos commandes. Votre session reste ici."
+    "message": "Twitch, Kick et YouTube sur Unblock : vos points et drops, plus de qualité et nos commandes. Votre session reste ici."
   },
   "actionTitle": {
     "message": "Unblock Connect"
@@ -51,14 +51,11 @@
   "permsHint": {
     "message": "Rien ne se passe ? Dans les modules, ouvrez Permissions et autorisez tous les sites."
   },
-  "settingsTitle": {
-    "message": "Réglages"
-  },
   "setSite": {
     "message": "Connexion à Unblock"
   },
   "setSiteHelp": {
-    "message": "Twitch et Kick"
+    "message": "Twitch, Kick et YouTube"
   },
   "setClaim": {
     "message": "Réclamer automatiquement"
@@ -77,9 +74,6 @@
   },
   "setOpenOnSiteHelp": {
     "message": "Ajoutez ?tu=0 à un lien pour rester sur Twitch"
-  },
-  "diagTitle": {
-    "message": "Test de connexion"
   },
   "diagButton": {
     "message": "Tester la connexion"
@@ -116,7 +110,7 @@
     "message": "Sécurité"
   },
   "securityText": {
-    "message": "Votre session et vos jetons ne quittent jamais l’extension. Le site ne peut demander qu’une liste fixe d’actions, et les paris, votes et récompenses exigent votre clic. Nous n’envoyons des données qu’à Twitch. En 1440p, le site reçoit les adresses vidéo, jamais votre jeton de lecture. Avec votre proxy, le jeton et les playlists passent par lui, chiffrés jusqu’à Twitch. Sur Kick, nous pilotons seulement son lecteur dans Unblock, sans lire aucun compte."
+    "message": "Votre session et vos jetons ne quittent jamais l’extension. Le site ne peut demander qu’une liste fixe d’actions, et les paris, votes et récompenses exigent votre clic. Nous n’envoyons des données qu’à Twitch. En 1440p, le site reçoit les adresses vidéo, jamais votre jeton de lecture. Avec votre proxy, le jeton et les playlists passent par lui, chiffrés jusqu’à Twitch. Sur Kick, nous pilotons seulement son lecteur dans Unblock et ne gardons que le nom du compte connecté. Sur YouTube, nous ne touchons ni à son lecteur ni à votre compte."
   },
   "versionLabel": {
     "message": "Version $VERSION$",
@@ -220,7 +214,7 @@
   "sites": {
     "message": "Site"
   },
-  "kickWatching": {
+  "watching": {
     "message": "Vous regardez $CHANNEL$",
     "placeholders": {
       "channel": {
@@ -231,19 +225,28 @@
   "kickIdle": {
     "message": "Ouvrez un live Kick sur Unblock"
   },
+  "youtubeIdle": {
+    "message": "Ouvrez un live YouTube sur Unblock"
+  },
   "openSite": {
     "message": "Ouvrir Unblock"
-  },
-  "kickControls": {
-    "message": "Nos commandes de lecture"
-  },
-  "kickControlsHelp": {
-    "message": "Pause, son et qualité jusqu’à 720p"
   },
   "setOpenKick": {
     "message": "Ouvrir les liens Kick ici"
   },
   "setOpenKickHelp": {
     "message": "Ajoutez ?tu=0 à un lien pour rester sur Kick"
+  },
+  "setOpenYoutube": {
+    "message": "Ouvrir les lives YouTube ici"
+  },
+  "setOpenYoutubeHelp": {
+    "message": "Liens comme youtube.com/@chaîne/live. Ajoutez ?tu=0 pour rester sur YouTube"
+  },
+  "kickNone": {
+    "message": "Connectez votre compte Kick sur Unblock"
+  },
+  "back": {
+    "message": "Retour"
   }
 }

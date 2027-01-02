@@ -3,7 +3,7 @@
     "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Unblock で Twitch と Kick を視聴。ポイント、ドロップ、高画質、プレーヤー操作に対応。セッションは外に出ません。"
+    "message": "Unblock で Twitch、Kick、YouTube を視聴。ポイント、ドロップ、高画質、プレーヤー操作に対応。セッションは外に出ません。"
   },
   "actionTitle": {
     "message": "Unblock Connect"
@@ -51,14 +51,11 @@
   "permsHint": {
     "message": "反応がない場合は、アドオン管理の「権限」ですべてのサイトを許可してください。"
   },
-  "settingsTitle": {
-    "message": "設定"
-  },
   "setSite": {
     "message": "Unblock に接続"
   },
   "setSiteHelp": {
-    "message": "Twitch と Kick"
+    "message": "Twitch、Kick、YouTube"
   },
   "setClaim": {
     "message": "自動で受け取る"
@@ -77,9 +74,6 @@
   },
   "setOpenOnSiteHelp": {
     "message": "Twitch に残るにはリンクに ?tu=0 を追加"
-  },
-  "diagTitle": {
-    "message": "接続テスト"
   },
   "diagButton": {
     "message": "接続を確認"
@@ -116,7 +110,7 @@
     "message": "セキュリティ"
   },
   "securityText": {
-    "message": "セッションとトークンは拡張機能の外に出ません。サイトが依頼できる操作は決まったものだけで、予想、投票、報酬にはあなたのクリックが必要です。データの送信先は Twitch のみです。1440p ではサイトは映像のアドレスを受け取り、再生トークンは受け取りません。自分のプロキシを使うと、トークンとプレイリストは Twitch まで暗号化されたまま経由します。Kick では Unblock 内のプレーヤーを操作するだけで、アカウントは読み取りません。"
+    "message": "セッションとトークンは拡張機能の外に出ません。サイトが依頼できる操作は決まったものだけで、予想、投票、報酬にはあなたのクリックが必要です。データの送信先は Twitch のみです。1440p ではサイトは映像のアドレスを受け取り、再生トークンは受け取りません。自分のプロキシを使うと、トークンとプレイリストは Twitch まで暗号化されたまま経由します。Kick では Unblock 内のプレーヤーを操作するだけで、保存するのは接続したアカウントの名前だけです。YouTube では、プレーヤーにもアカウントにも触れません。"
   },
   "versionLabel": {
     "message": "バージョン $VERSION$",
@@ -220,7 +214,7 @@
   "sites": {
     "message": "サイト"
   },
-  "kickWatching": {
+  "watching": {
     "message": "$CHANNEL$ を視聴中",
     "placeholders": {
       "channel": {
@@ -231,19 +225,28 @@
   "kickIdle": {
     "message": "Unblock で Kick の配信を開いてください"
   },
+  "youtubeIdle": {
+    "message": "Unblock で YouTube の配信を開いてください"
+  },
   "openSite": {
     "message": "Unblock を開く"
-  },
-  "kickControls": {
-    "message": "Unblock のプレーヤー操作"
-  },
-  "kickControlsHelp": {
-    "message": "一時停止、音量、最大 720p の画質"
   },
   "setOpenKick": {
     "message": "Kick のリンクをここで開く"
   },
   "setOpenKickHelp": {
     "message": "Kick に残るにはリンクに ?tu=0 を追加"
+  },
+  "setOpenYoutube": {
+    "message": "YouTube の配信をここで開く"
+  },
+  "setOpenYoutubeHelp": {
+    "message": "youtube.com/@channel/live のようなリンク。YouTube に残るには ?tu=0 を追加"
+  },
+  "kickNone": {
+    "message": "Unblock で Kick アカウントを接続してください"
+  },
+  "back": {
+    "message": "戻る"
   }
 }

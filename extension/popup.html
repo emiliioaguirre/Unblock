@@ -95,6 +95,17 @@
         --accent-hi: #6dff38;
         --accent-fg: #0a1a04;
       }
+      :root[data-site='youtube'] {
+        --bg: oklch(0.163 0.021 20);
+        --card: oklch(0.198 0.024 20);
+        --field: oklch(0.231 0.029 20);
+        --raised: oklch(0.275 0.034 20);
+        --fg: oklch(0.96 0.011 20);
+        --muted: oklch(0.722 0.031 20);
+        --accent: #e6002d;
+        --accent-hi: #ff5470;
+        --accent-fg: #fff;
+      }
       :root.ready {
         transition-property: --bg, --card, --field, --raised, --fg, --muted, --accent, --accent-hi, --accent-fg;
         transition-duration: 250ms;
@@ -150,11 +161,6 @@
         font-weight: 700;
         margin: 0;
         text-wrap: balance;
-      }
-      h2 {
-        font-size: 13px;
-        font-weight: 700;
-        margin: 0 0 10px;
       }
       p {
         text-wrap: pretty;
@@ -310,11 +316,10 @@
       .result.err {
         color: var(--err);
       }
-      footer {
+      header small {
+        margin-inline-start: auto;
         color: var(--muted);
         font-size: 11px;
-        text-align: center;
-        padding-top: 2px;
         font-variant-numeric: tabular-nums;
       }
       body.tab {
@@ -379,7 +384,7 @@
         color: var(--warn);
       }
       .sites {
-        --count: 2;
+        --count: 3;
         --at: 0;
         position: relative;
         display: grid;
@@ -440,29 +445,21 @@
         overflow: clip;
         overflow-clip-margin: 2px;
       }
-      .row b,
-      .row small {
-        display: block;
-      }
-      .row small {
-        color: var(--muted);
-        font-size: 12px;
-      }
       .row output {
         margin-inline-start: auto;
         color: var(--muted);
         font-variant-numeric: tabular-nums;
       }
-      .row.off,
       label.toggle:has(:disabled) {
         opacity: 0.5;
       }
       .row + label.toggle,
       button.secondary + .row,
-      button.secondary + label.toggle {
+      label.toggle + .link,
+      label.toggle + .pair {
         margin-top: 6px;
       }
-      #kick-text {
+      .row span:not(.dot) {
         min-width: 0;
         overflow-wrap: anywhere;
       }
@@ -476,46 +473,9 @@
       ::-webkit-scrollbar {
         display: none;
       }
-      details.card {
-        padding: 0;
-      }
-      summary {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 14px 16px;
-        font-weight: 700;
-        list-style: none;
-        cursor: pointer;
-      }
-      summary::-webkit-details-marker {
-        display: none;
-      }
-      summary::after {
-        content: '';
-        width: 7px;
-        height: 7px;
-        margin-inline-end: 4px;
-        border: solid var(--muted);
-        border-width: 0 1.5px 1.5px 0;
-        rotate: 45deg;
-        transition: rotate 200ms var(--ease);
-      }
-      .fold {
-        padding: 0 14px 14px;
-      }
-      .fold > :first-child {
-        margin-top: 0;
-      }
-      .fold > :last-child {
-        margin-bottom: 0;
-      }
-      details[open] > summary::after {
-        rotate: 225deg;
-      }
       .card {
         border-radius: 22px;
-        padding: 14px;
+        padding: 8px;
       }
       button {
         border-radius: 999px;
@@ -523,12 +483,6 @@
       .proxy input {
         border-radius: 999px;
         padding: 6px 14px;
-      }
-      .card:not(details) {
-        padding: 8px;
-      }
-      .card:not(details) > h2 {
-        margin: 6px 8px 10px;
       }
       .row {
         padding: 10px 12px;
@@ -553,15 +507,28 @@
       label.toggle input:not(:checked) {
         background: rgb(255 255 255 / 0.16);
       }
-      #diag {
+      .small-button {
         position: relative;
-        display: block;
-        height: 36px;
+        flex: none;
+        width: auto;
+        min-height: 0;
+        height: 28px;
+        margin-block: -4px;
+        margin-inline: auto -4px;
+        padding: 0 12px;
         overflow: hidden;
+        background: var(--raised);
+        box-shadow: var(--edge);
+        color: var(--fg);
+        font-size: 12px;
         white-space: nowrap;
         transition:
           background-color 200ms var(--ease),
           scale 120ms var(--ease);
+      }
+      .small-button:hover {
+        background: var(--accent);
+        color: var(--accent-fg);
       }
       #diag:disabled {
         opacity: 1;
@@ -584,17 +551,22 @@
           filter 200ms var(--ease),
           scale 200ms var(--ease);
       }
+      #diag > span {
+        position: static;
+        display: block;
+        translate: none;
+      }
       #diag > i {
         width: 16px;
         height: 16px;
         border: 2px solid rgb(255 255 255 / 0.35);
-        border-top-color: var(--accent-fg);
+        border-top-color: #fff;
         border-radius: 50%;
         animation: spin 0.8s linear infinite;
       }
       #diag > svg {
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
         fill: none;
         stroke: #fff;
         stroke-width: 2.5;
@@ -643,27 +615,13 @@
       pre.result {
         font: inherit;
         font-size: 12px;
-        text-align: center;
-      }
-      .language {
-        margin-top: 6px;
-        border-radius: 14px;
-        background: var(--field);
-      }
-      .language summary {
-        gap: 8px;
-        padding: 10px 12px;
-      }
-      .language summary span {
-        margin-inline-start: auto;
-        color: var(--muted);
-        font-weight: 400;
+        padding-inline: 12px;
       }
       .langs {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 4px;
-        padding: 0 8px 8px;
+
       }
       .langs label {
         position: relative;
@@ -723,6 +681,81 @@
           opacity: 0;
         }
       }
+      .link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: var(--field);
+        box-shadow: none;
+        color: var(--fg);
+        text-align: start;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 6px;
+      }
+      .link:hover {
+        background: var(--raised);
+      }
+      .link output {
+        margin-inline-start: auto;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .link::after,
+      .back::before {
+        content: '';
+        flex: none;
+        width: 7px;
+        height: 7px;
+        margin-inline: auto 3px;
+        border: solid var(--muted);
+        border-width: 1.5px 1.5px 0 0;
+        rotate: 45deg;
+      }
+      .link:has(output)::after {
+        margin-inline-start: 0;
+      }
+      .back {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        padding: 8px 12px;
+        background: none;
+        box-shadow: none;
+        color: var(--fg);
+        font-size: 15px;
+        text-align: start;
+      }
+      .back:hover {
+        background: var(--card);
+      }
+      .back::before {
+        margin-inline: 2px 0;
+        rotate: -135deg;
+      }
+      [dir='rtl'] .link::after {
+        rotate: -135deg;
+      }
+      [dir='rtl'] .back::before {
+        rotate: 45deg;
+      }
+      .text {
+        padding: 14px;
+      }
+      .text > :first-child {
+        margin-top: 0;
+      }
+      .text > :last-child {
+        margin-bottom: 0;
+      }
+      #views {
+        display: flow-root;
+      }
       /* switches don't replay their move when the window opens */
       :root:not(.ready) label.toggle input,
       :root:not(.ready) label.toggle input::before {
@@ -741,24 +774,7 @@
         *,
         *::before,
         *::after,
-        details::details-content {
-          transition: none !important;
-        }
-      }
-      details::details-content {
-        height: 0;
-        overflow: clip;
-        opacity: 0;
-        transition:
-          height 200ms var(--ease),
-          opacity 200ms var(--ease),
-          content-visibility 200ms allow-discrete;
-      }
-      details[open]::details-content {
-        height: auto;
-        opacity: 1;
-      }
-      @media (prefers-reduced-motion: reduce) {
+        @media (prefers-reduced-motion: reduce) {
         *,
         *::before {
           transition: none !important;
@@ -767,134 +783,161 @@
     </style>
   </head>
   <body>
-    <header>
-      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
-        <path fill-rule="evenodd" d="M1.5 3h21v13.5H18v1L6 22.5v-6H1.5V3Zm3 3v7.5H9V18l6-2.5v-2h4.5V6h-15Z" />
-      </svg>
-      <div>
-        <h1 data-i18n="extName">Unblock Connect</h1>
-      </div>
-    </header>
+    <div id="views">
+      <main data-view="main">
+        <header>
+          <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill-rule="evenodd" d="M1.5 3h21v13.5H18v1L6 22.5v-6H1.5V3Zm3 3v7.5H9V18l6-2.5v-2h4.5V6h-15Z" />
+          </svg>
+          <h1 data-i18n="extName">Unblock Connect</h1>
+          <small id="version"></small>
+        </header>
 
-    <section class="card warn" id="perms" hidden>
-      <p class="small" data-i18n="permsMissing"></p>
-      <button type="button" id="grant" data-i18n="permsGrant"></button>
-      <p class="small muted" id="perms-hint" data-i18n="permsHint" hidden></p>
-    </section>
-
-    <div class="sites" id="sites" role="radiogroup" data-i18n-label="sites">
-      <label
-        ><input type="radio" name="site" value="twitch" /><svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M11.571 4.714h1.715v5.143h-1.715zm4.715 0h1.714v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"
-          /></svg
-        >Twitch</label
-      >
-      <label
-        ><input type="radio" name="site" value="kick" /><svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z" /></svg
-        >Kick</label
-      >
-    </div>
-
-    <div id="panels">
-      <div data-panel="twitch" hidden>
-        <section class="card">
-          <div aria-live="polite">
-            <div class="row"><span class="dot" id="session-dot"></span><span id="session-text"></span></div>
-            <div class="row"><span class="dot" id="integrity-dot"></span><span id="integrity-text" class="small"></span></div>
-          </div>
-          <button type="button" class="secondary" id="open-twitch" data-i18n="openTwitch" hidden></button>
-          <label class="toggle">
-            <input type="checkbox" id="set-autoClaim" />
-            <span><b data-i18n="setClaim"></b><small data-i18n="setClaimHelp"></small></span>
-          </label>
-          <label class="toggle">
-            <input type="checkbox" id="set-allowSpend" />
-            <span><b data-i18n="setSpend"></b><small data-i18n="setSpendHelp"></small></span>
-          </label>
-          <label class="toggle">
-            <input type="checkbox" id="set-openOnSite" />
-            <span><b data-i18n="setOpenOnSite"></b><small data-i18n="setOpenOnSiteHelp"></small></span>
-          </label>
+        <section class="card warn" id="perms" hidden>
+          <p class="small" data-i18n="permsMissing"></p>
+          <button type="button" id="grant" data-i18n="permsGrant"></button>
+          <p class="small muted" id="perms-hint" data-i18n="permsHint" hidden></p>
         </section>
 
-        <details class="card" id="proxies">
-          <summary data-i18n="proxiesTitle"></summary>
-          <div class="fold">
-            <p class="small muted" data-i18n="proxyIntro"></p>
-            <p class="small muted" id="proxy-browser-note"></p>
-            <p class="small muted" data-i18n="proxyStoredNote"></p>
-            <div id="proxy-list"></div>
-            <button type="button" class="secondary" id="proxy-grant" data-i18n="proxyGrant" hidden></button>
-            <button type="button" class="secondary" id="proxy-add" data-i18n="proxyAdd"></button>
-            <p class="small muted" id="proxy-perm-hint" data-i18n="proxyPermHint" hidden></p>
-          </div>
-        </details>
-
-        <details class="card">
-          <summary data-i18n="diagTitle"></summary>
-          <div class="fold">
-            <button type="button" id="diag" data-state="idle">
-              <span data-i18n="diagButton"></span>
-              <i aria-hidden="true"></i>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path class="yes" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5" />
-                <path class="no" pathLength="1" d="M7 7l10 10M17 7L7 17" />
-              </svg>
-            </button>
-            <div aria-live="polite">
-              <pre class="result" id="diag-session"></pre>
-              <pre class="result" id="diag-integrity"></pre>
-            </div>
-          </div>
-        </details>
-      </div>
-      <div data-panel="kick" hidden>
-        <section class="card">
-          <div class="row" aria-live="polite">
-            <span class="dot" id="kick-dot"></span><span id="kick-text"></span><output id="kick-quality"></output>
-          </div>
-          <button type="button" class="secondary" id="open-site" data-i18n="openSite" hidden></button>
-          <div class="row" id="kick-controls">
-            <span><b data-i18n="kickControls"></b><small data-i18n="kickControlsHelp"></small></span>
-          </div>
-          <label class="toggle">
-            <input type="checkbox" id="set-openKick" />
-            <span><b data-i18n="setOpenKick"></b><small data-i18n="setOpenKickHelp"></small></span>
-          </label>
-        </section>
-      </div>
-    </div>
-
-    <section class="card">
-      <h2 data-i18n="settingsTitle"></h2>
-      <label class="toggle">
-        <input type="checkbox" id="set-siteEnabled" />
-        <span><b data-i18n="setSite"></b><small data-i18n="setSiteHelp"></small></span>
-      </label>
-      <details class="language" id="lang">
-        <summary><b id="lang-label" data-i18n="language"></b><span id="lang-name"></span></summary>
-        <div class="langs" role="radiogroup" aria-labelledby="lang-label">
-          <label><input type="radio" name="lang" value="en" /><span lang="en">English</span></label>
-          <label><input type="radio" name="lang" value="es" /><span lang="es">Español</span></label>
-          <label><input type="radio" name="lang" value="fr" /><span lang="fr">Français</span></label>
-          <label><input type="radio" name="lang" value="it" /><span lang="it">Italiano</span></label>
-          <label><input type="radio" name="lang" value="ru" /><span lang="ru">Русский</span></label>
-          <label><input type="radio" name="lang" value="ja" /><span lang="ja">日本語</span></label>
-          <label><input type="radio" name="lang" value="ar" /><span lang="ar">العربية</span></label>
+        <div class="sites" id="sites" role="radiogroup" data-i18n-label="sites">
+          <label
+            ><input type="radio" name="site" value="twitch" /><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M11.571 4.714h1.715v5.143h-1.715zm4.715 0h1.714v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"
+              /></svg
+            >Twitch</label
+          >
+          <label
+            ><input type="radio" name="site" value="kick" /><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z" /></svg
+            >Kick</label
+          >
+          <label
+            ><input type="radio" name="site" value="youtube" /><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6z"
+              /></svg
+            >YouTube</label
+          >
         </div>
-      </details>
-    </section>
 
-    <details class="card">
-      <summary data-i18n="securityTitle"></summary>
-      <div class="fold">
-        <p class="small muted" data-i18n="securityText"></p>
-      </div>
-    </details>
-
-    <footer id="version"></footer>
+        <div id="panels">
+          <div data-panel="twitch" hidden>
+            <section class="card">
+              <div class="row" aria-live="polite">
+                <span class="dot" id="session-dot"></span><span id="session-text"></span
+                ><button type="button" class="small-button" id="open-twitch" data-i18n="openTwitch" hidden></button>
+              </div>
+              <div class="row">
+                <span class="dot" id="integrity-dot"></span><span id="integrity-text"></span>
+                <button type="button" id="diag" class="small-button" data-state="idle">
+                  <span data-i18n="diagButton"></span>
+                  <i aria-hidden="true"></i>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="yes" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5" />
+                    <path class="no" pathLength="1" d="M7 7l10 10M17 7L7 17" />
+                  </svg>
+                </button>
+              </div>
+              <div aria-live="polite">
+                <pre class="result" id="diag-session"></pre>
+                <pre class="result" id="diag-integrity"></pre>
+              </div>
+            </section>
+            <section class="card">
+              <label class="toggle">
+                <input type="checkbox" id="set-autoClaim" />
+                <span><b data-i18n="setClaim"></b><small data-i18n="setClaimHelp"></small></span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="set-allowSpend" />
+                <span><b data-i18n="setSpend"></b><small data-i18n="setSpendHelp"></small></span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="set-openOnSite" />
+                <span><b data-i18n="setOpenOnSite"></b><small data-i18n="setOpenOnSiteHelp"></small></span>
+              </label>
+              <button type="button" class="link" data-open="proxies">
+                <span data-i18n="proxiesTitle"></span><output id="proxy-count"></output>
+              </button>
+            </section>
+          </div>
+          <div data-panel="kick" hidden>
+            <section class="card">
+              <div class="row">
+                <span class="dot" id="kick-account-dot"></span><span id="kick-account"></span
+                ><button type="button" class="small-button" id="kick-open" data-i18n="openSite" hidden></button>
+              </div>
+              <div class="row" aria-live="polite">
+                <span class="dot" id="kick-dot"></span><span id="kick-text"></span><output id="kick-quality"></output>
+              </div>
+            </section>
+            <section class="card">
+              <label class="toggle">
+                <input type="checkbox" id="set-openKick" />
+                <span><b data-i18n="setOpenKick"></b><small data-i18n="setOpenKickHelp"></small></span>
+              </label>
+            </section>
+          </div>
+          <div data-panel="youtube" hidden>
+            <section class="card">
+              <div class="row" aria-live="polite">
+                <span class="dot" id="youtube-dot"></span><span id="youtube-text"></span
+                ><button type="button" class="small-button" id="youtube-open" data-i18n="openSite" hidden></button>
+              </div>
+            </section>
+            <section class="card">
+              <label class="toggle">
+                <input type="checkbox" id="set-openYoutube" />
+                <span><b data-i18n="setOpenYoutube"></b><small data-i18n="setOpenYoutubeHelp"></small></span>
+              </label>
+            </section>
+          </div>
+        </div>
+        <section class="card">
+          <label class="toggle">
+            <input type="checkbox" id="set-siteEnabled" />
+            <span><b data-i18n="setSite"></b><small data-i18n="setSiteHelp"></small></span>
+          </label>
+          <div class="pair">
+            <button type="button" class="link" data-open="language">
+              <span data-i18n="language"></span><output id="lang-name"></output>
+            </button>
+            <button type="button" class="link" data-open="security"><span data-i18n="securityTitle"></span></button>
+          </div>
+        </section>
+      </main>
+      <section data-view="proxies" aria-labelledby="title-proxies" hidden>
+        <button type="button" class="back" data-i18n-title="back"><span id="title-proxies" data-i18n="proxiesTitle"></span></button>
+        <div class="card text">
+          <p class="small muted" data-i18n="proxyIntro"></p>
+          <p class="small muted" id="proxy-browser-note"></p>
+          <p class="small muted" data-i18n="proxyStoredNote"></p>
+          <div id="proxy-list"></div>
+          <button type="button" class="secondary" id="proxy-grant" data-i18n="proxyGrant" hidden></button>
+          <button type="button" class="secondary" id="proxy-add" data-i18n="proxyAdd"></button>
+          <p class="small muted" id="proxy-perm-hint" data-i18n="proxyPermHint" hidden></p>
+        </div>
+      </section>
+      <section data-view="language" aria-labelledby="title-language" hidden>
+        <button type="button" class="back" data-i18n-title="back"><span id="title-language" data-i18n="language"></span></button>
+        <div class="card" id="lang">
+          <div class="langs" role="radiogroup" data-i18n-label="language">
+            <label><input type="radio" name="lang" value="en" /><span lang="en">English</span></label>
+            <label><input type="radio" name="lang" value="es" /><span lang="es">Español</span></label>
+            <label><input type="radio" name="lang" value="fr" /><span lang="fr">Français</span></label>
+            <label><input type="radio" name="lang" value="it" /><span lang="it">Italiano</span></label>
+            <label><input type="radio" name="lang" value="ru" /><span lang="ru">Русский</span></label>
+            <label><input type="radio" name="lang" value="ja" /><span lang="ja">日本語</span></label>
+            <label><input type="radio" name="lang" value="ar" /><span lang="ar">العربية</span></label>
+          </div>
+        </div>
+      </section>
+      <section data-view="security" aria-labelledby="title-security" hidden>
+        <button type="button" class="back" data-i18n-title="back"><span id="title-security" data-i18n="securityTitle"></span></button>
+        <div class="card text"><p class="muted" data-i18n="securityText"></p></div>
+      </section>
+    </div>
 
     <script src="popup.js"></script>
   </body>

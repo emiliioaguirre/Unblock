@@ -90,6 +90,11 @@
     return '/kick/' + first
   }
 
+  function youtubeTarget(url) {
+    const [, slug] = /^\/(?:channel\/(?=UC))?(@[^/]{3,200}|UC[\w-]{22})\/live\/?$/.exec(url.pathname) || []
+    return slug ? '/youtube/' + slug : null
+  }
+
   function target(url) {
     if (url.hostname === 'clips.twitch.tv') {
       const parts = url.pathname.split('/').filter(Boolean)
@@ -114,6 +119,11 @@
     if (document.referrer && new URL(document.referrer).origin === SITE) return
     if (/^(www\.)?kick\.com$/.test(url.hostname)) {
       const path = kickTarget(url)
+      if (path) location.replace(SITE + path)
+      return
+    }
+    if (/^(www|m)\.youtube\.com$/.test(url.hostname)) {
+      const path = youtubeTarget(url)
       if (path) location.replace(SITE + path)
       return
     }

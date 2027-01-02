@@ -155,7 +155,7 @@ const ERROR_CODES = [
   'proxy',
 ]
 
-const DEFAULT_SETTINGS = { siteEnabled: true, autoClaim: true, allowSpend: true, openOnSite: false, openKick: false }
+const DEFAULT_SETTINGS = { siteEnabled: true, autoClaim: true, allowSpend: true, openOnSite: false, openKick: false, openYoutube: false }
 
 const CHANNEL_RE = /^[a-z0-9_]{1,25}$/
 const TWITCH_ID_RE = /^[A-Za-z0-9._:-]{1,64}$/
@@ -3902,6 +3902,13 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (fromSite(sender)) wearSite(sender.tab.id, msg.site)
     return false
   }
+  // only the name, for the window: the site keeps the Kick account
+  if (msg.tuConnect === 1 && msg.kind === 'kickAccount') {
+    if (fromSite(sender) && typeof msg.name === 'string' && /^[\w-]{0,60}$/.test(msg.name)) {
+      api.storage.local.set({ kickAccount: msg.name }).catch(() => {})
+    }
+    return false
+  }
   if (msg.tuConnect === 1 && msg.kind === 'op') {
     if (!fromSite(sender)) return false
     handleSiteRequest(msg).then(sendResponse, () => sendResponse(fail('internal')))
@@ -3911,7 +3918,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 })
 
 // the button over that tab. the browser puts ours back when the page changes
-const SITE_ICONS = { twitch: 'icon', kick: 'kick' }
+const SITE_ICONS = { twitch: 'icon', kick: 'kick', youtube: 'youtube' }
 
 function wearSite(tabId, site) {
   if (!Object.prototype.hasOwnProperty.call(SITE_ICONS, site)) return
@@ -3958,6 +3965,12 @@ const REDIRECTS = [
     matches: ['https://www.twitch.tv/*', 'https://twitch.tv/*', 'https://m.twitch.tv/*', 'https://clips.twitch.tv/*'],
   },
   { id: 'tu-open-kick', setting: 'openKick', matches: ['https://kick.com/*', 'https://www.kick.com/*'] },
+  // only the links to a channel's live: the site has none of its other videos
+  {
+    id: 'tu-open-youtube',
+    setting: 'openYoutube',
+    matches: ['www', 'm'].flatMap((host) => ['@*', 'channel/*'].map((path) => `https://${host}.youtube.com/${path}/live*`)),
+  },
 ]
 
 async function syncRedirect(settings) {

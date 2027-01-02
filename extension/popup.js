@@ -11,16 +11,18 @@ const NEEDED_ORIGINS = (() => {
     return []
   }
 })()
-const DEFAULT_SETTINGS = { siteEnabled: true, autoClaim: true, allowSpend: true, openOnSite: false, openKick: false }
+const DEFAULT_SETTINGS = { siteEnabled: true, autoClaim: true, allowSpend: true, openOnSite: false, openKick: false, openYoutube: false }
 
 const $ = (id) => document.getElementById(id)
 
 // another site needs its name here, and its tab, panel and colors in popup.html
-const SITE_HOSTS = { twitch: /(^|\.)twitch\.tv$/, kick: /(^|\.)kick\.com$/ }
+const SITE_HOSTS = { twitch: /(^|\.)twitch\.tv$/, kick: /(^|\.)kick\.com$/, youtube: /(^|\.)youtube\.com$/ }
 const SITES = Object.keys(SITE_HOSTS)
 const SITE_KEY = 'popupSite'
 const SITE_PAGES = api.runtime.getManifest().content_scripts[0].matches
-const KICK_LINKS = { origins: api.runtime.getManifest().optional_host_permissions }
+// the browser asks for these only when their setting is turned on
+const linksOf = (host) => ({ origins: api.runtime.getManifest().optional_host_permissions.filter((o) => o.includes(host)) })
+const LINKS = { openKick: linksOf('kick.com'), openYoutube: linksOf('youtube.com') }
 const PAGE_MS = 300
 
 const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -54,20 +56,50 @@ function showSite(site, isSwap) {
   $('sites').style.setProperty('--at', SITES.indexOf(site))
   document.querySelector('#sites input[value="' + site + '"]').checked = true
   for (const panel of panels.children) panel.hidden = panel.dataset.panel !== site
-  if (!isSwap || isCalm()) return
+  if (isSwap) slide(panels, before, isForward)
+}
+
+function slide(box, before, isForward) {
+  if (isCalm()) return
   const move = { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-  panels.animate({ height: [before + 'px', panels.offsetHeight + 'px'] }, move)
-  panels
+  box.animate({ height: [before + 'px', box.offsetHeight + 'px'] }, move)
+  box
     .querySelector(':scope > :not([hidden])')
     .animate({ opacity: [0, 1], filter: ['blur(3px)', 'none'], translate: [isForward ? '8px' : '-8px', 'none'] }, move)
 }
 
-function showKick() {
-  const channel = page && page.site === 'kick' ? page.channel : null
-  setDot($('kick-dot'), channel ? 'ok' : '')
-  $('kick-text').textContent = channel ? t('kickWatching', [channel]) : t('kickIdle')
-  $('kick-quality').textContent = (channel && page.quality) || ''
-  $('open-site').hidden = Boolean(channel)
+// the lists that don't fit the window have their own page
+function showView(name) {
+  const views = $('views')
+  const before = views.offsetHeight
+  const was = views.querySelector(':scope > :not([hidden])').dataset.view
+  if (was === name) return
+  for (const view of views.children) view.hidden = view.dataset.view !== name
+  scrollTo(0, 0)
+  const isBack = name === 'main'
+  const next = isBack ? '[data-open="' + was + '"]' : '[data-view="' + name + '"] .back'
+  views.querySelector(next).focus({ preventScroll: true })
+  slide(views, before, isBack === (document.documentElement.dir === 'rtl'))
+}
+
+// the site says it, this window never reads the account
+const KICK_ACCOUNT_KEY = 'kickAccount'
+async function showKickAccount() {
+  const got = await api.storage.local.get(KICK_ACCOUNT_KEY).catch(() => null)
+  const name = got && typeof got[KICK_ACCOUNT_KEY] === 'string' ? got[KICK_ACCOUNT_KEY] : ''
+  setDot($('kick-account-dot'), name ? 'ok' : 'err')
+  $('kick-account').textContent = name ? t('sessionConnected', [name]) : t('kickNone')
+  $('kick-open').hidden = Boolean(name)
+}
+
+function showWatching() {
+  for (const site of ['kick', 'youtube']) {
+    const channel = page && page.site === site ? page.channel : null
+    setDot($(site + '-dot'), channel ? 'ok' : '')
+    $(site + '-text').textContent = channel ? t('watching', [channel]) : t(site + 'Idle')
+  }
+  $('youtube-open').hidden = Boolean(page && page.site === 'youtube')
+  $('kick-quality').textContent = (page && page.site === 'kick' && page.quality) || ''
 }
 
 const LANG_KEY = 'popupLang'
@@ -110,7 +142,8 @@ async function pickLanguage(lang) {
   showProxyNote()
   renderProxies()
   showState()
-  showKick()
+  showKickAccount()
+  showWatching()
   await api.storage.local.set({ [LANG_KEY]: lang })
 }
 
@@ -139,6 +172,7 @@ function localize(isSwap) {
     el.textContent = text
     if (isSwap && !calm) el.animate({ opacity: [0, 1], filter: ['blur(2px)', 'none'] }, { duration: 150, easing: 'ease-out' })
   }
+  for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle)
   for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel))
   $('version').textContent = t('versionLabel', [api.runtime.getManifest().version])
 }
@@ -211,8 +245,7 @@ function updateDependents() {
   $('set-autoClaim').disabled = !on
   $('set-allowSpend').disabled = !on
   $('set-openOnSite').disabled = !on
-  $('set-openKick').disabled = !on
-  $('kick-controls').classList.toggle('off', !on)
+  for (const k of Object.keys(LINKS)) $('set-' + k).disabled = !on
 }
 
 // one at a time: two quick changes would overwrite each other
@@ -231,28 +264,28 @@ function saveSetting(key, value) {
 
 async function loadSettings() {
   const s = await readSettings()
-  // its access can be taken away in the browser
-  if (s.openKick) s.openKick = await api.permissions.contains(KICK_LINKS).catch(() => false)
+  // their access can be taken away in the browser
+  for (const k of Object.keys(LINKS)) if (s[k]) s[k] = await api.permissions.contains(LINKS[k]).catch(() => false)
   for (const k of Object.keys(DEFAULT_SETTINGS)) {
     const box = $('set-' + k)
     box.checked = s[k]
-    box.addEventListener('change', () => (k === 'openKick' ? setKickLinks(box) : saveSetting(k, box.checked)))
+    box.addEventListener('change', () => (LINKS[k] ? setLinks(k, box) : saveSetting(k, box.checked)))
   }
   updateDependents()
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')))
 }
 
 // saved without waiting: the browser can close this window to ask
-function setKickLinks(box) {
+function setLinks(key, box) {
   const isOn = box.checked
-  const asked = isOn ? api.permissions.request(KICK_LINKS) : api.permissions.remove(KICK_LINKS)
-  saveSetting('openKick', isOn)
+  const asked = isOn ? api.permissions.request(LINKS[key]) : api.permissions.remove(LINKS[key])
+  saveSetting(key, isOn)
   Promise.resolve(asked)
     .catch(() => false)
     .then((ok) => {
       if (!isOn || ok) return
       box.checked = false
-      saveSetting('openKick', false)
+      saveSetting(key, false)
     })
 }
 
@@ -570,6 +603,7 @@ function renderProxies() {
   list.textContent = ''
   for (const slot of shownSlots) list.appendChild(proxyRow(slot))
   $('proxy-add').hidden = shownSlots.length >= PROXY_SLOTS.length
+  $('proxy-count').textContent = shownSlots.length || ''
 }
 
 function requestProxyPermission() {
@@ -642,11 +676,6 @@ function grantProxy() {
   requestProxyPermission().then(() => checkProxyPermission())
 }
 
-function closeLanguages() {
-  $('lang').querySelector('summary').focus({ preventScroll: true })
-  $('lang').open = false
-}
-
 function showProxyNote() {
   $('proxy-browser-note').textContent = t(IS_FIREFOX ? 'proxyFirefoxNote' : 'proxyChromeNote')
 }
@@ -670,20 +699,15 @@ async function loadProxies() {
   renderProxies()
   checkProxyPermission()
   if (location.hash === '#proxies') {
-    $('proxies').open = true
-    $('proxies').scrollIntoView({ block: 'start' })
+    showView('proxies')
   }
 }
 
 async function start() {
   const [site] = await Promise.all([firstSite(), loadMessages()])
   showSite(location.hash === '#proxies' ? 'twitch' : site)
-  for (const fold of document.querySelectorAll('details')) {
-    fold.addEventListener('toggle', () => {
-      if (!fold.open) return
-      setTimeout(() => fold.scrollIntoView({ block: 'nearest', behavior: isCalm() ? 'auto' : 'smooth' }), 210)
-    })
-  }
+  for (const row of document.querySelectorAll('[data-open]')) row.addEventListener('click', () => showView(row.dataset.open))
+  for (const back of document.querySelectorAll('.back')) back.addEventListener('click', () => showView('main'))
   localize()
   try {
     if (new URLSearchParams(location.search).get('tab') === '1') document.body.classList.add('tab')
@@ -694,14 +718,14 @@ async function start() {
   for (const radio of document.querySelectorAll('#lang input')) {
     radio.addEventListener('keydown', (e) => {
       arrows = e.key.startsWith('Arrow')
-      if (e.key === 'Enter') closeLanguages()
+      if (e.key === 'Enter') showView('main')
     })
     radio.addEventListener('keyup', () => {
       arrows = false
     })
     radio.addEventListener('change', () => pickLanguage(radio.value))
     radio.addEventListener('click', () => {
-      if (!arrows) closeLanguages()
+      if (!arrows) showView('main')
     })
   }
   for (const radio of document.querySelectorAll('#sites input')) {
@@ -717,17 +741,20 @@ async function start() {
     Promise.resolve(api.tabs.create({ url: 'https://www.twitch.tv/login' })).catch(() => {})
     window.close()
   })
-  $('open-site').addEventListener('click', () => {
-    Promise.resolve(api.tabs.create({ url: SITE_PAGES[0].slice(0, -1) })).catch(() => {})
-    window.close()
-  })
+  for (const site of ['kick', 'youtube']) {
+    $(site + '-open').addEventListener('click', () => {
+      Promise.resolve(api.tabs.create({ url: SITE_PAGES[0].slice(0, -1) })).catch(() => {})
+      window.close()
+    })
+  }
   window.addEventListener('pagehide', () => {
     flushProxySaves()
   })
   loadSettings()
   checkPermissions()
   showState()
-  showKick()
+  showKickAccount()
+  showWatching()
   loadProxies()
 }
 
