@@ -1602,7 +1602,8 @@ const YT_MINUTE = 60 * 1000
 const YT_LIVE_TTL = 3 * YT_MINUTE
 const YT_ALL_TTL = 12 * 60 * YT_MINUTE
 const YT_INFO_TTL = 24 * 60 * YT_MINUTE
-const YT_TOP_TTL = 2 * 60 * YT_MINUTE
+const YT_TOP_TTL = 4 * 60 * YT_MINUTE
+const YT_GAMING = '20'
 // YouTube's rules: nothing of theirs is kept longer
 const YT_KEEP = 30 * 24 * 60 * YT_MINUTE
 // a request can make 50 outside calls
@@ -1611,7 +1612,7 @@ const YT_ALL_AT_ONCE = 5
 const YT_DONE_MAX = 80
 // of the 100 searches and the 10,000 reads a day
 const YT_SEARCHES_PER_DAY = 90
-const YT_FINDS_PER_DAY = 3000
+const YT_STRANGERS_PER_DAY = 3000
 const YT_PER_MINUTE = 90
 const ytHits = new Map()
 let ytPausedUntil = 0
@@ -1670,7 +1671,7 @@ async function ytSpend(env, kind, max) {
     `INSERT INTO kv (key, value, expires) VALUES (?1, '1', ?2)
      ON CONFLICT(key) DO UPDATE SET value = CAST(value AS INTEGER) + 1 RETURNING value`,
   )
-    .bind(`youtube_${kind}_${day}`, Math.floor(Date.now() / 1000) + 2 * 86400)
+    .bind(`youtube_${kind}_${day}`, Date.now() + 2 * 86400 * 1000)
     .first()
   return Number(row?.value) <= max
 }
@@ -1707,12 +1708,25 @@ async function ytInfo(env, by) {
   }))
 }
 
+async function ytInfoOf(env, ids) {
+  const halves = [ids.slice(0, 50), ids.slice(50, 100)].filter((half) => half.length)
+  return (await Promise.all(halves.map((half) => ytInfo(env, { id: half.join(), maxResults: '50' })))).flat()
+}
+
+// what nobody asked for before can't spend the reads of the channels people follow
+async function ytNew(env, run) {
+  if (Date.now() < ytPausedUntil || !(await ytSpend(env, 'strangers', YT_STRANGERS_PER_DAY))) throw new Error('strangers')
+  return run()
+}
+
 // with their names up to date, in the order asked
-async function ytRead(env, ids) {
+async function ytRead(env, ids, isOurs = false) {
   const known = await ytKnown(env, ids)
   const old = ids.filter((id) => !(Date.now() - known.get(id)?.infoAt < YT_INFO_TTL))
   if (old.length) {
-    const fresh = await ytInfo(env, { id: old.join(), maxResults: '50' }).catch((e) => {
+    const run = () => ytInfoOf(env, old)
+    const isNew = !isOurs && old.some((id) => !known.has(id))
+    const fresh = await (isNew ? ytNew(env, run) : run()).catch((e) => {
       if (known.size) return []
       throw e
     })
@@ -1839,7 +1853,7 @@ const ytWhole = (c) => ({ ...ytPublic(c), about: c.about, followers: c.followers
 async function ytResolve(env, handle) {
   const row = await env.DB.prepare(`SELECT id, at, value FROM youtube WHERE handle = ?1 ORDER BY at DESC`).bind(handle).first()
   if (row && Date.now() - row.at < YT_INFO_TTL) return row.value ? row.id : null
-  const [found] = await ytInfo(env, { forHandle: handle })
+  const [found] = await ytNew(env, () => ytInfo(env, { forHandle: handle }))
   if (!found) {
     await env.DB.prepare(`INSERT OR REPLACE INTO youtube (id, handle, name, at, value) VALUES (?1, ?1, '', ?2, '')`)
       .bind(handle, Date.now())
@@ -1861,8 +1875,8 @@ const ytVideoKept = new Map()
 async function ytVideo(env, id) {
   const kept = ytVideoKept.get(id)
   if (kept && Date.now() - kept.at < YT_LIVE_TTL) return kept.answer
-  const [v] = await ytVideos(env, [id])
-  const [channel] = v ? await ytRead(env, [v.snippet.channelId]) : []
+  const [v] = await ytNew(env, () => ytVideos(env, [id]))
+  const [channel] = v ? await ytRead(env, [v.snippet.channelId], true) : []
   const answer = channel ? { channel: ytWhole(channel), video: { ...ytStream(v), isLive: ytIsLive(v) } } : { channel: null, video: null }
   if (ytVideoKept.size > 500) ytVideoKept.clear()
   ytVideoKept.set(id, { at: Date.now(), answer })
@@ -1872,7 +1886,7 @@ async function ytVideo(env, id) {
 async function ytFind(env, q) {
   const handle = `@${q.replace(/^@|\s+/g, '')}`
   const isName = YT_HANDLE_RE.test(handle)
-  const exact = isName && (await ytSpend(env, 'finds', YT_FINDS_PER_DAY)) ? await ytResolve(env, handle).catch(() => null) : null
+  const exact = isName ? await ytResolve(env, handle).catch(() => null) : null
   const { results } = await env.DB.prepare(
     `SELECT value FROM youtube WHERE value <> '' AND (id = ?1 OR instr(name, ?2) > 0) ORDER BY id = ?1 DESC LIMIT 5`,
   )
@@ -1881,32 +1895,50 @@ async function ytFind(env, q) {
   return results.map(ytRow).map(ytPublic)
 }
 
-// the most watched lives. the list is searched every 2 hours, its numbers are read more often
+async function ytSearch(env, lang, more = {}) {
+  if (!(await ytSpend(env, 'searches', YT_SEARCHES_PER_DAY))) return []
+  const { items = [] } = await ytApi(env, 'search', {
+    part: 'id',
+    fields: 'items(id(videoId))',
+    type: 'video',
+    eventType: 'live',
+    order: 'viewCount',
+    videoEmbeddable: 'true',
+    relevanceLanguage: YT_LANGS[lang],
+    maxResults: '50',
+    ...more,
+  }).catch((e) => {
+    logCaught('youtube/search', e)
+    return {}
+  })
+  return items.map((i) => i.id.videoId)
+}
+
+// the most watched lives. searched every 4 hours, the numbers are read more often
 async function ytTop(env, lang) {
   const key = `youtube_top_${lang}`
-  const kept = ytRow(await env.DB.prepare(`SELECT value FROM kv WHERE key = ?1`).bind(key).first())
   const now = Date.now()
-  if (kept && now - kept.at < YT_LIVE_TTL) return kept.lives
-  let { ids = [], askedAt = 0 } = kept || {}
-  if (now - askedAt > YT_TOP_TTL && (await ytSpend(env, 'searches', YT_SEARCHES_PER_DAY))) {
-    const { items = [] } = await ytApi(env, 'search', {
-      part: 'id',
-      fields: 'items(id(videoId))',
-      type: 'video',
-      eventType: 'live',
-      order: 'viewCount',
-      videoEmbeddable: 'true',
-      relevanceLanguage: YT_LANGS[lang],
-      maxResults: '50',
-    }).catch((e) => {
-      logCaught('youtube/search', e)
-      return {}
-    })
-    if (items.length) ids = items.map((i) => i.id.videoId)
+  await env.DB.prepare(`INSERT OR IGNORE INTO kv (key, value) VALUES (?1, '{"at":0,"askedAt":0,"ids":[],"lives":[]}')`).bind(key).run()
+  // only one of those who arrive at once takes it
+  const claimed = await env.DB.prepare(
+    `UPDATE kv SET value = json_set(value, '$.at', ?2) WHERE key = ?1 AND json_extract(value, '$.at') < ?3 RETURNING value`,
+  )
+    .bind(key, now, now - YT_LIVE_TTL)
+    .first()
+  if (!claimed) return ytRow(await env.DB.prepare(`SELECT value FROM kv WHERE key = ?1`).bind(key).first()).lives
+  const kept = ytRow(claimed)
+  const save = (next) => env.DB.prepare(`UPDATE kv SET value = ?2 WHERE key = ?1`).bind(key, JSON.stringify({ ...kept, ...next, at: now }))
+  let { ids, askedAt } = kept
+  if (now - askedAt > YT_TOP_TTL && now > ytPausedUntil) {
+    // news fill the whole list, so games are asked for apart
+    const found = await Promise.all([ytSearch(env, lang), ytSearch(env, lang, { videoCategoryId: YT_GAMING })])
+    const fresh = [...new Set(found.flat())]
+    if (fresh.length) ids = fresh
     askedAt = now
+    await save({ ids, askedAt }).run()
   }
   const videos = (ids.length ? await ytVideos(env, ids) : []).filter(ytIsLive)
-  const channels = new Map((await ytRead(env, [...new Set(videos.map((v) => v.snippet.channelId))])).map((c) => [c.id, c]))
+  const channels = new Map((await ytRead(env, [...new Set(videos.map((v) => v.snippet.channelId))], true)).map((c) => [c.id, c]))
   const isTheirs = (x) => x.stream.lang === lang
   const lives = videos
     .flatMap((v) => (channels.has(v.snippet.channelId) ? { ...ytPublic(channels.get(v.snippet.channelId)), stream: ytStream(v) } : []))
@@ -1915,8 +1947,8 @@ async function ytTop(env, lang) {
     .filter((x, i, all) => all.findIndex((y) => y.id === x.id) === i)
     .sort((a, b) => isTheirs(b) - isTheirs(a))
   await env.DB.batch([
-    env.DB.prepare(`INSERT OR REPLACE INTO kv (key, value) VALUES (?1, ?2)`).bind(key, JSON.stringify({ at: now, askedAt, ids, lives })),
-    env.DB.prepare(`DELETE FROM youtube WHERE at < ?1`).bind(now - YT_KEEP),
+    save({ ids, askedAt, lives }),
+    env.DB.prepare(`DELETE FROM youtube WHERE at < ?1 OR (value = '' AND at < ?2)`).bind(now - YT_KEEP, now - YT_INFO_TTL),
   ])
   return lives
 }

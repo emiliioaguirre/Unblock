@@ -86,7 +86,7 @@ const site = async () => {
   start()
   const worker = await freshWorker()
   const env = { YOUTUBE_API_KEY: 'cle-secrete', DB: fakeD1() }
-  return async (query, { e = env, method = 'GET' } = {}) => {
+  const ask = async (query, { e = env, method = 'GET' } = {}) => {
     const before = calls.length
     const res = await worker.fetch(
       new Request(`https://w.example/api/youtube?${query}`, { method, headers: { 'CF-Connecting-IP': '10.0.0.1' } }),
@@ -99,6 +99,7 @@ const site = async () => {
     assert.ok(!text.includes('cle-secrete'))
     return { status: res.status, data: res.status === 404 ? null : JSON.parse(text), asked: calls.slice(before).map((c) => c.kind) }
   }
+  return Object.assign(ask, { db: env.DB })
 }
 
 const later = async (ms, run) => {
@@ -190,15 +191,35 @@ test('une vidéo et sa chaîne', async () => {
   assert.deepEqual((await ask(`video=${id('nada')}`)).data, { channel: null, video: null })
 })
 
-test('directs les plus regardés : une recherche toutes les 2 heures, une seule fois par chaîne', async () => {
+test('directs les plus regardés : les jeux cherchés à part, toutes les 4 heures, une seule fois par chaîne', async () => {
   const ask = await site()
   const { data, asked } = await ask('lives=es')
-  assert.ok(asked.includes('search'))
+  assert.equal(asked.filter((k) => k === 'search').length, 2)
   assert.deepEqual(
     data.lives.map((c) => c.stream.video),
     [id('big')],
   )
   assert.deepEqual((await ask('lives=es')).asked, [])
   await later(10 * MINUTE, async () => assert.deepEqual((await ask('lives=es')).asked, ['videos']))
-  await later(121 * MINUTE, async () => assert.ok((await ask('lives=es')).asked.includes('search')))
+  await later(241 * MINUTE, async () => assert.ok((await ask('lives=es')).asked.includes('search')))
+})
+
+test('inconnus : un plafond par jour, sans toucher aux chaînes déjà connues', async () => {
+  const ask = await site()
+  await ask(`channels=${A}`)
+  await ask.db.prepare(`UPDATE kv SET value = '3000' WHERE key LIKE 'youtube_strangers_%'`).run()
+  const { value, expires } = await ask.db.prepare(`SELECT value, expires FROM kv WHERE key LIKE 'youtube_strangers_%'`).first()
+  assert.equal(value, '3000')
+  assert.ok(expires > Date.now() + 24 * 60 * MINUTE)
+  const before = calls.length
+  assert.equal((await ask('channel=@beto')).status, 502)
+  assert.equal((await ask(`video=${id('old')}`)).status, 502)
+  assert.equal(calls.length, before)
+  await later(4 * MINUTE, async () => assert.equal((await ask(`channels=${A}`)).data.channels[0].stream.video, id('big')))
+})
+
+test('plusieurs arrivées à la fois : une seule recherche', async () => {
+  const ask = await site()
+  await Promise.all([ask('lives=es'), ask('lives=es'), ask('lives=es')])
+  assert.equal(calls.filter((c) => c.kind === 'search').length, 2)
 })
