@@ -1,6 +1,6 @@
 // brings the channels you follow on YouTube. our worker reads them once and keeps no access to the account
 import { useSyncExternalStore } from 'react'
-import { API_URL } from '../../public/assets/js/api.js'
+import { OFFICIAL_URL } from '../../public/assets/js/api.js'
 import { toast } from '../../public/assets/js/util.js'
 import { t, ui } from './i18n'
 import { challengeOf, keepPending, random, takePending, YOUTUBE_PENDING } from './kick-session'
@@ -41,7 +41,8 @@ export async function importYoutube() {
 async function finish(code: string, verifier: string) {
   toast(ui('youtubeReading'), 'info', TIMEOUT_MS)
   try {
-    const res = await fetch(`${API_URL}/api/youtube`, {
+    // never a personal Worker: it would get the code
+    const res = await fetch(`${OFFICIAL_URL}/api/youtube`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code, verifier, redirectUri: redirectUri() }), signal: AbortSignal.timeout(TIMEOUT_MS),
     })
