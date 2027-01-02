@@ -14,6 +14,7 @@ import { Icon } from './Icon'
 import { LogOutDialog, type Account } from './LogOutDialog'
 import { MenuScroll } from './MenuScroll'
 import { OtherAccounts } from './OtherAccounts'
+import { LegalLinks } from './LegalLinks'
 import { ProjectLinks } from './ProjectLinks'
 import { Settings } from './Settings'
 import { SignInButton } from './SignInButton'
@@ -112,6 +113,7 @@ function AccountMenu({ login, avatar }: { login: string | null; avatar: string }
           <OtherAccounts menuId={MENU_ID} />
           <MenuScroll><Settings /></MenuScroll>
           {!isTv && <ProjectLinks className="xl:hidden" listClassName="border-t border-line p-2" />}
+          <LegalLinks className="border-t border-line px-5 py-2 md:hidden" />
           {(login || kick) && (
             <div className="border-t border-line p-2">
               <button

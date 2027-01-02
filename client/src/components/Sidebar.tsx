@@ -20,6 +20,7 @@ import { PinButton } from './CardButtons'
 import { ChannelsArt } from './ChannelsArt'
 import { EmptyState } from './EmptyState'
 import { FollowSortMenu } from './FollowSortMenu'
+import { LegalLinks } from './LegalLinks'
 import { LiveTime } from './LiveTime'
 import { PinMark } from './PinMark'
 import { SiteBadge } from './SiteMark'
@@ -117,6 +118,7 @@ export function Sidebar({ channels, twitch, hasOthersFailed, login, isCollapsed,
           </ul>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-4 bg-panel [-webkit-mask-image:linear-gradient(to_top,black,transparent)]" />
         </div>
+        <LegalLinks className={cn('side-puff w-[264px] shrink-0 border-t border-line px-5 py-2', WHEN_COLLAPSED_HIDE)} />
       </aside>
     </div>
   )

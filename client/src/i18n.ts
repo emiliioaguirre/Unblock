@@ -74,6 +74,8 @@ const UI = {
   openYoutube: ['Open on YouTube', 'Ouvrir sur YouTube', 'Abrir en YouTube', 'Apri su YouTube', 'Открыть на YouTube', '在 YouTube 開啟', 'الفتح على YouTube'],
   onlyOnYoutube: ['This video only plays on YouTube', 'Cette vidéo se regarde seulement sur YouTube', 'Este video solo se ve en YouTube', 'Questo video si guarda solo su YouTube', 'Это видео можно смотреть только на YouTube', '這部影片只能在 YouTube 觀看', 'هذا الفيديو يُشاهَد على YouTube فقط'],
   youtubeLives: ['Live on YouTube', 'En direct sur YouTube', 'En vivo en YouTube', 'In diretta su YouTube', 'В эфире на YouTube', 'YouTube 直播中', 'مباشر على YouTube'],
+  privacy: ['Privacy', 'Confidentialité', 'Privacidad', 'Privacy', 'Конфиденциальность', '隱私權', 'الخصوصية'],
+  terms: ['Terms', 'Conditions', 'Condiciones', 'Termini', 'Условия', '條款', 'الشروط'],
   followingHome: ['Start on Following', 'Démarrer sur Suivis', 'Empezar en Siguiendo', 'Inizia da Seguito', 'Начинать с «Отслеживаемого»', '從「追隨中」開始', 'البدء من «قنوات تتابعها»'],
   showChat: ['Show chat', 'Afficher le chat', 'Mostrar chat', 'Mostra chat', 'Показать чат', '顯示聊天室', 'إظهار الدردشة'],
   hideChat: ['Hide chat', 'Masquer le chat', 'Ocultar chat', 'Nascondi chat', 'Скрыть чат', '隱藏聊天室', 'إخفاء الدردشة'],
