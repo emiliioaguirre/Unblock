@@ -226,3 +226,14 @@ test('plusieurs arrivées à la fois : une seule recherche', async () => {
   await Promise.all([ask('lives=es'), ask('lives=es'), ask('lives=es')])
   assert.equal(calls.filter((c) => c.kind === 'search').length, 2)
 })
+
+test('identifiant inconnu : gardé un jour, et un plafond par visiteur', async () => {
+  const ask = await site()
+  const nobody = `UC${'z'.repeat(22)}`
+  assert.deepEqual((await ask(`channels=${nobody}`)).data, { channels: [] })
+  assert.deepEqual((await ask(`channels=${nobody}`)).asked, [])
+  const statuses = []
+  for (let i = 0; i < 62; i++) statuses.push((await ask(`channel=@nadie${i}`)).status)
+  assert.deepEqual([statuses[0], statuses.at(-1)], [200, 502])
+  assert.equal((await ask(`channels=${nobody}`)).status, 200)
+})
