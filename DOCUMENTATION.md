@@ -64,7 +64,7 @@ Install the site as an app to open it in its own window and get live notificatio
 
 ## Settings
 
-Open them from your profile picture, or from the gear when you're logged out. They stay in your browser. When you log in with Twitch, **Sync settings** also shares the chat filters, pins and hidden channels with your other devices.
+Open them from your profile picture, or from the gear when you're logged out. They stay in your browser. When you log in with Twitch, **Sync settings** also shares the chat filters, pins, hidden channels and the channels you follow on Kick with your other browsers.
 
 ### General
 

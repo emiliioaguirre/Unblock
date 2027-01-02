@@ -5,10 +5,10 @@ import { validSpeed } from '../../public/assets/js/player.js'
 import { DEFAULT_PREFS } from '../../public/assets/js/store.js'
 import { applyChatPrefs } from './chat/engine-chat'
 import { playerPrefs, storedToken, subscribePrefs } from './engine'
-import { mergeHidden, mergePins, type Stamps } from './lib/mergeLists'
+import { mergeHidden, mergePins, mergeSaved, type Stamps } from './lib/mergeLists'
 import { isPulled, notePulled } from './lib/pulled'
 import { read, write } from './lib/storage'
-import { MAX_CATEGORIES, MAX_CHANNELS, MAX_PINNED, type HiddenCategory, type HiddenChannel } from './lists'
+import { MAX_CATEGORIES, MAX_CHANNELS, MAX_KICK, MAX_PINNED, type HiddenCategory, type HiddenChannel, type KickSaved } from './lists'
 import { getSession, subscribeSession } from './session'
 
 type Settings = Record<string, unknown>
@@ -97,6 +97,21 @@ export function hidden(v: unknown): Hidden {
   }
 }
 
+type Kick = { follows: KickSaved[]; pinned: string[] }
+
+const kickPins = list(MAX_KICK, (s) => (/^kick\/[\w-]{1,60}$/.test(s) ? s.toLowerCase() : null))
+
+export function kick(v: unknown): Kick {
+  const { follows, pinned } = (v ?? {}) as Record<string, unknown>
+  const channels = (Array.isArray(follows) ? follows : []).flatMap((x): KickSaved[] => {
+    const slug = String(x?.slug).toLowerCase()
+    if (typeof x?.id !== 'number' || !/^[\w-]{1,60}$/.test(slug)) return []
+    const avatar = String(x.avatar ?? '').slice(0, 500)
+    return [{ id: x.id, slug, name: name(x.name, slug), avatar: avatar.startsWith('https://') ? avatar : '' }]
+  })
+  return { follows: channels.filter((c, i) => channels.findIndex((o) => o.slug === c.slug) === i).slice(0, MAX_KICK), pinned: kickPins(pinned) ?? [] }
+}
+
 type Section = {
   from: (prefs: Settings) => unknown
   toPrefs: (data: unknown) => Settings
@@ -106,6 +121,7 @@ type Section = {
 
 const byLogin = (c: HiddenChannel) => c.login
 const byId = (c: HiddenCategory) => c.id
+const bySlug = (c: KickSaved) => c.slug
 
 const SECTIONS = {
   common: {
@@ -140,6 +156,25 @@ const SECTIONS = {
     baseOf: (data) => {
       const { channels, categories } = hidden(data)
       return { c: channels.map((c) => [c.login, c.at]), g: categories.map((c) => [c.id, c.at]) }
+    },
+  },
+  kick: {
+    from: (prefs) => kick({ follows: prefs.kickFollows, pinned: prefs.kickPinned }),
+    toPrefs: (data) => {
+      const { follows, pinned } = kick(data)
+      return { kickFollows: follows, kickPinned: pinned }
+    },
+    merge: (mine, theirs, base) => {
+      const [here, there] = [mine as Kick, kick(theirs)]
+      const was = base as { f?: string[]; p?: string[] } | null
+      return {
+        follows: mergeSaved(here.follows, there.follows, was?.f ?? null, bySlug, MAX_KICK),
+        pinned: mergePins(here.pinned, there.pinned, was?.p ?? null, MAX_KICK),
+      }
+    },
+    baseOf: (data) => {
+      const { follows, pinned } = kick(data)
+      return { f: follows.map(bySlug), p: pinned }
     },
   },
 } satisfies Record<string, Section>
@@ -210,13 +245,13 @@ function adopt(state: State, userId: string) {
   state.sections = perSection((n) => ({ at: 0, server: 0, sum: sumOf(mineOf(n)), base: null }))
 }
 
-const LIST_KEYS = ['pinned', 'hiddenChannels', 'hiddenCategories']
+const LIST_KEYS = ['pinned', 'hiddenChannels', 'hiddenCategories', 'kickFollows', 'kickPinned']
 
 function swapAccount(from: string, to: string) {
   const { prefs } = playerPrefs()
   write(stashKey(from), { ...shared(), ...Object.fromEntries(LIST_KEYS.map((k) => [k, prefs[k] ?? []])) })
   const saved = read<Settings>(stashKey(to), {})
-  apply({ common: { ...shared(DEFAULTS), ...saved }, pinned: SECTIONS.pinned.from(saved), hidden: SECTIONS.hidden.from(saved) })
+  apply({ common: { ...shared(DEFAULTS), ...saved }, pinned: SECTIONS.pinned.from(saved), hidden: SECTIONS.hidden.from(saved), kick: SECTIONS.kick.from(saved) })
   try { localStorage.removeItem(stashKey(to)) } catch { /* no storage */ }
 }
 
@@ -265,8 +300,8 @@ function settle(n: Name, s: SectionState, copy: Copy | null): number | null {
   return isSame ? null : s.at
 }
 
-// the worker takes 64 KB
-const MAX_SENT = 60_000
+// the worker takes 128 KB
+const MAX_SENT = 120_000
 
 // what does not fit stays only here, oldest first
 function fit(copies: Copies): Copies {

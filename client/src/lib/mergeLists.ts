@@ -7,6 +7,11 @@ export function mergePins(mine: string[], theirs: string[], base: string[] | nul
   return [...theirs.filter((l) => here.has(l) || !was.has(l)), ...mine.filter((l) => !there.has(l) && !was.has(l))].slice(0, max)
 }
 
+export function mergeSaved<T>(mine: T[], theirs: T[], base: string[] | null, keyOf: (x: T) => string, max: number) {
+  const all = new Map([...mine, ...theirs].map((x) => [keyOf(x), x]))
+  return mergePins(mine.map(keyOf), theirs.map(keyOf), base, max).map((key) => all.get(key)!)
+}
+
 export type Stamps = [key: string, at: number][]
 
 /** hidden again after being taken out elsewhere: it stays */

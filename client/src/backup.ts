@@ -6,14 +6,14 @@ import { SITE_VERSION } from '../../public/assets/js/usage.js'
 import { applyChatPrefs } from './chat/engine-chat'
 import { addFollows, followedLogins, playerPrefs } from './engine'
 import { changeLang } from './i18n'
-import { mergeHidden, mergePins } from './lib/mergeLists'
+import { mergeHidden, mergePins, mergeSaved } from './lib/mergeLists'
 import { saveFile } from './lib/saveFile'
 import { FOLLOW_SORTS } from './lib/sortFollowed'
 import { MAX_CATEGORIES, MAX_CHANNELS, MAX_KICK, MAX_PINNED, MAX_YOUTUBE, type HiddenCategory, type HiddenChannel, type KickSaved, type SavedCategory, type YoutubeSaved } from './lists'
 import { addLeftVideos, leftVideos, type LeftVideo } from './progress-sync'
 import { LINKS } from './project-links'
 import { accountFollows } from './push'
-import { bool, hidden, list, login, pins, SHARED } from './settings-sync'
+import { bool, hidden, kick, list, login, pins, SHARED } from './settings-sync'
 import { ACCENTS, BACKGROUNDS } from './theme'
 
 const FORMAT = 'twitchunblock-backup'
@@ -125,18 +125,11 @@ type Lists = {
   hiddenCategories?: HiddenCategory[]
 }
 
-function addKick(prefs: Lists, kick: Fields) {
+function addKick(prefs: Lists, saved: Fields) {
   const mine = prefs.kickFollows ?? []
-  const added = rows(kick.follows).flatMap(({ id, slug: raw, name, avatar }): KickSaved[] => {
-    const slug = text(raw, 61).toLowerCase()
-    if (typeof id !== 'number' || !/^[\w-]{1,60}$/.test(slug)) return []
-    const photo = text(avatar, 500)
-    return [{ id, slug, name: text(name, 100) || slug, avatar: photo.startsWith('https://') ? photo : '' }]
-  })
-  const bySlug = new Map(mine.map((c) => [c.slug, c]))
-  for (const c of added) if (!bySlug.has(c.slug)) bySlug.set(c.slug, c)
-  const follows = [...bySlug.values()].slice(0, MAX_KICK)
-  const theirs = list(MAX_KICK, (s) => (follows.some((c) => `kick/${c.slug}` === s) ? s : null))(kick.pinned) ?? []
+  const added = kick(saved)
+  const follows = mergeSaved(added.follows, mine, null, (c) => c.slug, MAX_KICK)
+  const theirs = added.pinned.filter((s) => follows.some((c) => `kick/${c.slug}` === s))
   prefs.kickFollows = follows
   prefs.kickPinned = mergePins(prefs.kickPinned ?? [], theirs, null, MAX_KICK)
   return follows.length - mine.length

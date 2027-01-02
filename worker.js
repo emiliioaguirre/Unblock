@@ -325,8 +325,8 @@ function cleanHistoryItem(it) {
 }
 
 // kept apart from the backup, so apps that don't know it can't erase it
-const PREFS_SECTIONS = ['common', 'pinned', 'hidden', 'ios']
-const PREFS_MAX_BYTES = 64 * 1024
+const PREFS_SECTIONS = ['common', 'pinned', 'hidden', 'kick', 'ios']
+const PREFS_MAX_BYTES = 128 * 1024
 const PREFS_DOC_MAX_BYTES = 256 * 1024
 const prefsKey = (userId) => `prefs_${userId}`
 
@@ -374,6 +374,21 @@ function cleanPrefsData(name, d) {
           const box = str(x.box, 500)
           return { id: String(x.id), name: str(x.name, 100), box: box.startsWith('https://') ? box : '', at: stamp(x.at) }
         }),
+    }
+  }
+  if (name === 'kick') {
+    const list = (v) => (Array.isArray(v) ? v : [])
+    const follows = list(d.follows)
+      .filter((x) => x && Number.isSafeInteger(x.id) && typeof x.slug === 'string' && /^[\w-]{1,60}$/.test(x.slug))
+      .map((x) => {
+        const avatar = str(x.avatar, 500)
+        const slug = x.slug.toLowerCase()
+        return { id: x.id, slug, name: str(x.name, 100) || slug, avatar: avatar.startsWith('https://') ? avatar : '' }
+      })
+    const pins = list(d.pinned).filter((x) => typeof x === 'string' && /^kick\/[\w-]{1,60}$/.test(x))
+    return {
+      follows: [...new Map(follows.toReversed().map((c) => [c.slug, c])).values()].toReversed().slice(0, 100),
+      pinned: [...new Set(pins.map((x) => x.toLowerCase()))].slice(0, 100),
     }
   }
   const shallow = (v, depth) => v === null || typeof v !== 'object' || (depth < 4 && Object.values(v).every((x) => shallow(x, depth + 1)))

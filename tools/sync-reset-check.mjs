@@ -165,6 +165,34 @@ test('Worker : identifiants refusés, effacements bornés, rien de neuf sans éc
   assert.equal(same.gens['100'], 1)
 })
 
+async function prefs(env, sections) {
+  const init = sections && { method: 'POST', body: JSON.stringify({ userId: USER, sections }) }
+  const headers = { ...auth, 'Content-Type': 'application/json' }
+  const r = await worker.fetch(new Request(`${WORKER}/api/sync/prefs?userId=${USER}`, { headers, ...init }), env, ctx)
+  assert.equal(r.status, 200)
+  return r.json()
+}
+
+test('Worker: keeps the Kick channels, without what is not one', async () => {
+  const env = await freshEnv()
+  const channel = { id: 7, slug: 'some-one', name: 'Some One', avatar: 'https://files.kick.com/a.webp' }
+  const follows = [channel, { ...channel, name: 'Twice' }, { id: '8', slug: 'text-id' }, { id: 9, slug: '../x' }, { id: 10, slug: 'B', avatar: 'javascript:x', extra: 1 }]
+  const data = { follows, pinned: ['kick/some-one', 'some-one', 'youtube/@x'], other: 1 }
+  assert.deepEqual((await prefs(env, { kick: { at: 5, data } })).accepted, ['kick'])
+  const { sections } = await prefs(env)
+  assert.deepEqual(sections.kick.data, { follows: [channel, { id: 10, slug: 'b', name: 'b', avatar: '' }], pinned: ['kick/some-one'] })
+})
+
+test('Worker: a full list of Kick channels fits, and other sections stay', async () => {
+  const env = await freshEnv()
+  await prefs(env, { pinned: { at: 5, data: ['someone'] } })
+  const follows = Array.from({ length: 120 }, (_, i) => ({ id: i, slug: `c${i}`, name: 'n'.repeat(100), avatar: `https://files.kick.com/${'a'.repeat(470)}` }))
+  await prefs(env, { kick: { at: 5, data: { follows, pinned: [] } } })
+  const { sections } = await prefs(env)
+  assert.equal(sections.kick.data.follows.length, 100)
+  assert.deepEqual(sections.pinned.data, ['someone'])
+})
+
 test('Site : × efface la position', () => {
   assert.match(read('public/assets/js/store.js'), /forgetProgress\(vodId\) \{/)
   assert.match(read('public/assets/js/api.js'), /return await res\.json\(\)\.catch\(\(\) => \(\{\}\)\)/)

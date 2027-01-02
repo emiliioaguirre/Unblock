@@ -52,6 +52,6 @@ A channel's login tells its site: Kick's and YouTube's carry a prefix. Use `site
 | Settings, history, progress, follows on the device | The browser (`store.js`) |
 | Backups, usage count, notices | The Worker's D1 database |
 | Your twitch.tv session | The extension, and the LG TV you connect from the iPhone app |
-| Kick follows and pins | The browser only: they never reach the server |
+| Kick follows and pins | The browser. With a Twitch account and **Sync settings** on, also the Worker's D1 database |
 | YouTube follows and pins | The browser. The Worker gets the channel IDs to ask about them, and doesn't keep who asked |
 | YouTube's answers | The Worker's D1 database, 30 days at most |

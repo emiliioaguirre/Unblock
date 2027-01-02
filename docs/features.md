@@ -116,7 +116,7 @@ Kick's lives play in its official player, and its data comes from public address
 | Chat | Read every 5 seconds and spread out over time. Very busy chats lose some messages. | `chat/kick-chat.ts` |
 | Account | Gives your name, your picture and writing in the chat. Kick doesn't share who you follow. | `kick-session.ts` |
 | Connect button | Only shows when the site has its own [Kick app](server.md#settings). The Worker handles the tokens, and messages go straight to Kick. | `kick-session.ts`, `worker.js` |
-| Follows | Checked every 2 minutes. They stay in this browser and in the backup. | `kick.ts`, `lists.ts` |
+| Follows | Checked every 2 minutes. With a Twitch account, they and the pins sync between browsers. They're also in the backup. | `kick.ts`, `lists.ts` |
 | Recommendations | Kick has none without an account, so we show its most watched lives, your language first and without 18+. | `kick.ts` |
 | Not available | Live notifications, VODs, clips and rewinding. | |
 
@@ -140,8 +140,8 @@ YouTube's lives play in its official player, beside its official chat. Its data 
 
 | Data | Rule | Code |
 |---|---|---|
-| Settings | Sent about 4 seconds after a change. The newest wins; pins and hidden lists merge. | `settings-sync.ts`, `lib/mergeLists.ts` |
-| Not synced | Language, quality, appearance, notifications, sources, volume and everything from Kick and YouTube. | `settings-sync.ts` |
+| Settings | Sent about 4 seconds after a change. The newest wins; pins, hidden lists and Kick follows merge. | `settings-sync.ts`, `lib/mergeLists.ts` |
+| Not synced | Language, quality, appearance, notifications, sources, volume, Kick categories and everything from YouTube. | `settings-sync.ts` |
 | VOD progress | The account keeps the furthest point from any device. Removing a VOD erases it everywhere. | `progress-sync.ts` |
 | Changing accounts | Each account's settings and history are put aside and come back at its next login. | `settings-sync.ts`, `progress-sync.ts` |
 | Backup file | 2 MB at most. Follows and lists are added, settings are replaced, and it never holds a login. | `backup.ts` |
