@@ -8,6 +8,7 @@ import { setExtProxies } from '../../public/assets/js/api.js'
 import { chatAccountEvent, chatDropsStale } from './chat/engine-chat'
 import { toast } from './engine'
 import { lang, t } from './i18n'
+import { getKickSession, subscribeKick } from './kick-session'
 import { useAsync } from './lib/useAsync'
 import { read, write } from './lib/storage'
 import { isLivePlaying } from './player/engine-player'
@@ -178,8 +179,8 @@ async function onEvent(e: AccountEvent) {
   toast(name ? t(`drops_${key}_toast`, { n: name }) : t(`drops_${key}_generic`), e.claimed ? 'success' : 'info')
 }
 
-// its button and its window wear the page's colors
-const saySite = () => window.postMessage({ tuConnect: 1, dir: 'site', site: siteAccent() === 'kick' ? 'kick' : 'twitch' }, location.origin)
+// its button and its window wear the page's colors, and show your Kick name
+const saySite = () => window.postMessage({ tuConnect: 1, dir: 'site', site: siteAccent() ?? 'twitch', kickName: getKickSession()?.name ?? '' }, location.origin)
 
 // so the next visit only waits for the extension where it was seen
 const SEEN_KEY = 'unblock.hasConnect'
@@ -200,6 +201,7 @@ export function startConnect() {
     if (availability !== 'detecting') write(SEEN_KEY, availability === 'on')
   })
   subscribeSite(saySite)
+  subscribeKick(saySite)
   connect.onEvent((e) => void onEvent(e))
   // the engine's link on the chat's drops card
   document.addEventListener('click', (e) => {
