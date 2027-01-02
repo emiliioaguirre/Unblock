@@ -207,6 +207,9 @@ test('directs les plus regardés : les jeux cherchés à part, toutes les 4 heur
 test('inconnus : un plafond par jour, sans toucher aux chaînes déjà connues', async () => {
   const ask = await site()
   await ask(`channels=${A}`)
+  const spent = () => ask.db.prepare(`SELECT value FROM kv WHERE key LIKE 'youtube_strangers_%'`).first('value')
+  // la chaîne, sa liste et ses vidéos
+  assert.equal(Number(await spent()), 3)
   await ask.db.prepare(`UPDATE kv SET value = '3000' WHERE key LIKE 'youtube_strangers_%'`).run()
   const { value, expires } = await ask.db.prepare(`SELECT value, expires FROM kv WHERE key LIKE 'youtube_strangers_%'`).first()
   assert.equal(value, '3000')

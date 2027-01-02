@@ -1665,13 +1665,13 @@ async function ytApi(env, path, params) {
 }
 
 // true while today's share is not spent. the quota starts again at midnight there
-async function ytSpend(env, kind, max) {
+async function ytSpend(env, kind, max, cost = 1) {
   const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' })
   const row = await env.DB.prepare(
-    `INSERT INTO kv (key, value, expires) VALUES (?1, '1', ?2)
-     ON CONFLICT(key) DO UPDATE SET value = CAST(value AS INTEGER) + 1 RETURNING value`,
+    `INSERT INTO kv (key, value, expires) VALUES (?1, ?3, ?2)
+     ON CONFLICT(key) DO UPDATE SET value = CAST(value AS INTEGER) + ?3 RETURNING value`,
   )
-    .bind(`youtube_${kind}_${day}`, Date.now() + 2 * 86400 * 1000)
+    .bind(`youtube_${kind}_${day}`, Date.now() + 2 * 86400 * 1000, cost)
     .first()
   return Number(row?.value) <= max
 }
@@ -1713,9 +1713,13 @@ async function ytInfoOf(env, ids) {
   return (await Promise.all(halves.map((half) => ytInfo(env, { id: half.join(), maxResults: '50' })))).flat()
 }
 
-// what nobody asked for before can't spend the reads of the channels people follow
-async function ytNew(env, run) {
-  if (Date.now() < ytPausedUntil || !(await ytSpend(env, 'strangers', YT_STRANGERS_PER_DAY))) throw new Error('strangers')
+// the list of its lives and a page of them
+const YT_CHANNEL_COST = 2
+
+// what nobody asked for before can't spend the reads of the channels people follow.
+// `cost` is the most it can take, with what is read after it
+async function ytNew(env, cost, run) {
+  if (Date.now() < ytPausedUntil || !(await ytSpend(env, 'strangers', YT_STRANGERS_PER_DAY, cost))) throw new Error('strangers')
   return run()
 }
 
@@ -1725,8 +1729,8 @@ async function ytRead(env, ids, isOurs = false) {
   const old = ids.filter((id) => !(Date.now() - known.get(id)?.infoAt < YT_INFO_TTL))
   if (old.length) {
     const run = () => ytInfoOf(env, old)
-    const isNew = !isOurs && old.some((id) => !known.has(id))
-    const fresh = await (isNew ? ytNew(env, run) : run()).catch((e) => {
+    const strangers = isOurs ? 0 : old.filter((id) => !known.has(id)).length
+    const fresh = await (strangers ? ytNew(env, 1 + strangers * YT_CHANNEL_COST, run) : run()).catch((e) => {
       if (known.size) return []
       throw e
     })
@@ -1853,7 +1857,7 @@ const ytWhole = (c) => ({ ...ytPublic(c), about: c.about, followers: c.followers
 async function ytResolve(env, handle) {
   const row = await env.DB.prepare(`SELECT id, at, value FROM youtube WHERE handle = ?1 ORDER BY at DESC`).bind(handle).first()
   if (row && Date.now() - row.at < YT_INFO_TTL) return row.value ? row.id : null
-  const [found] = await ytNew(env, () => ytInfo(env, { forHandle: handle }))
+  const [found] = await ytNew(env, 1 + YT_CHANNEL_COST, () => ytInfo(env, { forHandle: handle }))
   if (!found) {
     await env.DB.prepare(`INSERT OR REPLACE INTO youtube (id, handle, name, at, value) VALUES (?1, ?1, '', ?2, '')`)
       .bind(handle, Date.now())
@@ -1875,7 +1879,7 @@ const ytVideoKept = new Map()
 async function ytVideo(env, id) {
   const kept = ytVideoKept.get(id)
   if (kept && Date.now() - kept.at < YT_LIVE_TTL) return kept.answer
-  const [v] = await ytNew(env, () => ytVideos(env, [id]))
+  const [v] = await ytNew(env, 2, () => ytVideos(env, [id]))
   const [channel] = v ? await ytRead(env, [v.snippet.channelId], true) : []
   const answer = channel ? { channel: ytWhole(channel), video: { ...ytStream(v), isLive: ytIsLive(v) } } : { channel: null, video: null }
   if (ytVideoKept.size > 500) ytVideoKept.clear()
