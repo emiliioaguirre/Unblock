@@ -5,7 +5,7 @@ export const OWN_URL = globalThis.window?.TU_CONFIG?.connectUrl ?? null
 export const INSTALL_URL = OWN_URL ?? 'https://github.com/emiliioaguirre/Unblock/releases/latest/download/unblock-connect.zip'
 
 // must match extension/manifest.json, the CI checks it
-export const CONNECT_LATEST = '0.7.3'
+export const CONNECT_LATEST = '1.1.0'
 export const ACCOUNT_MIN_VERSION = '0.3.0'
 export const IDENTITY_MIN_VERSION = '0.5.0'
 export const PROXY_MIN_VERSION = '0.6.0'
