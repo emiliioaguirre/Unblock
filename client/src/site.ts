@@ -18,6 +18,7 @@ function pickedSites(): Pair {
   return prefs.showTwitch === false ? 'kick' : 'all'
 }
 const isYoutubePicked = () => canYoutube && playerPrefs().prefs.showYoutube !== false
+export const useYoutubePicked = () => useSyncExternalStore(subscribePrefs, isYoutubePicked)
 /** what the switches say, while the page still catches up */
 export const usePickedSites = () => useSyncExternalStore(subscribePrefs, pickedSites)
 

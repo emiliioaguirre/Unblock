@@ -31,6 +31,7 @@ import { startWelcome } from './tour'
 import { startRemote } from './tv/remote'
 import { startUsage } from './usage'
 import { startWatchTime } from './watch-time'
+import { startYoutubeImport } from './youtube-import'
 
 applySiteDefaults()
 startTheme()
@@ -38,6 +39,7 @@ startJournal()
 adoptEngineToast()
 startTooltips()
 startKick()
+startYoutubeImport()
 startRouter()
 startMini()
 startKeeping()

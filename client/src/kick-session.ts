@@ -5,11 +5,13 @@ import { OFFICIAL_URL } from '../../public/assets/js/api.js'
 import { t, ui } from './i18n'
 
 type Session = { name: string; avatar: string; access: string; refresh: string; expiresAt: number }
-type Pending = { state: string; verifier: string; back: string }
+export type Pending = { state: string; verifier: string; back: string }
 type Tokens = { access_token: string; refresh_token: string; expires_in: number }
 
 const KEY = 'unblock.kick'
 const PENDING = 'unblock.kick.pending'
+export const YOUTUBE_PENDING = 'unblock.youtube.pending'
+const ALL_PENDING = [PENDING, YOUTUBE_PENDING]
 const API = 'https://api.kick.com/public/v1'
 const SCOPES = 'user:read chat:write'
 const TIMEOUT_MS = 10_000
@@ -20,9 +22,9 @@ const TOKEN_URL = `${import.meta.env.DEV ? '' : OFFICIAL_URL}/api/kick`
 const clientId = (window as { TU_CONFIG?: { kickClientId?: string } }).TU_CONFIG?.kickClientId
 export const canConnectKick = Boolean(clientId && window.crypto?.subtle)
 
-// read on load, before startKick takes it
-export const isBackFromKick = (() => {
-  try { return sessionStorage.getItem(PENDING) !== null } catch { return false }
+// from Kick or Google. read on load, before they take it
+export const isBackFromSignIn = (() => {
+  try { return ALL_PENDING.some((key) => sessionStorage.getItem(key) !== null) } catch { return false }
 })()
 
 class Refused extends Error {}
@@ -55,15 +57,17 @@ export function subscribeKick(fn: () => void) {
 export const useKickSession = () => useSyncExternalStore(subscribeKick, getKickSession)
 
 const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
-const random = () => base64url(crypto.getRandomValues(new Uint8Array(32)))
+export const random = () => base64url(crypto.getRandomValues(new Uint8Array(32)))
 // has to match the one of the app on Kick, slash included
 const redirectUri = () => `${location.origin}/`
+
+export const challengeOf = async (verifier: string) => base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
 
 export async function connectKick() {
   const verifier = random()
   const state = random()
-  const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
-  try { sessionStorage.setItem(PENDING, JSON.stringify({ state, verifier, back: location.href } satisfies Pending)) } catch { return toast(ui('kickFailed')) }
+  const challenge = await challengeOf(verifier)
+  try { keepPending(PENDING, { state, verifier, back: location.href }) } catch { return toast(ui('kickFailed')) }
   location.href = `https://id.kick.com/oauth/authorize?${new URLSearchParams({
     client_id: clientId!, response_type: 'code', redirect_uri: redirectUri(), state, scope: SCOPES, code_challenge: challenge, code_challenge_method: 'S256',
   })}`
@@ -91,6 +95,20 @@ async function finish(code: string, verifier: string) {
   }
 }
 
+/** kept while on another site's sign-in. one left halfway would answer for the next */
+export function keepPending(key: string, pending: Pending) {
+  for (const other of ALL_PENDING) sessionStorage.removeItem(other)
+  sessionStorage.setItem(key, JSON.stringify(pending))
+}
+
+export function takePending(key: string): Pending | null {
+  try {
+    const pending = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Pending | null
+    sessionStorage.removeItem(key)
+    return pending
+  } catch { return null }
+}
+
 /** back from Kick's page: before the router reads the address */
 export function startKick() {
   if (!canConnectKick) return
@@ -101,11 +119,7 @@ export function startKick() {
     try { sessionStorage.removeItem(PENDING) } catch { /* no storage */ }
     show(load())
   })
-  let pending: Pending | null = null
-  try {
-    pending = JSON.parse(sessionStorage.getItem(PENDING) ?? 'null') as Pending | null
-    sessionStorage.removeItem(PENDING)
-  } catch { /* no storage */ }
+  const pending = takePending(PENDING)
   if (!pending) return
   const query = new URLSearchParams(location.search)
   const code = query.get('state') === pending.state ? query.get('code') : null

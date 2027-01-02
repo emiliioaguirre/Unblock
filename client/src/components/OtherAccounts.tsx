@@ -2,7 +2,8 @@ import { ui } from '../i18n'
 import { canConnectKick, connectKick, useKickSession } from '../kick-session'
 import { signIn, useSession } from '../session'
 import { kickLogin } from '../kick'
-import { usePickedSites, type Site } from '../site'
+import { usePickedSites, useYoutubePicked, type Site } from '../site'
+import { canImportYoutube, importYoutube, useYoutubeImported } from '../youtube-import'
 import { Avatar } from './Avatar'
 import { Fold } from './Fold'
 import { SharedLayoutBg } from './SharedLayoutBg'
@@ -13,9 +14,11 @@ export function OtherAccounts({ menuId }: { menuId: string }) {
   const isOut = useSession().status === 'out'
   const kick = useKickSession()
   const shown = usePickedSites()
-  if (!canConnectKick) return null
-  const canTwitch = isOut && shown !== 'kick'
-  const canKick = !kick && shown !== 'twitch'
+  const canYoutube = useYoutubePicked() && canImportYoutube
+  const hasImported = useYoutubeImported()
+  if (!canConnectKick && !canYoutube) return null
+  const canTwitch = canConnectKick && isOut && shown !== 'kick'
+  const canKick = canConnectKick && !kick && shown !== 'twitch'
   return (
     <>
       <Fold isOpen={kick !== null && shown !== 'twitch'}>
@@ -29,11 +32,12 @@ export function OtherAccounts({ menuId }: { menuId: string }) {
           </div>
         )}
       </Fold>
-      <Fold isOpen={canTwitch || canKick}>
+      <Fold isOpen={canTwitch || canKick || canYoutube}>
         <div className="border-b border-line p-2">
           <SharedLayoutBg>
             <Fold isOpen={canTwitch}><ConnectRow site="twitch" label={ui('connectTwitch')} menuId={menuId} onClick={() => signIn()} /></Fold>
             <Fold isOpen={canKick}><ConnectRow site="kick" label={ui('connectKick')} menuId={menuId} onClick={() => void connectKick()} /></Fold>
+            <Fold isOpen={canYoutube}><ConnectRow site="youtube" label={ui(hasImported ? 'updateYoutube' : 'connectYoutube')} menuId={menuId} onClick={() => void importYoutube()} /></Fold>
           </SharedLayoutBg>
         </div>
       </Fold>

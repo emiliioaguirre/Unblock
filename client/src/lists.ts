@@ -69,6 +69,15 @@ export function toggleYoutube(channel: YoutubeSaved) {
   save('youtubeFollows', before ? rest : [channel, ...rest].slice(0, MAX_YOUTUBE))
 }
 
+/** after the ones already there. `left`: how many did not fit */
+export function addYoutube(channels: YoutubeSaved[]) {
+  const saved = read('youtubeFollows')
+  const fresh = channels.filter((c) => !saved.some((s) => s.id === c.id))
+  const all = [...saved, ...fresh].slice(0, MAX_YOUTUBE)
+  save('youtubeFollows', all)
+  return { added: all.length - saved.length, left: saved.length + fresh.length - all.length }
+}
+
 const categoriesKey = (id: string) => (id.includes('/') ? 'kickCategories' : 'followedCategories')
 export const useSavedCategories = (site: Site) => useList(site === 'kick' ? 'kickCategories' : 'followedCategories')
 
