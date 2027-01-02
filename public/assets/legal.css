@@ -1,0 +1,122 @@
+@font-face {
+  font-family: 'Allo';
+  src: url('/assets/vendor/Allo-latin.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --bg: #0f0c16;
+  --ink: #efecf6;
+  --muted: #aaa4b8;
+  --line: rgb(255 255 255 / 0.12);
+  --link: #b79bff;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f6f4fa;
+    --ink: #1a1523;
+    --muted: #5f586d;
+    --line: rgb(0 0 0 / 0.14);
+    --link: #6a3bcf;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 'Allo', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+header,
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 24px;
+}
+main {
+  padding-bottom: max(72px, env(safe-area-inset-bottom));
+}
+.home {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.home img {
+  border-radius: 8px;
+}
+h1 {
+  margin: 32px 0 0;
+  font-size: 36px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h2 {
+  margin: 40px 0 8px;
+  font-size: 20px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
+}
+p {
+  margin: 0 0 16px;
+}
+ul {
+  margin: 0 0 16px;
+  padding-inline-start: 20px;
+}
+li + li {
+  margin-top: 8px;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+.date,
+th {
+  color: var(--muted);
+}
+.date {
+  margin: 8px 0 32px;
+  font-size: 14px;
+}
+.table {
+  overflow-x: auto;
+  margin-bottom: 16px;
+}
+table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+th,
+td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+th {
+  font-weight: 500;
+}
+td:first-child {
+  width: 48%;
+}

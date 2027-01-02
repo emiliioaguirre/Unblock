@@ -1,6 +1,8 @@
 # every channel is a page: a crawler that follows them never ends
 User-agent: *
 Allow: /$
+Allow: /privacy
+Allow: /terms
 Allow: /assets/
 Allow: /favicon.svg
 Allow: /og.jpg

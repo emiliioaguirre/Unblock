@@ -24,6 +24,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return
   if (url.pathname.startsWith('/api/')) return
   if (/^\/tv(\/|$)/.test(url.pathname)) return
+  if (/^\/(privacy|terms)(\.html)?$/.test(url.pathname)) return
   if (/^\/dashboard(\.html)?$/.test(url.pathname)) return
   const page = url.pathname.startsWith('/stats') ? '/stats' : /^\/apps(\.html)?$/.test(url.pathname) ? '/apps' : '/'
   const key = req.mode === 'navigate' ? page : url.pathname

@@ -74,6 +74,10 @@ In Cloudflare: *Workers & Pages → your Worker → Settings → Variables and S
 
 To create a key, run `openssl rand -hex 32`.
 
+## Privacy and terms
+
+`public/privacy.html` and `public/terms.html` describe our site. On your own, rewrite them: what you store and who runs it is different. Update both when a change here affects what they say.
+
 ## Usage count
 
 Each browser or app sends a signal at most once an hour. `/stats` shows the totals to everyone and updates every 10 minutes.
