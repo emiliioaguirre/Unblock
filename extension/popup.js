@@ -11,9 +11,64 @@ const NEEDED_ORIGINS = (() => {
     return []
   }
 })()
-const DEFAULT_SETTINGS = { siteEnabled: true, autoClaim: true, allowSpend: true, openOnSite: false }
+const DEFAULT_SETTINGS = { siteEnabled: true, autoClaim: true, allowSpend: true, openOnSite: false, openKick: false }
 
 const $ = (id) => document.getElementById(id)
+
+// another site needs its name here, and its tab, panel and colors in popup.html
+const SITE_HOSTS = { twitch: /(^|\.)twitch\.tv$/, kick: /(^|\.)kick\.com$/ }
+const SITES = Object.keys(SITE_HOSTS)
+const SITE_KEY = 'popupSite'
+const SITE_PAGES = api.runtime.getManifest().content_scripts[0].matches
+const KICK_LINKS = { origins: api.runtime.getManifest().optional_host_permissions }
+const PAGE_MS = 300
+
+const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// what the tab behind this window shows
+let page = null
+async function readPage() {
+  const answer = (async () => {
+    const [tab] = await api.tabs.query({ active: true, currentWindow: true })
+    const host = tab && tab.url ? new URL(tab.url).hostname : ''
+    const found = SITES.find((site) => SITE_HOSTS[site].test(host))
+    return found ? { site: found } : api.tabs.sendMessage(tab.id, { tuConnect: 1, kind: 'page' }, { frameId: 0 })
+  })().catch(() => null)
+  const got = await Promise.race([answer, new Promise((done) => setTimeout(done, PAGE_MS, null))])
+  return got && SITES.includes(got.site) ? got : null
+}
+
+async function firstSite() {
+  page = await readPage()
+  if (page) return page.site
+  const got = await api.storage.local.get(SITE_KEY).catch(() => null)
+  return got && SITES.includes(got[SITE_KEY]) ? got[SITE_KEY] : SITES[0]
+}
+
+function showSite(site, isSwap) {
+  const root = document.documentElement
+  const panels = $('panels')
+  const before = panels.offsetHeight
+  const isForward = SITES.indexOf(site) > SITES.indexOf(root.dataset.site) !== (root.dir === 'rtl')
+  root.dataset.site = site
+  $('sites').style.setProperty('--at', SITES.indexOf(site))
+  document.querySelector('#sites input[value="' + site + '"]').checked = true
+  for (const panel of panels.children) panel.hidden = panel.dataset.panel !== site
+  if (!isSwap || isCalm()) return
+  const move = { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+  panels.animate({ height: [before + 'px', panels.offsetHeight + 'px'] }, move)
+  panels
+    .querySelector(':scope > :not([hidden])')
+    .animate({ opacity: [0, 1], filter: ['blur(3px)', 'none'], translate: [isForward ? '8px' : '-8px', 'none'] }, move)
+}
+
+function showKick() {
+  const channel = page && page.site === 'kick' ? page.channel : null
+  setDot($('kick-dot'), channel ? 'ok' : '')
+  $('kick-text').textContent = channel ? t('kickWatching', [channel]) : t('kickIdle')
+  $('kick-quality').textContent = (channel && page.quality) || ''
+  $('open-site').hidden = Boolean(channel)
+}
 
 const LANG_KEY = 'popupLang'
 const LANGS = ['en', 'es', 'fr', 'it', 'ru', 'ja', 'ar']
@@ -55,6 +110,7 @@ async function pickLanguage(lang) {
   showProxyNote()
   renderProxies()
   showState()
+  showKick()
   await api.storage.local.set({ [LANG_KEY]: lang })
 }
 
@@ -71,7 +127,7 @@ function setDot(el, kind) {
 }
 
 function localize(isSwap) {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const calm = isCalm()
   document.documentElement.lang = LANG
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'
   const picked = document.querySelector('#lang input[value="' + LANG + '"]')
@@ -83,6 +139,7 @@ function localize(isSwap) {
     el.textContent = text
     if (isSwap && !calm) el.animate({ opacity: [0, 1], filter: ['blur(2px)', 'none'] }, { duration: 150, easing: 'ease-out' })
   }
+  for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel))
   $('version').textContent = t('versionLabel', [api.runtime.getManifest().version])
 }
 
@@ -154,6 +211,8 @@ function updateDependents() {
   $('set-autoClaim').disabled = !on
   $('set-allowSpend').disabled = !on
   $('set-openOnSite').disabled = !on
+  $('set-openKick').disabled = !on
+  $('kick-controls').classList.toggle('off', !on)
 }
 
 // one at a time: two quick changes would overwrite each other
@@ -172,13 +231,29 @@ function saveSetting(key, value) {
 
 async function loadSettings() {
   const s = await readSettings()
+  // its access can be taken away in the browser
+  if (s.openKick) s.openKick = await api.permissions.contains(KICK_LINKS).catch(() => false)
   for (const k of Object.keys(DEFAULT_SETTINGS)) {
     const box = $('set-' + k)
     box.checked = s[k]
-    box.addEventListener('change', () => saveSetting(k, box.checked))
+    box.addEventListener('change', () => (k === 'openKick' ? setKickLinks(box) : saveSetting(k, box.checked)))
   }
   updateDependents()
-  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')))
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')))
+}
+
+// saved without waiting: the browser can close this window to ask
+function setKickLinks(box) {
+  const isOn = box.checked
+  const asked = isOn ? api.permissions.request(KICK_LINKS) : api.permissions.remove(KICK_LINKS)
+  saveSetting('openKick', isOn)
+  Promise.resolve(asked)
+    .catch(() => false)
+    .then((ok) => {
+      if (!isOn || ok) return
+      box.checked = false
+      saveSetting('openKick', false)
+    })
 }
 
 async function checkPermissions() {
@@ -601,12 +676,12 @@ async function loadProxies() {
 }
 
 async function start() {
-  await loadMessages()
+  const [site] = await Promise.all([firstSite(), loadMessages()])
+  showSite(location.hash === '#proxies' ? 'twitch' : site)
   for (const fold of document.querySelectorAll('details')) {
     fold.addEventListener('toggle', () => {
       if (!fold.open) return
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-      setTimeout(() => fold.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }), 210)
+      setTimeout(() => fold.scrollIntoView({ block: 'nearest', behavior: isCalm() ? 'auto' : 'smooth' }), 210)
     })
   }
   localize()
@@ -629,11 +704,21 @@ async function start() {
       if (!arrows) closeLanguages()
     })
   }
+  for (const radio of document.querySelectorAll('#sites input')) {
+    radio.addEventListener('change', () => {
+      showSite(radio.value, true)
+      api.storage.local.set({ [SITE_KEY]: radio.value })
+    })
+  }
   $('grant').addEventListener('click', grant)
   $('proxy-add').addEventListener('click', addProxy)
   $('proxy-grant').addEventListener('click', grantProxy)
   $('open-twitch').addEventListener('click', () => {
     Promise.resolve(api.tabs.create({ url: 'https://www.twitch.tv/login' })).catch(() => {})
+    window.close()
+  })
+  $('open-site').addEventListener('click', () => {
+    Promise.resolve(api.tabs.create({ url: SITE_PAGES[0].slice(0, -1) })).catch(() => {})
     window.close()
   })
   window.addEventListener('pagehide', () => {
@@ -642,6 +727,7 @@ async function start() {
   loadSettings()
   checkPermissions()
   showState()
+  showKick()
   loadProxies()
 }
 

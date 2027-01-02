@@ -18,6 +18,51 @@
         font-display: swap;
         unicode-range: U+400-45F, U+490-491, U+2116;
       }
+      @property --bg {
+        syntax: '<color>';
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --card {
+        syntax: '<color>';
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --field {
+        syntax: '<color>';
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --raised {
+        syntax: '<color>';
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --fg {
+        syntax: '<color>';
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --muted {
+        syntax: '<color>';
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --accent {
+        syntax: '<color>';
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --accent-hi {
+        syntax: '<color>';
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --accent-fg {
+        syntax: '<color>';
+        inherits: true;
+        initial-value: #000;
+      }
       :root {
         color-scheme: dark;
         --bg: oklch(0.163 0.021 299);
@@ -29,6 +74,7 @@
         --muted: oklch(0.722 0.031 299);
         --accent: #7c4ddf;
         --accent-hi: #8d62ec;
+        --accent-fg: #fff;
         --ok: #3ddc97;
         --warn: #ffb31a;
         --err: #ff8280;
@@ -37,6 +83,22 @@
           0 0 0 1px var(--accent), 0 3px 6px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.25),
           inset 0 0 0 1px rgb(255 255 255 / 0.2), inset 0 0 6px 2px rgb(255 255 255 / 0.24);
         --edge: 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 255 255 / 0.06);
+      }
+      :root[data-site='kick'] {
+        --bg: oklch(0.163 0.021 142);
+        --card: oklch(0.198 0.024 142);
+        --field: oklch(0.231 0.029 142);
+        --raised: oklch(0.275 0.034 142);
+        --fg: oklch(0.96 0.011 142);
+        --muted: oklch(0.722 0.031 142);
+        --accent: #53fc18;
+        --accent-hi: #6dff38;
+        --accent-fg: #0a1a04;
+      }
+      :root.ready {
+        transition-property: --bg, --card, --field, --raised, --fg, --muted, --accent, --accent-hi, --accent-fg;
+        transition-duration: 250ms;
+        transition-timing-function: var(--ease);
       }
       * {
         box-sizing: border-box;
@@ -74,10 +136,14 @@
         padding: 2px 4px;
         margin-bottom: 12px;
       }
-      header img {
+      .logo {
+        flex: none;
         width: 32px;
         height: 32px;
-        border-radius: 9px;
+        padding: 6px;
+        border-radius: 10px;
+        background: var(--accent);
+        fill: var(--accent-fg);
       }
       h1 {
         font-size: 15px;
@@ -142,7 +208,7 @@
         border-radius: 10px;
         background: var(--accent);
         box-shadow: var(--depth);
-        color: #fff;
+        color: var(--accent-fg);
         font-family: inherit;
         font-size: 13px;
         font-weight: 700;
@@ -219,6 +285,9 @@
       }
       label.toggle input:checked {
         background: var(--accent);
+      }
+      label.toggle input:checked::before {
+        background: var(--accent-fg);
       }
       label.toggle input:checked::before {
         translate: 16px 0;
@@ -309,6 +378,94 @@
       .proxy-status.warn {
         color: var(--warn);
       }
+      .sites {
+        --count: 2;
+        --at: 0;
+        position: relative;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        margin-bottom: 8px;
+        padding: 4px;
+        border-radius: 999px;
+        background: var(--card);
+        box-shadow: var(--edge);
+      }
+      .sites::before {
+        content: '';
+        position: absolute;
+        inset-block: 4px;
+        inset-inline-start: 4px;
+        width: calc((100% - 8px) / var(--count));
+        border-radius: 999px;
+        background: var(--accent);
+        translate: calc(var(--at) * 100%);
+      }
+      .ready .sites::before {
+        transition: translate 250ms var(--ease);
+      }
+      [dir='rtl'] .sites::before {
+        translate: calc(var(--at) * -100%);
+      }
+      .sites label {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 34px;
+        color: var(--muted);
+        font-weight: 700;
+        cursor: pointer;
+        transition: color 150ms var(--ease);
+      }
+      .sites label:hover {
+        color: var(--fg);
+      }
+      .sites label:has(:checked) {
+        color: var(--accent-fg);
+      }
+      .sites input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .sites svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+      }
+      #panels {
+        display: flow-root;
+        overflow: clip;
+        overflow-clip-margin: 2px;
+      }
+      .row b,
+      .row small {
+        display: block;
+      }
+      .row small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .row output {
+        margin-inline-start: auto;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .row.off,
+      label.toggle:has(:disabled) {
+        opacity: 0.5;
+      }
+      .row + label.toggle,
+      button.secondary + .row,
+      button.secondary + label.toggle {
+        margin-top: 6px;
+      }
+      #kick-text {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
       [hidden] {
         display: none !important;
       }
@@ -366,9 +523,6 @@
       .proxy input {
         border-radius: 999px;
         padding: 6px 14px;
-      }
-      header img {
-        border-radius: 10px;
       }
       .card:not(details) {
         padding: 8px;
@@ -434,7 +588,7 @@
         width: 16px;
         height: 16px;
         border: 2px solid rgb(255 255 255 / 0.35);
-        border-top-color: #fff;
+        border-top-color: var(--accent-fg);
         border-radius: 50%;
         animation: spin 0.8s linear infinite;
       }
@@ -524,7 +678,7 @@
       }
       .langs label:has(:checked) {
         background: var(--accent);
-        color: #fff;
+        color: var(--accent-fg);
       }
       .langs label:last-child:nth-child(odd) {
         grid-column: 1 / -1;
@@ -570,8 +724,8 @@
         }
       }
       /* switches don't replay their move when the window opens */
-      body:not(.ready) label.toggle input,
-      body:not(.ready) label.toggle input::before {
+      :root:not(.ready) label.toggle input,
+      :root:not(.ready) label.toggle input::before {
         transition: none;
       }
       /* le signe reste le temps que le bouton reprenne son texte */
@@ -614,18 +768,13 @@
   </head>
   <body>
     <header>
-      <img src="icons/icon-48.png" alt="" />
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill-rule="evenodd" d="M1.5 3h21v13.5H18v1L6 22.5v-6H1.5V3Zm3 3v7.5H9V18l6-2.5v-2h4.5V6h-15Z" />
+      </svg>
       <div>
         <h1 data-i18n="extName">Unblock Connect</h1>
       </div>
     </header>
-
-    <section class="card" aria-live="polite">
-      <h2 data-i18n="stateTitle"></h2>
-      <div class="row"><span class="dot" id="session-dot"></span><span id="session-text"></span></div>
-      <div class="row"><span class="dot" id="integrity-dot"></span><span id="integrity-text" class="small"></span></div>
-      <button type="button" class="secondary" id="open-twitch" data-i18n="openTwitch" hidden></button>
-    </section>
 
     <section class="card warn" id="perms" hidden>
       <p class="small" data-i18n="permsMissing"></p>
@@ -633,23 +782,96 @@
       <p class="small muted" id="perms-hint" data-i18n="permsHint" hidden></p>
     </section>
 
+    <div class="sites" id="sites" role="radiogroup" data-i18n-label="sites">
+      <label
+        ><input type="radio" name="site" value="twitch" /><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M11.571 4.714h1.715v5.143h-1.715zm4.715 0h1.714v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"
+          /></svg
+        >Twitch</label
+      >
+      <label
+        ><input type="radio" name="site" value="kick" /><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z" /></svg
+        >Kick</label
+      >
+    </div>
+
+    <div id="panels">
+      <div data-panel="twitch" hidden>
+        <section class="card">
+          <div aria-live="polite">
+            <div class="row"><span class="dot" id="session-dot"></span><span id="session-text"></span></div>
+            <div class="row"><span class="dot" id="integrity-dot"></span><span id="integrity-text" class="small"></span></div>
+          </div>
+          <button type="button" class="secondary" id="open-twitch" data-i18n="openTwitch" hidden></button>
+          <label class="toggle">
+            <input type="checkbox" id="set-autoClaim" />
+            <span><b data-i18n="setClaim"></b><small data-i18n="setClaimHelp"></small></span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="set-allowSpend" />
+            <span><b data-i18n="setSpend"></b><small data-i18n="setSpendHelp"></small></span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="set-openOnSite" />
+            <span><b data-i18n="setOpenOnSite"></b><small data-i18n="setOpenOnSiteHelp"></small></span>
+          </label>
+        </section>
+
+        <details class="card" id="proxies">
+          <summary data-i18n="proxiesTitle"></summary>
+          <div class="fold">
+            <p class="small muted" data-i18n="proxyIntro"></p>
+            <p class="small muted" id="proxy-browser-note"></p>
+            <p class="small muted" data-i18n="proxyStoredNote"></p>
+            <div id="proxy-list"></div>
+            <button type="button" class="secondary" id="proxy-grant" data-i18n="proxyGrant" hidden></button>
+            <button type="button" class="secondary" id="proxy-add" data-i18n="proxyAdd"></button>
+            <p class="small muted" id="proxy-perm-hint" data-i18n="proxyPermHint" hidden></p>
+          </div>
+        </details>
+
+        <details class="card">
+          <summary data-i18n="diagTitle"></summary>
+          <div class="fold">
+            <button type="button" id="diag" data-state="idle">
+              <span data-i18n="diagButton"></span>
+              <i aria-hidden="true"></i>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="yes" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5" />
+                <path class="no" pathLength="1" d="M7 7l10 10M17 7L7 17" />
+              </svg>
+            </button>
+            <div aria-live="polite">
+              <pre class="result" id="diag-session"></pre>
+              <pre class="result" id="diag-integrity"></pre>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div data-panel="kick" hidden>
+        <section class="card">
+          <div class="row" aria-live="polite">
+            <span class="dot" id="kick-dot"></span><span id="kick-text"></span><output id="kick-quality"></output>
+          </div>
+          <button type="button" class="secondary" id="open-site" data-i18n="openSite" hidden></button>
+          <div class="row" id="kick-controls">
+            <span><b data-i18n="kickControls"></b><small data-i18n="kickControlsHelp"></small></span>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="set-openKick" />
+            <span><b data-i18n="setOpenKick"></b><small data-i18n="setOpenKickHelp"></small></span>
+          </label>
+        </section>
+      </div>
+    </div>
+
     <section class="card">
       <h2 data-i18n="settingsTitle"></h2>
       <label class="toggle">
         <input type="checkbox" id="set-siteEnabled" />
         <span><b data-i18n="setSite"></b><small data-i18n="setSiteHelp"></small></span>
-      </label>
-      <label class="toggle">
-        <input type="checkbox" id="set-autoClaim" />
-        <span><b data-i18n="setClaim"></b><small data-i18n="setClaimHelp"></small></span>
-      </label>
-      <label class="toggle">
-        <input type="checkbox" id="set-allowSpend" />
-        <span><b data-i18n="setSpend"></b><small data-i18n="setSpendHelp"></small></span>
-      </label>
-      <label class="toggle">
-        <input type="checkbox" id="set-openOnSite" />
-        <span><b data-i18n="setOpenOnSite"></b><small data-i18n="setOpenOnSiteHelp"></small></span>
       </label>
       <details class="language" id="lang">
         <summary><b id="lang-label" data-i18n="language"></b><span id="lang-name"></span></summary>
@@ -664,37 +886,6 @@
         </div>
       </details>
     </section>
-
-    <details class="card" id="proxies">
-      <summary data-i18n="proxiesTitle"></summary>
-      <div class="fold">
-        <p class="small muted" data-i18n="proxyIntro"></p>
-        <p class="small muted" id="proxy-browser-note"></p>
-        <p class="small muted" data-i18n="proxyStoredNote"></p>
-        <div id="proxy-list"></div>
-        <button type="button" class="secondary" id="proxy-grant" data-i18n="proxyGrant" hidden></button>
-        <button type="button" class="secondary" id="proxy-add" data-i18n="proxyAdd"></button>
-        <p class="small muted" id="proxy-perm-hint" data-i18n="proxyPermHint" hidden></p>
-      </div>
-    </details>
-
-    <details class="card">
-      <summary data-i18n="diagTitle"></summary>
-      <div class="fold">
-        <button type="button" id="diag" data-state="idle">
-          <span data-i18n="diagButton"></span>
-          <i aria-hidden="true"></i>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path class="yes" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5" />
-            <path class="no" pathLength="1" d="M7 7l10 10M17 7L7 17" />
-          </svg>
-        </button>
-        <div aria-live="polite">
-          <pre class="result" id="diag-session"></pre>
-          <pre class="result" id="diag-integrity"></pre>
-        </div>
-      </div>
-    </details>
 
     <details class="card">
       <summary data-i18n="securityTitle"></summary>

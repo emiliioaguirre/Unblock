@@ -155,7 +155,7 @@ const ERROR_CODES = [
   'proxy',
 ]
 
-const DEFAULT_SETTINGS = { siteEnabled: true, autoClaim: true, allowSpend: true, openOnSite: false }
+const DEFAULT_SETTINGS = { siteEnabled: true, autoClaim: true, allowSpend: true, openOnSite: false, openKick: false }
 
 const CHANNEL_RE = /^[a-z0-9_]{1,25}$/
 const TWITCH_ID_RE = /^[A-Za-z0-9._:-]{1,64}$/
@@ -3898,6 +3898,10 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     handlePopup(msg).then(sendResponse, () => sendResponse(null))
     return true
   }
+  if (msg.tuConnect === 1 && msg.kind === 'site') {
+    if (fromSite(sender)) wearSite(sender.tab.id, msg.site)
+    return false
+  }
   if (msg.tuConnect === 1 && msg.kind === 'op') {
     if (!fromSite(sender)) return false
     handleSiteRequest(msg).then(sendResponse, () => sendResponse(fail('internal')))
@@ -3905,6 +3909,16 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   return false
 })
+
+// the button over that tab. the browser puts ours back when the page changes
+const SITE_ICONS = { twitch: 'icon', kick: 'kick' }
+
+function wearSite(tabId, site) {
+  if (!Object.prototype.hasOwnProperty.call(SITE_ICONS, site)) return
+  const path = {}
+  for (const size of [16, 32]) path[size] = '/icons/' + SITE_ICONS[site] + '-' + size + '.png'
+  api.action.setIcon({ tabId, path }).catch(() => {})
+}
 
 async function siteTabs() {
   let tabs = []
@@ -3937,28 +3951,29 @@ async function injectIntoSiteTabs() {
 }
 
 // checked at every start: Firefox can lose it when it restarts
-const REDIRECT_ID = 'tu-open-on-site'
+const REDIRECTS = [
+  {
+    id: 'tu-open-on-site',
+    setting: 'openOnSite',
+    matches: ['https://www.twitch.tv/*', 'https://twitch.tv/*', 'https://m.twitch.tv/*', 'https://clips.twitch.tv/*'],
+  },
+  { id: 'tu-open-kick', setting: 'openKick', matches: ['https://kick.com/*', 'https://www.kick.com/*'] },
+]
 
 async function syncRedirect(settings) {
   const s = api.scripting
   if (!s || typeof s.getRegisteredContentScripts !== 'function') return
-  const on = Boolean(settings && settings.siteEnabled !== false && settings.openOnSite)
-  try {
-    const current = await s.getRegisteredContentScripts({ ids: [REDIRECT_ID] })
-    if (on && !current.length) {
-      await s.registerContentScripts([
-        {
-          id: REDIRECT_ID,
-          matches: ['https://www.twitch.tv/*', 'https://twitch.tv/*', 'https://m.twitch.tv/*', 'https://clips.twitch.tv/*'],
-          js: ['redirect.js'],
-          runAt: 'document_start',
-          allFrames: false,
-        },
-      ])
-    } else if (!on && current.length) {
-      await s.unregisterContentScripts({ ids: [REDIRECT_ID] })
-    }
-  } catch (e) {}
+  for (const { id, setting, matches } of REDIRECTS) {
+    const on = Boolean(settings && settings.siteEnabled !== false && settings[setting])
+    try {
+      const current = await s.getRegisteredContentScripts({ ids: [id] })
+      if (on && !current.length) {
+        await s.registerContentScripts([{ id, matches, js: ['redirect.js'], runAt: 'document_start', allFrames: false }])
+      } else if (!on && current.length) {
+        await s.unregisterContentScripts({ ids: [id] })
+      }
+    } catch (e) {}
+  }
 }
 
 api.runtime.onInstalled.addListener(() => {
@@ -3989,6 +4004,9 @@ for (const ev of [api.permissions && api.permissions.onAdded, api.permissions &&
     if (ev && typeof ev.addListener === 'function') {
       ev.addListener(() => {
         announceToSite().catch(() => {})
+        getSettings()
+          .then(syncRedirect)
+          .catch(() => {})
         proxyAllowed()
           .then((yes) => {
             if (!yes && route.slot) dropProxyRoute()
