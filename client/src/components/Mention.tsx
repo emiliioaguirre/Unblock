@@ -8,6 +8,7 @@ import { askOnce } from '../lib/keep'
 import { cssMs } from '../lib/cssMs'
 import { popoverDropdown } from '../lib/surface'
 import { PATHS } from '../router'
+import { getYoutube, isYoutube, youtubeLogin } from '../youtube'
 import { Avatar } from './Avatar'
 import { SiteBadge } from './SiteMark'
 import { StreamCard } from './StreamGrid'
@@ -16,6 +17,7 @@ const STAY_MS = 250
 const GAP = 8
 
 const find = (login: string) => askOnce<Channel | null>(`card:${login}`, async () => {
+  if (isYoutube(login)) return getYoutube(login.slice(youtubeLogin('').length))
   if (!isKick(login)) return (await getChannels([login]))[0] ?? null
   const c = await getKickChannel(login.slice(kickLogin('').length))
   return c && { login, name: c.name, avatar: c.avatar, lastEnd: null, stream: c.stream }

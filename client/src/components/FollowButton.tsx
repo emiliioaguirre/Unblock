@@ -6,7 +6,8 @@ import { cn } from '../lib/cn'
 import { isKick, type KickChannel } from '../kick'
 import type { Async } from '../lib/useAsync'
 import { useWidthOf } from '../lib/useWidthOf'
-import { showChannel, toggleCategory, toggleKick, useKickSaved, useSavedCategories } from '../lists'
+import { showChannel, toggleCategory, toggleKick, toggleYoutube, useKickSaved, useSavedCategories, useYoutubeSaved } from '../lists'
+import type { YoutubePage } from '../youtube'
 import { Dialog } from './Dialog'
 import { Button, MAIN_LINK } from './DownloadSetup'
 import { Icon } from './Icon'
@@ -54,6 +55,11 @@ function Toggle({ login, isOn, isUnknown, isPlain, isBusy, hasBell = true, onTog
 export function KickFollow({ channel: { id, slug, login, name, avatar } }: { channel: KickChannel }) {
   const isOn = useKickSaved().some((c) => c.slug === slug)
   return <Toggle login={login} isOn={isOn} hasBell={false} onToggle={() => toggleKick({ id, slug, name, avatar })} />
+}
+
+export function YoutubeFollow({ channel: { id, slug, login, name, avatar } }: { channel: YoutubePage }) {
+  const isOn = useYoutubeSaved().some((c) => c.id === id)
+  return <Toggle login={login} isOn={isOn} hasBell={false} onToggle={() => toggleYoutube({ id, slug, name, avatar })} />
 }
 
 export function CategoryFollow({ category }: { category: Category }) {

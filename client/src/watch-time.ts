@@ -6,7 +6,8 @@ import { getSession, subscribeSession } from './session'
 
 /** the last watched at the end */
 type Times = [login: string, seconds: number][]
-type Playing = [video: HTMLVideoElement | undefined, login: string | undefined]
+type Video = Pick<HTMLVideoElement, 'paused' | 'readyState'>
+type Playing = [video: Video | undefined, login: string | undefined]
 
 const GUEST_KEY = 'tu_watched'
 const EVERY_MS = 10_000
@@ -47,7 +48,7 @@ export function countWatching(source: () => Playing[]) {
   return () => { sources.delete(source) }
 }
 
-const isPlaying = (video?: HTMLVideoElement) => Boolean(video && !video.paused && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA)
+const isPlaying = (video?: Video) => Boolean(video && !video.paused && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA)
 
 export function startWatchTime() {
   let last = Date.now()

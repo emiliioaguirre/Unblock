@@ -31,10 +31,11 @@ type Props = {
   /** as a function, for a player without our bar: it places the chat and theatre buttons */
   header: ReactNode | ((switches: ReactNode) => ReactNode)
   about: ReactNode
+  hasChat?: boolean
   mini?: MiniInfo | null
 }
 
-export function WatchFrame({ mount, overlay, isLoading, header, about, mini = null }: Props) {
+export function WatchFrame({ mount, overlay, isLoading, header, about, hasChat = true, mini = null }: Props) {
   const frame = useRef<HTMLDivElement>(null)
   const playerHost = useRef<HTMLDivElement>(null)
   const chatHost = useRef<HTMLElement>(null)
@@ -71,7 +72,7 @@ export function WatchFrame({ mount, overlay, isLoading, header, about, mini = nu
   const hasSwitches = typeof header === 'function'
   const switches = hasSwitches && (
     <div className="flex">
-      <BarButton icon="message-square" label={t('multi_chat')} isOn={isChatOpen} onClick={() => setChat((v) => !v)} />
+      {hasChat && <BarButton icon="message-square" label={t('multi_chat')} isOn={isChatOpen} onClick={() => setChat((v) => !v)} />}
       <BarButton icon="theatre" label={t('theatre')} isOn={isTheatre} onClick={toggleTheatre} className="max-lg:hidden" />
     </div>
   )
