@@ -9,6 +9,7 @@ import { cn } from '../lib/cn'
 import { changeVote, closeNews, isOver, pick, reportKinds, useNews, vote, type Announcement, type Poll } from '../news'
 import { seeRecap, useRecapYear } from '../recap'
 import { Icon } from './Icon'
+import { LegalLinks } from './LegalLinks'
 import { RollingText } from './RollingText'
 
 // transitions.dev: smooth out
@@ -88,7 +89,10 @@ function AnnouncementCard({ announcement: a }: { announcement: Announcement }) {
 const HelpCard = () => (
   <Card icon="megaphone" label="" title={ui('helpTitle')}>
     <Message text={ui('helpText')} />
-    <div className="mt-3 flex flex-wrap gap-2"><ReportButtons kinds={['bug', 'idea']} /></div>
+    <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="flex flex-wrap gap-2"><ReportButtons kinds={['bug', 'idea']} /></div>
+      <LegalLinks isLong className="text-sm" />
+    </div>
   </Card>
 )
 
