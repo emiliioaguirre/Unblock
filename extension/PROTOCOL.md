@@ -33,7 +33,7 @@ Only the request and the site on screen go from the site to the extension. The p
 | Error | `{ dir: "res", id, ok: false, error: { code, message? } }` |
 | Announcement | `{ dir: "hello", protocol: 1, version, enabled, proxies }` |
 | Event | `{ dir: "event", event }` |
-| Site on screen | `{ dir: "site", site: "twitch" \| "kick" \| "youtube", kickName }`. Since 1.1.0. It changes the colors of the button and the window, and has no answer. `kickName` is the name of the Kick account connected in the site, or an empty string. The window shows it |
+| Site on screen | `{ dir: "site", site: "twitch" \| "kick" \| "youtube", kickName, hasYoutube }`. Since 1.1.0. It changes the colors of the button and the window, and has no answer. `kickName` is the name of the Kick account connected in the site, or an empty string. `hasYoutube` says if your YouTube subscriptions were added. The window shows both |
 
 - **Finding the extension:** the site listens for the announcement and sends `hello` at 0, 0.5, 1.5 and 3 seconds until something answers.
 - **Announcement:** sent when the page loads and when a setting changes. `proxies` lists the usable proxy numbers, and is empty when the connection is off.

@@ -39,7 +39,7 @@ The site has its own usage count, separate from the extension. It can include wh
 |---|---|
 | Your settings, and a random device ID if Twitch hasn't set one | You uninstall the extension |
 | Your proxies, with their usernames and passwords | You remove them or uninstall the extension |
-| The name of the Kick account you connect in Unblock, which the site gives us to show it in the window | You disconnect it in Unblock or uninstall the extension |
+| The name of the Kick account you connect in Unblock, and whether you connected YouTube. The site says it, to show it in the window | You disconnect Kick in Unblock, or uninstall the extension |
 | The integrity token, your Twitch name and ID, recent actions, playlist addresses (6 hours at most) and recommended channels | You close the browser |
 
 ## What it never does

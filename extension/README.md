@@ -33,11 +33,13 @@ The button and its window wear the colors of the site on screen: Twitch, Kick or
 ### Kick
 
 - **Player controls:** pause, sound and quality up to 720p, from the site.
-- **Your account and what you watch:** see them in the window.
+- **Your account:** connect it from the window.
+- **What you watch:** see the channel and its quality.
 - **Kick links:** open kick.com pages in Unblock, if you turn it on.
 
 ### YouTube
 
+- **Your subscriptions:** connect YouTube from the window to follow them in Unblock.
 - **What you watch:** see the channel in the window.
 - **YouTube lives:** open links like `youtube.com/@channel/live` in Unblock, if you turn it on.
 

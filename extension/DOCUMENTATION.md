@@ -56,7 +56,9 @@ Only to Twitch, or to Twitch through your proxy. We have no server for the exten
 
 The three tabs follow the same order: your account and what you watch, then that site's settings, then the ones for all. Proxies, language and security open on their own page (`data-view`), from a row with `data-open`.
 
-The site says which one it shows, and the name of your Kick account ([message](PROTOCOL.md#messages)). The toolbar button takes that color, and the window opens on that site's tab. Over any other page, it opens on the last tab you picked.
+**Connect** opens twitch.tv's login, or the site with `?connect=kick` or `?connect=youtube`, which goes straight to their permission page.
+
+The site says which one it shows, and the accounts you connected ([message](PROTOCOL.md#messages)). The toolbar button takes that color, and the window opens on that site's tab. Over any other page, it opens on the last tab you picked.
 
 To add a site:
 
