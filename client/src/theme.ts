@@ -24,7 +24,8 @@ function shownBackground() {
 // the default color is the one of the site on screen
 export const siteAccent = () => {
   const shown = shownSites()
-  return shown === 'all' ? siteOf(routeOf(new URL(location.href))) : shown
+  const here = siteOf(routeOf(new URL(location.href)))
+  return shown === 'all' || here === 'youtube' ? here : shown
 }
 const shownAccent = () => {
   const picked = accent()

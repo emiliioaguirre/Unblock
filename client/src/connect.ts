@@ -179,7 +179,7 @@ async function onEvent(e: AccountEvent) {
 }
 
 // its button and its window wear the page's colors
-const saySite = () => window.postMessage({ tuConnect: 1, dir: 'site', site: siteAccent() }, location.origin)
+const saySite = () => window.postMessage({ tuConnect: 1, dir: 'site', site: siteAccent() === 'kick' ? 'kick' : 'twitch' }, location.origin)
 
 // so the next visit only waits for the extension where it was seen
 const SEEN_KEY = 'unblock.hasConnect'

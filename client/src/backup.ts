@@ -9,7 +9,7 @@ import { changeLang } from './i18n'
 import { mergeHidden, mergePins } from './lib/mergeLists'
 import { saveFile } from './lib/saveFile'
 import { FOLLOW_SORTS } from './lib/sortFollowed'
-import { MAX_CATEGORIES, MAX_CHANNELS, MAX_KICK, MAX_PINNED, type HiddenCategory, type HiddenChannel, type KickSaved, type SavedCategory } from './lists'
+import { MAX_CATEGORIES, MAX_CHANNELS, MAX_KICK, MAX_PINNED, MAX_YOUTUBE, type HiddenCategory, type HiddenChannel, type KickSaved, type SavedCategory, type YoutubeSaved } from './lists'
 import { addLeftVideos, leftVideos, type LeftVideo } from './progress-sync'
 import { LINKS } from './project-links'
 import { accountFollows } from './push'
@@ -45,6 +45,7 @@ export const SETTINGS: typeof SHARED = {
   miniPlayer: bool,
   showTwitch: bool,
   showKick: bool,
+  showYoutube: bool,
   followingHome: bool,
   followSort: (v) => FOLLOW_SORTS.find((s) => s === v),
   themeAccent: (v) => ACCENTS.find((a) => a === v),
@@ -69,6 +70,7 @@ export function exportBackup() {
     accountFollows: accountFollows(),
     followedCategories: prefs.followedCategories ?? [],
     kick: { follows: prefs.kickFollows ?? [], pinned: prefs.kickPinned ?? [], categories: prefs.kickCategories ?? [] },
+    youtube: { follows: prefs.youtubeFollows ?? [], pinned: prefs.youtubePinned ?? [] },
     hidden: { channels: prefs.hiddenChannels ?? [], categories: prefs.hiddenCategories ?? [] },
     settings: Object.fromEntries(['pinned', ...Object.keys(SETTINGS)].map((k) => [k, prefs[k]])),
     continueWatching: leftVideos(),
@@ -88,7 +90,7 @@ export async function importBackup(file: File): Promise<Added | null> {
 
   const mine = new Set(accountFollows())
   const follows = [backup.follows, backup.accountFollows].flatMap((v) => list(Infinity, login)(v) ?? [])
-  const channels = addFollows(follows.filter((l) => !mine.has(l))) + addKick(prefs as Lists, fields(backup.kick))
+  const channels = addFollows(follows.filter((l) => !mine.has(l))) + addKick(prefs as Lists, fields(backup.kick)) + addYoutube(prefs as Lists, fields(backup.youtube))
 
   for (const [key, valid] of Object.entries(SETTINGS)) {
     const value = Object.hasOwn(settings, key) ? valid(settings[key]) : undefined
@@ -114,6 +116,8 @@ async function readBackup(file: File): Promise<Fields | null> {
 type Lists = {
   kickFollows?: KickSaved[]
   kickPinned?: string[]
+  youtubeFollows?: YoutubeSaved[]
+  youtubePinned?: string[]
   pinned?: string[]
   followedCategories?: SavedCategory[]
   kickCategories?: SavedCategory[]
@@ -135,6 +139,21 @@ function addKick(prefs: Lists, kick: Fields) {
   const theirs = list(MAX_KICK, (s) => (follows.some((c) => `kick/${c.slug}` === s) ? s : null))(kick.pinned) ?? []
   prefs.kickFollows = follows
   prefs.kickPinned = mergePins(prefs.kickPinned ?? [], theirs, null, MAX_KICK)
+  return follows.length - mine.length
+}
+
+function addYoutube(prefs: Lists, youtube: Fields) {
+  const mine = prefs.youtubeFollows ?? []
+  const added = rows(youtube.follows).flatMap(({ id, slug, name, avatar }): YoutubeSaved[] => {
+    const handle = text(slug, 31)
+    if (typeof id !== 'string' || !/^UC[\w-]{22}$/.test(id) || !(handle === id || /^@[\p{L}\p{N}_.·-]{3,30}$/u.test(handle))) return []
+    const photo = text(avatar, 500)
+    return [{ id, slug: handle, name: text(name, 100) || handle, avatar: photo.startsWith('https://') ? photo : '' }]
+  })
+  const follows = [...new Map([...mine, ...added.filter((c) => !mine.some((m) => m.id === c.id))].map((c) => [c.id, c])).values()].slice(0, MAX_YOUTUBE)
+  const theirs = list(MAX_YOUTUBE, (s) => (follows.some((c) => `youtube/${c.slug}` === s) ? s : null))(youtube.pinned) ?? []
+  prefs.youtubeFollows = follows
+  prefs.youtubePinned = mergePins(prefs.youtubePinned ?? [], theirs, null, MAX_YOUTUBE)
   return follows.length - mine.length
 }
 

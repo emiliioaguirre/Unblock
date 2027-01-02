@@ -55,6 +55,7 @@ export const DEFAULT_PREFS = {
   showRecommendations: true,
   showTwitch: true,
   showKick: true,
+  showYoutube: true,
   sidebarTime: true,
   miniPlayer: true,
   vodProgress: true,

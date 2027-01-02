@@ -1,11 +1,12 @@
 import { t, ui } from '../i18n'
 import { cn } from '../lib/cn'
+import type { Site } from '../site'
 import { ACCENTS, BACKGROUNDS, pickTheme, useAccent, useBackground, useSiteAccent, type Accent, type Background } from '../theme'
 import { Icon } from './Icon'
 import { SharedLayoutBg } from './SharedLayoutBg'
 import { SubMenu } from './SubMenu'
 
-const accentName = (a: Accent | 'kick') => (a === 'kick' ? ui('accentKick') : a === 'teal' ? ui('accentCyan') : t(`accent_${a}`))
+const accentName = (a: Accent | Site) => (a === 'kick' ? ui('accentKick') : a === 'youtube' ? ui('accentYoutube') : a === 'teal' ? ui('accentCyan') : t(`accent_${a}`))
 
 export function ThemeMenu() {
   const accent = useAccent()

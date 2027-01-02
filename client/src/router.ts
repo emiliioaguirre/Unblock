@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { CLIP_RANGES, isUnlisted, twitchTime, type ClipRange, type StreamSort } from './engine'
-import { siteOn, type AnySite, type Site } from './site'
+import { shownSites, siteOn, type AnySite, type Site } from './site'
 
 export type Sort = StreamSort | 'NAME'
 /** the first one is the default. Twitch only orders categories by viewers */
@@ -12,8 +12,9 @@ export const EXPLORE_SORTS = {
 } as const satisfies Record<string, readonly Sort[]>
 type ExploreTab = keyof typeof EXPLORE_SORTS
 export type ExploreRoute = { page: 'explore'; tab: ExploreTab; sort: Sort }
-/** Kick has no order by start */
-export const sortsOf = (tab: ExploreTab, site: AnySite): Sort[] => EXPLORE_SORTS[tab].filter((s) => site === 'twitch' || s !== 'RECENT')
+/** only Twitch orders by start, and YouTube only brings the most watched */
+export const sortsOf = (tab: ExploreTab, site: AnySite): Sort[] =>
+  EXPLORE_SORTS[tab].filter((s) => tab === 'categories' || s === 'VIEWER_COUNT' || site === 'twitch' || (s !== 'RECENT' && site !== 'youtube'))
 
 export type Route =
   | { page: 'home' }
@@ -24,6 +25,8 @@ export type Route =
   | { page: 'category'; slug: string; site: Site }
   | { page: 'channel'; login: string }
   | { page: 'kick'; slug: string }
+  /** an @handle, a channel id or a video id */
+  | { page: 'youtube'; slug: string }
   | { page: 'videos'; login: string; filter: VideoFilter }
   | { page: 'schedule'; login: string }
   | { page: 'clips'; login: string; range: ClipRange }
@@ -32,7 +35,7 @@ export type Route =
   | { page: 'video'; id: string; login: string; at: number | null; collection: string }
 
 /** the ones with a player */
-export const WATCH_PAGES: Route['page'][] = ['channel', 'kick', 'video', 'clip', 'multi']
+export const WATCH_PAGES: Route['page'][] = ['channel', 'kick', 'youtube', 'video', 'clip', 'multi']
 
 const VIDEO_FILTERS = ['archives', 'highlights', 'collections'] as const
 export type VideoFilter = (typeof VIDEO_FILTERS)[number]
@@ -67,6 +70,8 @@ const UNLISTED_ID = /^\d+-\d+$/
 const COLLECTION_ID = /^[\w-]{6,40}$/
 const CLIP_SLUG = /^[\w-]{3,100}$/
 const KICK_SLUG = /^[\w-]{1,60}$/
+const YOUTUBE_HANDLE = /^@[\p{L}\p{N}_.·-]{3,30}$/u
+const YOUTUBE_ID = /^(?:UC[\w-]{22}|[\w-]{11})$/
 
 const clipRoute = (slug: string, login = ''): Route | null => (CLIP_SLUG.test(slug) ? { page: 'clip', slug, login } : null)
 
@@ -103,6 +108,11 @@ export function routeOf(url: URL): Route | null {
   }
   if (OTHER_PAGES.includes(first) || !/^[a-z0-9_]{1,25}$/.test(first)) return null
   if (first === 'kick' && KICK_SLUG.test(b) && !CHANNEL_TABS.includes(b.toLowerCase())) return { page: 'kick', slug: b.toLowerCase() }
+  if (first === 'youtube') {
+    const slug = decoded(b)
+    if (YOUTUBE_HANDLE.test(slug)) return { page: 'youtube', slug: slug.toLowerCase() }
+    if (YOUTUBE_ID.test(slug)) return { page: 'youtube', slug }
+  }
   if (b.toLowerCase() === 'videos') {
     if (c) return VIDEO_ID.test(c) || UNLISTED_ID.test(c) ? { page: 'video', id: c, login: first, at, collection } : null
     const asked = url.searchParams.get('filter')
@@ -119,15 +129,17 @@ export function routeOf(url: URL): Route | null {
 
 /** whose colors the page wears */
 export function siteOf(route: Route | null): Site {
-  if (route?.page === 'kick') return 'kick'
+  if (route?.page === 'kick' || route?.page === 'youtube') return route.page
   const site = route?.page === 'explore' || route?.page === 'following' ? siteOn(route.page) : route && 'site' in route && route.site
-  return site === 'kick' ? 'kick' : 'twitch'
+  // YouTube has no categories
+  if (site === 'youtube' && route?.page === 'explore' && route.tab === 'categories') return shownSites() === 'kick' ? 'kick' : 'twitch'
+  return site && site !== 'all' ? site : 'twitch'
 }
 
 const listeners = new Set<() => void>()
 const draw = () => { for (const fn of listeners) fn() }
 
-const LAYOUTS: Partial<Record<Route['page'], string>> = { channel: 'watch', kick: 'watch', video: 'recording', clip: 'recording', videos: 'channel', clips: 'channel', schedule: 'channel' }
+const LAYOUTS: Partial<Record<Route['page'], string>> = { channel: 'watch', kick: 'watch', youtube: 'watch', video: 'recording', clip: 'recording', videos: 'channel', clips: 'channel', schedule: 'channel' }
 const here = () => LAYOUTS[routeOf(new URL(location.href))?.page ?? 'home'] ?? ''
 let shown = here()
 let running: ViewTransition | null = null

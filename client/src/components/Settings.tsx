@@ -16,7 +16,7 @@ import { onShareUsage } from '../usage'
 import { openChangelog } from '../whats-new'
 import type { IconName } from '../icons'
 import { Icon } from './Icon'
-import { pickSites, type Site } from '../site'
+import { canYoutube, pickSites, type Site } from '../site'
 import { openSources } from '../sources'
 import { HeaderMenu } from './HeaderMenu'
 import { LanguageMenu } from './LanguageMenu'
@@ -26,13 +26,14 @@ import { SiteIcon } from './SiteMark'
 import { ThemeMenu } from './ThemeMenu'
 import { Toggle } from './Toggle'
 
-type PrefKey = 'lowLatency' | 'clickPause' | 'bgDataSaver' | 'adBackup' | 'vodProgress' | 'autoRaid' | 'hideCommands' | 'chatSync' | 'timestamps' | 'hideBots' | 'hideGiftSubs' | 'hideWatchStreaks' | 'plainHighlights' | 'showRecommendations' | 'syncSettings' | 'shareUsage' | 'higherQualities' | 'subAdFree' | 'mentionSound' | 'sidebarTime' | 'miniPlayer' | 'groupMessages' | 'chatImages' | 'followingHome' | 'showTwitch' | 'showKick'
+type PrefKey = 'lowLatency' | 'clickPause' | 'bgDataSaver' | 'adBackup' | 'vodProgress' | 'autoRaid' | 'hideCommands' | 'chatSync' | 'timestamps' | 'hideBots' | 'hideGiftSubs' | 'hideWatchStreaks' | 'plainHighlights' | 'showRecommendations' | 'syncSettings' | 'shareUsage' | 'higherQualities' | 'subAdFree' | 'mentionSound' | 'sidebarTime' | 'miniPlayer' | 'groupMessages' | 'chatImages' | 'followingHome' | 'showTwitch' | 'showKick' | 'showYoutube'
 
 type Row = { key: PrefKey; label: string; icon: IconName }
 
 const SWITCHES: Row[] = [
   { key: 'showTwitch', label: 'showTwitch', icon: 'radio' },
   { key: 'showKick', label: 'showKick', icon: 'radio' },
+  ...(canYoutube ? [{ key: 'showYoutube', label: 'showYoutube', icon: 'radio' } as const] : []),
   { key: 'lowLatency', label: 'low_latency', icon: 'zap' },
   { key: 'clickPause', label: 'click_pause', icon: 'circle-pause' },
   { key: 'miniPlayer', label: 'miniPlayer', icon: 'picture-in-picture' },
@@ -96,7 +97,7 @@ const HINTS = { lowLatency: 'lowLatencySub', bgDataSaver: 'bgSaverSub', adBackup
 // what leaves the device has to be readable without a mouse too
 const LEAVES_DEVICE: PrefKey[] = ['syncSettings', 'shareUsage']
 
-const SITE_OF: Partial<Record<PrefKey, Site>> = { showTwitch: 'twitch', showKick: 'kick' }
+const SITE_OF: Partial<Record<PrefKey, Site>> = { showTwitch: 'twitch', showKick: 'kick', showYoutube: 'youtube' }
 
 export function PrefSwitch({ row, onChange }: { row: Row; onChange?: (isOn: boolean) => void }) {
   const { prefs, savePrefs } = playerPrefs()
@@ -107,8 +108,8 @@ export function PrefSwitch({ row, onChange }: { row: Row; onChange?: (isOn: bool
 
   const toggle = () => {
     prefs[row.key] = !isOn
-    // turning one site off brings the other back
-    if (site && isOn) prefs[site === 'kick' ? 'showTwitch' : 'showKick'] = true
+    // turning Twitch or Kick off brings the other back
+    if (site && site !== 'youtube' && isOn) prefs[site === 'kick' ? 'showTwitch' : 'showKick'] = true
     savePrefs()
     applyChatPrefs()
     onChange?.(!isOn)
@@ -125,7 +126,7 @@ export function PrefSwitch({ row, onChange }: { row: Row; onChange?: (isOn: bool
     >
       {site ? <SiteIcon site={site} className="size-[18px] text-muted" /> : <Icon name={row.icon} className="size-[18px] text-muted" />}
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium">{row.key === 'adBackup' || row.key === 'mentionSound' || row.key === 'sidebarTime' || row.key === 'miniPlayer' || row.key === 'groupMessages' || row.key === 'chatImages' || row.key === 'followingHome' || row.key === 'showTwitch' || row.key === 'showKick' ? ui(row.key) : t(row.label)}</span>
+        <span className="block text-sm font-medium">{row.key === 'adBackup' || row.key === 'mentionSound' || row.key === 'sidebarTime' || row.key === 'miniPlayer' || row.key === 'groupMessages' || row.key === 'chatImages' || row.key === 'followingHome' || row.key === 'showTwitch' || row.key === 'showKick' || row.key === 'showYoutube' ? ui(row.key) : t(row.label)}</span>
         {LEAVES_DEVICE.includes(row.key) && <span className="mt-0.5 hidden text-pretty text-xs text-muted pointer-coarse:block">{hint}</span>}
       </span>
       <Toggle isOn={isOn} />

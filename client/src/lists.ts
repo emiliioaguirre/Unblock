@@ -7,15 +7,17 @@ export type HiddenChannel = { login: string; name: string; at: number }
 export type HiddenCategory = { id: string; name: string; box: string; at: number }
 export type SavedCategory = { id: string; name: string; box: string; /** missing in the ones saved by older versions */ slug?: string }
 export type KickSaved = { id: number; slug: string; name: string; avatar: string }
+export type YoutubeSaved = { id: string; slug: string; name: string; avatar: string }
 
 export const MAX_PINNED = 300
 export const MAX_CHANNELS = 500
 export const MAX_CATEGORIES = 200
 export const MAX_KICK = 100
+export const MAX_YOUTUBE = 100
 
 // all but the tags only hide in the chat
 type Words = 'hiddenTags' | 'blockedUsers' | 'hiddenEmotes' | 'mutedWords'
-type Lists = { pinned: string[]; kickPinned: string[]; kickFollows: KickSaved[]; followedCategories: SavedCategory[]; kickCategories: SavedCategory[]; hiddenChannels: HiddenChannel[]; hiddenCategories: HiddenCategory[] } & Record<Words, string[]>
+type Lists = { pinned: string[]; kickPinned: string[]; kickFollows: KickSaved[]; youtubePinned: string[]; youtubeFollows: YoutubeSaved[]; followedCategories: SavedCategory[]; kickCategories: SavedCategory[]; hiddenChannels: HiddenChannel[]; hiddenCategories: HiddenCategory[] } & Record<Words, string[]>
 
 const NONE: never[] = []
 const read = <K extends keyof Lists>(key: K): Lists[K] => (playerPrefs().prefs[key] as Lists[K] | undefined) ?? NONE
@@ -28,10 +30,10 @@ function save<K extends keyof Lists>(key: K, list: Lists[K]) {
 
 const useList = <K extends keyof Lists>(key: K) => useSyncExternalStore(subscribePrefs, () => read(key))
 
-// apart: Twitch's pins sync with the account, and Kick's names mean nothing there
+// apart: Twitch's pins sync with the account, and the others' names mean nothing there
 export function usePinned() {
-  const [pins, kick] = [useList('pinned'), useList('kickPinned')]
-  return useMemo(() => (kick.length ? [...pins, ...kick] : pins), [pins, kick])
+  const [pins, kick, youtube] = [useList('pinned'), useList('kickPinned'), useList('youtubePinned')]
+  return useMemo(() => (kick.length || youtube.length ? [...pins, ...kick, ...youtube] : pins), [pins, kick, youtube])
 }
 export const useHiddenChannels = () => useList('hiddenChannels')
 export const useHiddenCategories = () => useList('hiddenCategories')
@@ -42,7 +44,7 @@ const HIDING = ['hiddenChannels', 'hiddenCategories', 'hiddenTags', 'blockedUser
 export const useHasHidden = () => useSyncExternalStore(subscribePrefs, () => HIDING.some((key) => read(key).length > 0))
 
 export function togglePin(login: string) {
-  const key = login.includes('/') ? 'kickPinned' : 'pinned'
+  const key = login.startsWith('youtube/') ? 'youtubePinned' : login.includes('/') ? 'kickPinned' : 'pinned'
   const pins = read(key)
   save(key, pins.includes(login) ? pins.filter((l) => l !== login) : [...pins, login].slice(-MAX_PINNED))
 }
@@ -55,6 +57,16 @@ export function toggleKick(channel: KickSaved) {
   const isOn = rest.length === saved.length
   if (!isOn) save('kickPinned', read('kickPinned').filter((l) => l !== `kick/${channel.slug}`))
   save('kickFollows', isOn ? [channel, ...rest].slice(0, MAX_KICK) : rest)
+}
+
+export const useYoutubeSaved = () => useList('youtubeFollows')
+
+export function toggleYoutube(channel: YoutubeSaved) {
+  const saved = read('youtubeFollows')
+  const rest = saved.filter((c) => c.id !== channel.id)
+  const before = saved.find((c) => c.id === channel.id)
+  if (before) save('youtubePinned', read('youtubePinned').filter((l) => l !== `youtube/${before.slug}`))
+  save('youtubeFollows', before ? rest : [channel, ...rest].slice(0, MAX_YOUTUBE))
 }
 
 const categoriesKey = (id: string) => (id.includes('/') ? 'kickCategories' : 'followedCategories')

@@ -3,23 +3,31 @@ import { playerPrefs, subscribePrefs } from './engine'
 import { cssMs } from './lib/cssMs'
 import { moveItems } from './lib/moveItems'
 
-export type Site = 'twitch' | 'kick'
+export type Site = 'twitch' | 'kick' | 'youtube'
 export type AnySite = Site | 'all'
+/** the two that have everything. YouTube goes along with them, never alone */
+type Pair = 'twitch' | 'kick' | 'all'
+
+/** its key lives in the worker: a site without one does not offer it */
+export const canYoutube = Boolean((window as { TU_CONFIG?: { youtube?: boolean } }).TU_CONFIG?.youtube)
 
 /** never none: an old backup can bring both off */
-function pickedSites(): AnySite {
+function pickedSites(): Pair {
   const { prefs } = playerPrefs()
   if (prefs.showKick === false) return 'twitch'
   return prefs.showTwitch === false ? 'kick' : 'all'
 }
+const isYoutubePicked = () => canYoutube && playerPrefs().prefs.showYoutube !== false
 /** what the switches say, while the page still catches up */
 export const usePickedSites = () => useSyncExternalStore(subscribePrefs, pickedSites)
 
-let held: AnySite | null = null
+let held: { pair: Pair; hasYoutube: boolean } | null = null
 let release = 0
 const listeners = new Set<() => void>()
+const tell = () => { for (const fn of listeners) fn() }
 
-export const shownSites = () => held ?? pickedSites()
+/** Twitch, Kick or both */
+export const shownSites = () => held?.pair ?? pickedSites()
 export function subscribeShown(fn: () => void) {
   const stop = subscribePrefs(fn)
   listeners.add(fn)
@@ -29,25 +37,38 @@ export const useShownSites = () => useSyncExternalStore(subscribeShown, shownSit
 
 export const isKickOn = () => shownSites() !== 'twitch'
 export const useKickOn = () => useSyncExternalStore(subscribeShown, isKickOn)
+export const isYoutubeOn = () => held?.hasYoutube ?? isYoutubePicked()
+export const useYoutubeOn = () => useSyncExternalStore(subscribeShown, isYoutubeOn)
+
+export function openSites(): Site[] {
+  const pair = shownSites()
+  return [...(pair === 'all' ? ['twitch', 'kick'] as const : [pair]), ...(isYoutubeOn() ? ['youtube'] as const : [])]
+}
+export const useOpenSites = () => useSyncExternalStore(subscribeShown, () => openSites().join()).split(',') as Site[]
 
 /** the menu moves first: redoing the whole page at once would freeze its switch */
 export function pickSites(change: () => void) {
-  held = shownSites()
+  held = { pair: shownSites(), hasYoutube: isYoutubeOn() }
   change()
   clearTimeout(release)
   release = window.setTimeout(() => moveItems(() => {
     held = null
-    for (const fn of listeners) fn()
+    tell()
   }), cssMs('--toggle-dur'))
 }
 
-// not in the address: each visit starts with both
+// not in the address: each visit starts with all of them
 const picked: Record<'explore' | 'following', AnySite> = { explore: 'all', following: 'all' }
 
-/** what a page's switch says */
-export const siteOn = (page: keyof typeof picked) => picked[page]
-export const useSiteOn = (page: keyof typeof picked) => useSyncExternalStore(subscribeShown, () => picked[page])
+/** what a page's switch says, or all when that site is off */
+export function siteOn(page: keyof typeof picked): AnySite {
+  const open = openSites()
+  if (open.length === 1) return open[0]
+  const site = picked[page]
+  return site !== 'all' && open.includes(site) ? site : 'all'
+}
+export const useSiteOn = (page: keyof typeof picked) => useSyncExternalStore(subscribeShown, () => siteOn(page))
 export function pickSiteOn(page: keyof typeof picked, site: AnySite) {
   picked[page] = site
-  for (const fn of listeners) fn()
+  tell()
 }
