@@ -45,10 +45,10 @@
 
 ## Unblock Connect
 
-A website can't use your twitch.tv session. This small browser extension lets the site use it, and the session never leaves the extension.
+A website can't use your twitch.tv session or control Kick's player. This small browser extension lets the site do both, and your session never leaves it.
 
 <p align="center">
-  <img src=".github/images/extension.webp" width="340" alt="The extension window: account, settings, proxies and connection">
+  <img src=".github/images/extension.webp" width="700" alt="The extension window, in purple on a Twitch page and in green on a Kick live">
 </p>
 
 <p align="center">

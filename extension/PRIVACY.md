@@ -1,6 +1,6 @@
 # Unblock Connect privacy policy
 
-_Last updated: 2026-12-27_
+_Last updated: 2027-01-01_
 
 Unblock Connect lets the Unblock site (<https://unblock.emilioaguirre.dev>) use this browser's Twitch session for a [fixed list of actions](PROTOCOL.md).
 
@@ -47,6 +47,7 @@ The site has its own usage count, separate from the extension. It can include wh
 - Collect analytics, show ads, track you or sell data.
 - Run remote code.
 - Access sites other than Twitch, Unblock, and Kick's player inside Unblock. There it only handles play, sound, volume and quality, and collects nothing.
+- Touch kick.com, unless you turn on **Open Kick links in Unblock**. Then it only reads the address of the page, to open it here.
 
 ## Your choices
 

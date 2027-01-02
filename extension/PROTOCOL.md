@@ -24,7 +24,7 @@ Operations marked *click* or *spend* need a trusted click on the page less than 
 
 ## Messages
 
-Only the request goes from the site to the extension. The page and the content script use `window.postMessage(message, location.origin)`. Every message also carries `tuConnect: 1`, and both ignore one without it, or from another window or origin. The content script and the background use `runtime.sendMessage`.
+Only the request and the site on screen go from the site to the extension. The page and the content script use `window.postMessage(message, location.origin)`. Every message also carries `tuConnect: 1`, and both ignore one without it, or from another window or origin. The content script and the background use `runtime.sendMessage`.
 
 | Message | Shape |
 |---|---|
@@ -33,6 +33,7 @@ Only the request goes from the site to the extension. The page and the content s
 | Error | `{ dir: "res", id, ok: false, error: { code, message? } }` |
 | Announcement | `{ dir: "hello", protocol: 1, version, enabled, proxies }` |
 | Event | `{ dir: "event", event }` |
+| Site on screen | `{ dir: "site", site: "twitch" \| "kick" }`. Since 1.1.0. It only changes the colors of the button and the window, and has no answer |
 
 - **Finding the extension:** the site listens for the announcement and sends `hello` at 0, 0.5, 1.5 and 3 seconds until something answers.
 - **Announcement:** sent when the page loads and when a setting changes. `proxies` lists the usable proxy numbers, and is empty when the connection is off.

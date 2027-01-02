@@ -119,6 +119,8 @@ A browser extension for computers that lets the site use your twitch.tv session.
 - Follow channels, create clips and choose your chat badge.
 - Watch without ads where you're subscribed or have Turbo, and in 1440p and above where the channel offers it.
 - Use up to five proxies of your own.
+- On Kick lives, use our controls and choose a quality up to 720p.
+- Open twitch.tv and kick.com links here, if you turn it on.
 
 [Install it](extension/INSTALL.md) · [Privacy](extension/PRIVACY.md) · [Features in detail](docs/features.md#unblock-connect)
 

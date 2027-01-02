@@ -158,6 +158,8 @@ The extension keeps your twitch.tv session and only runs a closed list of action
 | Higher qualities | During an ad on your account's stream, the usual source plays at up to 1080p. After repeated failures it stays there, and the quality menu lets you go back. | `js/hq.js` |
 | Your proxies | In Chrome, Twitch's live addresses use the proxy in the whole browser while it plays. Firefox limits it to the extension. | `extension/background.js` |
 | Twitch tab that flashes | Some actions need a token that only a twitch.tv page can make, so the extension may open one for a moment. | `extension/background.js` |
+| Kick links | Off at first. Turning it on asks the browser for access to kick.com. Only channels, categories and the home page open here. | `extension/redirect.js` |
+| Window | Wears the colors of the site on screen, which the page tells it. Its main switch turns off Kick's controls too, from the next live. | `extension/popup.js`, `connect.ts` |
 | Updates | You install each version by hand, and the site announces it. | `js/connect.js` (`CONNECT_LATEST`) |
 
 ## TV app
