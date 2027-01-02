@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { OFFICIAL_URL } from '../../public/assets/js/api.js'
 import { toast } from '../../public/assets/js/util.js'
-import { t, ui } from './i18n'
+import { lang, t, ui } from './i18n'
 import { challengeOf, keepPending, random, takePending, YOUTUBE_PENDING } from './kick-session'
 import { read, write } from './lib/storage'
 import { addYoutube, MAX_YOUTUBE, type YoutubeSaved } from './lists'
@@ -36,6 +36,7 @@ export async function importYoutube() {
   location.href = `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
     client_id: clientId!, response_type: 'code', redirect_uri: redirectUri(), state, scope: 'https://www.googleapis.com/auth/youtube.readonly',
     code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account',
+    hl: lang() === 'zh-Hant' ? 'zh-TW' : lang(),
   })}`
 }
 
