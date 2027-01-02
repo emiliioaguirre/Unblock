@@ -13,8 +13,8 @@ What Unblock does and how to set it up. Looking for something else?
 ### Find something to watch
 
 - **Home** shows the channels you follow that are live, the most watched ones and the VODs you left halfway.
-- **Browse** lists live channels and categories from Twitch, Kick or both.
-- **Search** finds channels and categories from both sites. You can also paste a Twitch or Kick link.
+- **Browse** lists live channels and categories from Twitch and Kick, and the most watched lives on YouTube.
+- **Search** finds channels and categories from Twitch and Kick, and YouTube channels by their exact name. You can also paste a link from any of the three.
 - **Follow** channels and categories with or without an account. Pin your favorites to keep them first.
 - **Twitch links work here:** replace `twitch.tv` with the site's address, such as `/xqc` or `/videos/123`.
 
@@ -26,6 +26,7 @@ What Unblock does and how to set it up. Looking for something else?
 - **VODs** resume where you stopped, with chapters, previews and the original chat. You can download all or part of one.
 - **Mini player:** the video goes on in a corner while you look around.
 - **Kick** lives play in Kick's official player.
+- **YouTube** lives play in YouTube's official player, with its own chat and its ads. To write, sign in to YouTube in the same browser. [YouTube's terms](https://www.youtube.com/t/terms) and [Google's privacy policy](https://policies.google.com/privacy) apply.
 
 | Key | Does |
 |---|---|
@@ -68,7 +69,7 @@ Open them from your profile picture, or from the gear when you're logged out. Th
 
 | Setting | Default | What it does |
 |---|---|---|
-| Show Twitch, Show Kick | On | Shows each site on Home, in Browse, the search and Following |
+| Show Twitch, Show Kick, Show YouTube | On | Shows each site on Home, in Browse, the search and Following |
 | Start on Following | Off | Opens the site on Following |
 | Recommendations | On | Suggests channels |
 | Mini player | On | Keeps the video in a corner when you leave its page |

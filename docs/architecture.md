@@ -19,6 +19,8 @@ The site and the TV app also read public data and chat straight from Twitch. Tha
 
 **Why Kick doesn't.** Kick lives play in Kick's official embedded player. Its search, channels and chat come from public addresses.
 
+**YouTube goes halfway.** Its lives and chat are official embeds too, but its API needs a key with a daily limit. The Worker keeps the key and shares each answer between all visitors.
+
 ## How a live starts
 
 ![A channel opens, the engine asks for links, hls.js plays them, and a failed source gives way to the next](diagrams/live.png)
@@ -41,7 +43,7 @@ React never touches the engine's DOM directly. Three files stand between them:
 | `client/src/player/engine-player.ts` | The player |
 | `client/src/chat/engine-chat.ts` | The chat |
 
-A channel's login tells its site: Kick's carry a prefix. Use `isKick()` and `kickLogin()` from `client/src/kick.ts` and never compare the text yourself.
+A channel's login tells its site: Kick's and YouTube's carry a prefix. Use `siteOfLogin()` from `client/src/youtube.ts`, or `isKick()` and `kickLogin()` from `client/src/kick.ts`, and never compare the text yourself.
 
 ## Where data is kept
 
@@ -51,3 +53,5 @@ A channel's login tells its site: Kick's carry a prefix. Use `isKick()` and `kic
 | Backups, usage count, notices | The Worker's D1 database |
 | Your twitch.tv session | The extension, and the LG TV you connect from the iPhone app |
 | Kick follows and pins | The browser only: they never reach the server |
+| YouTube follows and pins | The browser. The Worker gets the channel IDs to ask about them, and doesn't keep who asked |
+| YouTube's answers | The Worker's D1 database, 30 days at most |

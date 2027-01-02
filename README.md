@@ -136,6 +136,6 @@ To send code or a translation, follow the [contributing guide](CONTRIBUTING.md).
 **Emotes and chat history** from [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app) and [recent-messages](https://recent-messages.robotty.de)<br>
 **Icons and fonts** from [Keyline](https://keylineicons.com), [Lucide](https://lucide.dev), [Allo](https://allo.joshpuckett.me) and [Inter](https://rsms.me/inter/) · Badges by [shieldcn](https://shieldcn.dev)
 
-<sub>Independent project, not affiliated with Twitch or Kick.</sub>
+<sub>Independent project, not affiliated with Twitch, Kick or YouTube.</sub>
 
 </div>

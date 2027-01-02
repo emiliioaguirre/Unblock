@@ -9,11 +9,11 @@ In the **Code** columns, `js/` is `public/assets/js/`. The rest starts at `clien
 | Feature | How it works | Code |
 |---|---|---|
 | Lists | The next page loads 800 px before the end. After an error, nothing retries by itself: **Try again** shows. | `lib/usePages.ts`, `components/LoadMore.tsx` |
-| Both sites mixed | If one site takes more than 3 seconds, the list shows the other alone. | `lib/mixPages.ts` |
-| Show Twitch, Show Kick | One always stays on: turning one off brings the other back. Links to a hidden site still open. | `site.ts` |
+| Sites mixed | If Kick or YouTube takes more than 3 seconds, the list shows the others alone. | `lib/mixPages.ts` |
+| Show Twitch, Show Kick, Show YouTube | Twitch or Kick always stays on: turning one off brings the other back. YouTube goes beside them. Links to a hidden site still open. | `site.ts` |
 | Kept answers | A list you already saw opens at once for 5 minutes. | `lib/keep.ts` |
 | Order of the follows | By most or fewest viewers, most watched, recently started or name. The sidebar and Following share it. | `lib/sortFollowed.ts`, `components/FollowSortMenu.tsx` |
-| Follows on this device | Up to 300 Twitch channels, 100 Kick channels and 200 categories per site. | `engine.ts`, `lists.ts` |
+| Follows on this device | Up to 300 Twitch channels, 100 Kick channels, 100 YouTube channels and 200 categories per site. | `engine.ts`, `lists.ts` |
 | Followed lives | Checked every 30 seconds while the tab shows, and at once when you come back to it. | `App.tsx`, `lib/whileSeen.ts` |
 | Pins | Up to 300 per site. Live channels still go before offline ones. | `lists.ts` |
 | Hidden channels, categories and tags | They leave the lists, but not the search or their own page. What you follow always shows. The site can only unhide: hiding is done in the apps. | `lists.ts`, `components/HiddenDialog.tsx` |
@@ -21,7 +21,7 @@ In the **Code** columns, `js/` is `public/assets/js/`. The rest starts at `clien
 | Continue watching | 12 VODs at most. It skips those stopped in the first 10 or the last 30 seconds. | `components/ContinueWatching.tsx` |
 | Unlisted VODs | Past streams without a VOD are rebuilt from Twitch's servers while the files last. The list comes from a third party, `vodvod.top`. | `lib/unlisted.ts`, `worker.js` |
 | Channel panels | Twitch extensions only run on twitch.tv. We draw four of them from public data; the rest show a picture and open on Twitch. | `widgets.ts` |
-| Links | The site takes the same paths as twitch.tv, plus `/kick/<name>` and `/?multi=a,kick/b,v:<id>`. | `router.ts`, `lib/pastedPath.ts` |
+| Links | The site takes the same paths as twitch.tv, plus `/kick/<name>`, `/youtube/<@handle, channel ID or video ID>` and `/?multi=a,kick/b,v:<id>`. | `router.ts`, `lib/pastedPath.ts` |
 
 ## Player
 
@@ -120,12 +120,26 @@ Kick's lives play in its official player, and its data comes from public address
 | Recommendations | Kick has none without an account, so we show its most watched lives, your language first and without 18+. | `kick.ts` |
 | Not available | Live notifications, VODs, clips and rewinding. | |
 
+## YouTube
+
+YouTube's lives play in its official player, beside its official chat. Its data comes from the official API through the Worker, and it only shows on a site whose Worker has a [key](server.md#settings).
+
+| Feature | How it works | Code |
+|---|---|---|
+| Player and chat | They belong to YouTube, ads included. Its rules allow nothing on top of the player and ask for 200 px at least. We only listen to it, to count the time watched. | `player/youtube-video.ts` |
+| Follows | Checked every 3 minutes. They stay in this browser and in the backup. The Worker gets their IDs to ask about them, and doesn't keep who asked. | `youtube.ts`, `lists.ts` |
+| Who is live | The Worker reads the free feed of each channel's lives, which runs up to 15 minutes late. Every 12 hours, and when you open the channel, it reads the full list. | `worker.js` |
+| Most watched lives | 2 searches every 4 hours for each language: everything and games. Their viewers are read every 3 minutes. | `worker.js` |
+| Search | Finds a channel by its exact handle, and by name those someone already opened here. YouTube only allows 100 searches a day for the whole site. | `search.ts`, `worker.js` |
+| Daily limit | 10,000 units for the whole site. Channels nobody asked for before get 3,000 of them. Once spent, the last answers stay until midnight Pacific time. | `worker.js` |
+| Not available | Categories, multi-live, the mini player, the TV app and importing your subscriptions. | |
+
 ## Accounts and sync
 
 | Data | Rule | Code |
 |---|---|---|
 | Settings | Sent about 4 seconds after a change. The newest wins; pins and hidden lists merge. | `settings-sync.ts`, `lib/mergeLists.ts` |
-| Not synced | Language, quality, appearance, notifications, sources, volume and everything from Kick. | `settings-sync.ts` |
+| Not synced | Language, quality, appearance, notifications, sources, volume and everything from Kick and YouTube. | `settings-sync.ts` |
 | VOD progress | The account keeps the furthest point from any device. Removing a VOD erases it everywhere. | `progress-sync.ts` |
 | Changing accounts | Each account's settings and history are put aside and come back at its next login. | `settings-sync.ts`, `progress-sync.ts` |
 | Backup file | 2 MB at most. Follows and lists are added, settings are replaced, and it never holds a login. | `backup.ts` |

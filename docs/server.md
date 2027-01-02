@@ -16,6 +16,7 @@ One Cloudflare Worker serves the site (`public/`, as static assets) and its serv
 | `announcement`, `poll`, `notices` | Announcements and polls |
 | `feedback/*` | Bug reports, ideas and their replies |
 | `kick` | Kick sign-in |
+| `youtube` | YouTube's channels and lives |
 | `pair` | Handing a Twitch session to an LG TV, encrypted |
 | `spade` | Sending channel points minutes to Twitch |
 | `bot-commands/moobot` | A channel's Moobot commands |
@@ -38,6 +39,7 @@ A cron runs every minute. It sends live notifications and reads the relays' coun
 | `apiUrl` | `same-origin`, because the site and the server share an address |
 | `twitchClientId` | Your app in the [Twitch console](https://dev.twitch.tv/console). Its redirect URL is your address with a final `/` |
 | `kickClientId` | Your Kick app's client ID, never its secret |
+| `youtube` | `true` once the Worker has `YOUTUBE_API_KEY` |
 | `relayUrl` | Your [video relay](relay.md), if you have one |
 | `fallbackApiUrls` | Your second Workers, if you have any |
 | `backupApiUrls` | Workers run by others, asked for public video only when yours don't answer |
@@ -57,6 +59,7 @@ In Cloudflare: *Workers & Pages → your Worker → Settings → Variables and S
 | `ADMIN_TWITCH_IDS` | The owner's Twitch user IDs, separated by commas | Owner's tools |
 | `TWITCH_CLIENT_ID` | The same ID as `twitchClientId`. Lets the owner's login open the tools | Owner's tools |
 | `KICK_CLIENT_ID`, `KICK_CLIENT_SECRET` | The app from [Kick's developer settings](https://kick.com/settings/developer), with `user:read` and `chat:write`. Its redirect URL has a final `/` | Kick sign-in |
+| `YOUTUBE_API_KEY` | A key for the YouTube Data API v3 from [Google Cloud](https://console.cloud.google.com/apis/credentials), as a **Secret** | YouTube |
 | `FEEDBACK_WEBHOOK` | A Discord webhook that gets each report and reply. In a forum channel, each report has its own post | Reports on Discord |
 | `REPORTS_KEY` | A key of 32 characters or more | [Reports from your computer](reports.md) |
 | `ALERT_WEBHOOK` | A private Discord webhook. It says when your relay goes down or [outside programs](#outside-use-of-the-proxy) use the proxy | Alerts |
@@ -121,6 +124,7 @@ Relays know a client by a fingerprint that changes daily, and never store its ad
 - **The proxy isn't open.** It only reaches the hosts in `PROXY_HOSTS` and Twitch's own CloudFront addresses, over HTTPS, and checks every redirect.
 - **Channel points** only go to Twitch's own addresses, and only as `minute-watched` events.
 - **Kick's secret** stays in the Worker. It doesn't store or log Kick tokens.
+- **YouTube's key** stays in the Worker too. Each visitor and each day have a limit, so nobody can spend it all.
 - **The TV's session** arrives encrypted, and the Worker never has the key. It's deleted once read, or after 5 minutes.
 - **Reports** are linked to an account only when Twitch confirms its token.
 - **The owner's tools** need a Twitch account in `ADMIN_TWITCH_IDS`. Actions stay in the admin log for 90 days.
@@ -161,5 +165,6 @@ npx wrangler d1 time-travel restore <database> --timestamp=2026-12-20T03:00:00Z
 | `/stats` stays at zero | Add your address to `SITE_ORIGINS`, without a final `/` |
 | The owner's tools don't open | Check `ADMIN_TWITCH_IDS` and `TWITCH_CLIENT_ID` |
 | **Connect Kick** is missing, or fails | It's missing without `kickClientId`. It fails without the two `KICK_` variables |
+| YouTube is missing, or doesn't load | It's missing without `youtube` in `public/config.js`. It fails without `YOUTUBE_API_KEY`, or once the day's units are spent |
 | `/api/admin/reports` answers `404` | `REPORTS_KEY` is missing or under 32 characters |
 | Another error | Run `npx wrangler tail` |
