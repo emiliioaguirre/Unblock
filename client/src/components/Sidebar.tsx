@@ -11,10 +11,10 @@ import { useSwitched } from '../lib/useSwitched'
 import { useViewers } from '../lib/viewers'
 import { t, ui, useLang } from '../i18n'
 import { PATHS } from '../router'
-import { useKickSaved, usePinned } from '../lists'
+import { useKickSaved, usePinned, useYoutubeSaved } from '../lists'
 import { useKickForYou, useRecs, useRecsOn } from '../recs'
 import { useSession } from '../session'
-import { useShownSites } from '../site'
+import { useShownSites, useYoutubeOn } from '../site'
 import { Avatar } from './Avatar'
 import { PinButton } from './CardButtons'
 import { ChannelsArt } from './ChannelsArt'
@@ -27,10 +27,11 @@ import { SmoothRows } from './SmoothRows'
 import { Viewers } from './Viewers'
 
 type Props = {
-  /** Kick's included */
+  /** of every site */
   channels: Async<Channel[]>
   twitch: Async<Channel[]>
-  hasKickFailed: boolean
+  /** Kick or YouTube did not answer */
+  hasOthersFailed: boolean
   login: string | null
   isCollapsed: boolean
   onToggle: () => void
@@ -41,12 +42,14 @@ function useNewcomer() {
   const isOut = useSession().status === 'out'
   const hasLocal = useSyncExternalStore(subscribeFollows, followedLogins).length > 0
   const hasKick = useKickSaved().length > 0
+  const isYoutubeOn = useYoutubeOn()
+  const hasYoutube = useYoutubeSaved().length > 0 && isYoutubeOn
   const shown = useShownSites()
-  return isOut && !(shown !== 'kick' && hasLocal) && !(shown !== 'twitch' && hasKick)
+  return isOut && !hasYoutube && !(shown !== 'kick' && hasLocal) && !(shown !== 'twitch' && hasKick)
 }
 
 // the panel is two halves: lib/foldSidebar.ts slides the right one
-export function Sidebar({ channels, twitch, hasKickFailed, login, isCollapsed, onToggle }: Props) {
+export function Sidebar({ channels, twitch, hasOthersFailed, login, isCollapsed, onToggle }: Props) {
   const isLoading = channels.status === 'loading'
   const isNewcomer = useNewcomer()
   const hasRecs = useRecsOn()
@@ -109,7 +112,7 @@ export function Sidebar({ channels, twitch, hasKickFailed, login, isCollapsed, o
           </ul>
           <ul ref={slideBackground} data-moves aria-busy={isLoading} inert={isLoading} className="t-skel-content isolate overflow-x-clip overflow-y-auto overscroll-contain px-2 pb-4 pt-1">
             <SmoothRows of={shown.channels} root={area}>
-              <SidebarBody {...shown} hasKickFailed={hasKickFailed} login={login} />
+              <SidebarBody {...shown} hasOthersFailed={hasOthersFailed} login={login} />
             </SmoothRows>
           </ul>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-4 bg-panel [-webkit-mask-image:linear-gradient(to_top,black,transparent)]" />
@@ -162,14 +165,14 @@ function SkeletonRows() {
   ))
 }
 
-const SidebarBody = memo(function SidebarBody({ channels, twitch, hasKickFailed, login, isNewcomer }: Pick<Props, 'channels' | 'twitch' | 'hasKickFailed' | 'login'> & { isNewcomer: boolean }) {
+const SidebarBody = memo(function SidebarBody({ channels, twitch, hasOthersFailed, login, isNewcomer }: Pick<Props, 'channels' | 'twitch' | 'hasOthersFailed' | 'login'> & { isNewcomer: boolean }) {
   useLang()
   const isTwitchShown = useShownSites() !== 'kick'
   if (channels.status === 'loading') return null
   if (channels.status === 'error') {
     return <Note>{ui('loadFailed')}</Note>
   }
-  const hasFailed = hasKickFailed || (isTwitchShown && twitch.status === 'error')
+  const hasFailed = hasOthersFailed || (isTwitchShown && twitch.status === 'error')
   if (!channels.data.length) {
     return (
       <>

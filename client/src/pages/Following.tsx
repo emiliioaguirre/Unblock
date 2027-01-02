@@ -14,46 +14,51 @@ import { SortButton } from '../components/SortButton'
 import { GRID, ON_TITLE, StreamCard, StreamGrid } from '../components/StreamGrid'
 import type { Channel, Stream } from '../engine'
 import { t, ui } from '../i18n'
-import { isKick } from '../kick'
 import { cn } from '../lib/cn'
 import { agoLabel, capitalize } from '../lib/format'
 import { inTurns } from '../lib/inTurns'
 import { moveItems } from '../lib/moveItems'
 import { followSorts, setFollowSort, useFollowSort } from '../lib/sortFollowed'
 import type { Async } from '../lib/useAsync'
-import { useKickSaved } from '../lists'
+import { useKickSaved, useYoutubeSaved } from '../lists'
 import { useForYou, useKickForYou } from '../recs'
 import { PATHS } from '../router'
-import { pickSiteOn, useShownSites, useSiteOn, type AnySite } from '../site'
+import { pickSiteOn, useOpenSites, useShownSites, useSiteOn, type AnySite } from '../site'
+import { siteOfLogin } from '../youtube'
 
 // whole rows of 1, 2, 3 and 4 cards
 const MAX_FOR_YOU = 12
 
-const isFrom = (site: AnySite, login: string) => site === 'all' || isKick(login) === (site === 'kick')
+const isFrom = (site: AnySite, login: string) => site === 'all' || siteOfLogin(login) === site
 
+type Others = { isLoading: boolean; hasFailed: boolean }
 type Props = {
-  /** both sites, in order */
+  /** every site, in order */
   channels: Async<Channel[]>
   twitch: Async<Channel[]>
-  kick: { isLoading: boolean; hasFailed: boolean }
+  kick: Others
+  youtube: Others
 }
 
-export function Following({ channels, twitch, kick }: Props) {
+export function Following({ channels, twitch, kick, youtube }: Props) {
   const shown = useShownSites()
   const asked = useSiteOn('following')
-  const site = shown === 'all' ? asked : shown === 'kick' ? 'kick' : 'all'
-  const hasKick = useKickSaved().length > 0
-  const hasFilter = shown === 'all' && (hasKick || site !== 'all')
+  const saved = { twitch: true, kick: useKickSaved().length > 0, youtube: useYoutubeSaved().length > 0 }
+  const sites = useOpenSites().filter((s) => saved[s] || s === asked)
+  const hasFilter = sites.length > 1
+  // a site alone keeps the texts and the order of the whole page
+  const site = hasFilter ? asked : shown === 'kick' && !saved.youtube ? 'kick' : 'all'
+  const isTwitchIn = shown !== 'kick' && (site === 'all' || site === 'twitch')
   const [search, setSearch] = useState('')
   const page = useRef<HTMLDivElement>(null)
   const sort = useFollowSort()
   const recs = useForYou(twitch)
-  const onKick = useKickForYou(site === 'all')
+  const onKick = useKickForYou(site === 'all' && shown === 'all')
   const forYou = recs.length ? inTurns(recs, onKick).slice(0, MAX_FOR_YOU) : recs
   const everyone = channels.status === 'ready' ? channels.data : []
   const all = everyone.filter((c) => isFrom(site, c.login))
   const count = (id: AnySite) => everyone.filter((c) => c.stream && isFrom(id, c.login)).length
-  const hasFailed = (site !== 'kick' && twitch.status === 'error') || (site !== 'twitch' && kick.hasFailed)
+  const hasFailed = (isTwitchIn && twitch.status === 'error') || (isFrom(site, 'kick/') && kick.hasFailed) || (isFrom(site, 'youtube/') && youtube.hasFailed)
   const hasSearch = everyone.length >= SEARCH_FROM
   const q = hasSearch ? search.trim().toLowerCase() : ''
   const list = all.filter((c) => `${c.login} ${c.name}`.toLowerCase().includes(q))
@@ -65,8 +70,8 @@ export function Following({ channels, twitch, kick }: Props) {
         <div className="mb-6 flex min-h-10 items-center gap-3 @max-4xl:flex-wrap">
           <h1 id="following-live" className={cn('flex-1 text-balance text-2xl font-medium', hasFilter && '@max-4xl:basis-3/5')}>{t('home_followed')}</h1>
           {hasFilter && (
-            <div className="w-80 shrink-0 @max-4xl:order-1 @max-md:w-full">
-              <SitePills name="following-site" ids={['all', 'twitch', 'kick']} value={site} count={count} onPick={(id) => moveItems(() => pickSiteOn('following', id))} />
+            <div className={cn('shrink-0 @max-4xl:order-1 @max-md:w-full', sites.length > 2 ? 'w-[26rem]' : 'w-80')}>
+              <SitePills name="following-site" ids={['all', ...sites]} value={site} count={count} onPick={(id) => moveItems(() => pickSiteOn('following', id))} />
             </div>
           )}
           {hasSearch && <FilterField value={search} onChange={(value) => moveItems(() => setSearch(value))} className={cn('w-64 min-w-0 @max-md:order-1 @max-md:w-full', hasFilter && '@max-4xl:order-1')} />}
@@ -75,7 +80,7 @@ export function Following({ channels, twitch, kick }: Props) {
         {hasFailed && <p className="mb-6 text-pretty text-sm text-muted">{ui('loadFailed')}</p>}
         {channels.status !== 'error' && (
           <StreamGrid
-            isLoading={channels.status === 'loading' || (site === 'kick' && kick.isLoading)}
+            isLoading={channels.status === 'loading' || (site === 'kick' && kick.isLoading) || (site === 'youtube' && youtube.isLoading)}
             streams={live}
             button={(s) => <PinButton login={s.login} name={s.name} className={ON_TITLE} />}
             empty={q
@@ -84,9 +89,9 @@ export function Following({ channels, twitch, kick }: Props) {
           />
         )}
       </section>
-      {!q && <FollowedCategories site={shown === 'twitch' ? 'twitch' : site} />}
+      {!q && site !== 'youtube' && <FollowedCategories site={shown === 'all' ? site : shown} />}
       <AnimatePresence mode="popLayout">
-        {!q && site !== 'kick' && forYou.length > 0 && (
+        {!q && isTwitchIn && forYou.length > 0 && (
           <motion.section key="for-you" aria-labelledby="following-for-you" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}>
             <h2 id="following-for-you" className="mb-4 text-balance text-lg font-medium">{t('recs_for_you')}</h2>
             <ul data-moves className={GRID}>{forYou.map((s) => <StreamCard key={s.login} stream={s} />)}</ul>

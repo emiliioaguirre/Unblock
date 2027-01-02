@@ -9,8 +9,8 @@ import { popoverDropdown, resizeToContent } from '../lib/surface'
 import { useAsync } from '../lib/useAsync'
 import { hasTag, useHiddenCategories, useHiddenChannels, useHiddenTags } from '../lists'
 import { navigate, PATHS } from '../router'
-import { searchBoth, type Hit } from '../search'
-import { shownSites, useShownSites, type AnySite } from '../site'
+import { searchAll, type Hit } from '../search'
+import { shownSites, useShownSites, useYoutubeOn, type AnySite } from '../site'
 import { isTv } from '../tv/remote'
 import { Avatar } from './Avatar'
 import { HitStatus } from './HitStatus'
@@ -53,6 +53,7 @@ type Results = { q: string; channels: Hit[]; categories: Category[] } | null
 
 export function SearchBox() {
   const sites = useShownSites()
+  const hasYoutube = useYoutubeOn()
   const [q, setQ] = useState('')
   const [results, setResults] = useState<Results>(null)
   const box = useRef<HTMLLabelElement>(null)
@@ -78,14 +79,14 @@ export function SearchBox() {
     let isCurrent = true
     const timer = setTimeout(async () => {
       const inCategories = (sites === 'kick' ? searchKickCategories : searchCategories)(query).catch(() => [])
-      const [{ channels, late }, categories] = await Promise.all([searchBoth(query, sites, inCategories), inCategories])
+      const [{ channels, late }, categories] = await Promise.all([searchAll(query, sites, { others: inCategories, hasYoutube }), inCategories])
       if (!isCurrent) return
       setResults({ q: query, channels, categories })
       const all = await late
       if (isCurrent && all) setResults({ q: query, channels: all, categories })
     }, 250)
     return () => { isCurrent = false; clearTimeout(timer) }
-  }, [query, pasted, sites])
+  }, [query, pasted, sites, hasYoutube])
 
   const open = () => {
     const el = pop.current

@@ -14,6 +14,7 @@ import { Watch } from './components/Watch'
 import { WatchKick } from './components/WatchKick'
 import { WatchClip } from './components/WatchClip'
 import { WatchVideo } from './components/WatchVideo'
+import { WatchYoutube } from './components/WatchYoutube'
 import { WhatsNewDialog } from './components/WhatsNewDialog'
 import { CategoryPage } from './pages/CategoryPage'
 import { ChannelPage } from './pages/ChannelPage'
@@ -34,6 +35,7 @@ import { useKickChannels } from './kick'
 import { pinnedFirst, usePinned } from './lists'
 import { followsRead } from './push'
 import { PATHS, routeOf, useHref, WATCH_PAGES, type Route } from './router'
+import { useYoutubeChannels } from './youtube'
 import { getSession, useSession } from './session'
 import { useShownSites } from './site'
 import { cn } from './lib/cn'
@@ -84,11 +86,13 @@ export default function App() {
   const pins = usePinned()
   const sort = useFollowSort()
   const kick = useKickChannels()
+  const youtube = useYoutubeChannels()
+  const isWaitingOthers = kick.isLoading || youtube.isLoading
   const isKickOnly = useShownSites() === 'kick'
   // just signed in: the empty list was the one of nobody
   const [ofNobody, setOfNobody] = useState<Async<Channel[]> | null>(null)
   if (!hasAccount && ofNobody !== loaded) setOfNobody(loaded)
-  const isArriving = hasAccount && ofNobody === loaded && loaded.status === 'ready' && !loaded.data.length && !kick.channels.length
+  const isArriving = hasAccount && ofNobody === loaded && loaded.status === 'ready' && !loaded.data.length && !kick.channels.length && !youtube.channels.length
   const inOrder = useCallback((list: Channel[]) => pinnedFirst(sortFollowed(list, sort), pins), [sort, pins])
   const channels = useMemo((): Async<Channel[]> => {
     if (isArriving) return { status: 'loading' }
@@ -96,12 +100,13 @@ export default function App() {
   }, [loaded, inOrder, isArriving])
   // only to look at: the rest of the site talks to Twitch about each channel
   const everywhere = useMemo((): Async<Channel[]> => {
-    if (isKickOnly) return kick.isLoading ? { status: 'loading' } : { status: 'ready', data: inOrder(kick.channels) }
+    const others = [...kick.channels, ...youtube.channels]
+    if (isKickOnly) return isWaitingOthers && !others.length ? { status: 'loading' } : { status: 'ready', data: inOrder(others) }
     const mine = channels.status === 'ready' ? channels.data : []
-    if (kick.isLoading && channels.status === 'ready' && !mine.length) return { status: 'loading' }
-    if (!kick.channels.length || channels.status === 'loading') return channels
-    return { status: 'ready', data: inOrder([...mine, ...kick.channels]) }
-  }, [channels, kick.channels, kick.isLoading, inOrder, isKickOnly])
+    if (isWaitingOthers && channels.status === 'ready' && !mine.length && !others.length) return { status: 'loading' }
+    if (!others.length || channels.status === 'loading') return channels
+    return { status: 'ready', data: inOrder([...mine, ...others]) }
+  }, [channels, kick.channels, youtube.channels, isWaitingOthers, inOrder, isKickOnly])
   const route = routeOf(new URL(href, location.origin)) ?? { page: 'home' }
   const mini = useMini()
   const isWatching = canShrink(route.page)
@@ -111,7 +116,7 @@ export default function App() {
   const isFollowingHome = useSyncExternalStore(subscribePrefs, () => Boolean(playerPrefs().prefs.followingHome))
   const isFollowing = route.page === 'following' || (route.page === 'home' && isFollowingHome)
   const nav = isFollowing ? PATHS.following : NAV_OF[route.page] ?? ''
-  const title = login ? `${login} - Unblock` : route.page === 'kick' ? `${route.slug} - Unblock` : route.page === 'multi' ? `${t('multi_title')} - Unblock` : 'Unblock'
+  const title = login ? `${login} - Unblock` : route.page === 'kick' || (route.page === 'youtube' && route.slug.startsWith('@')) ? `${route.slug} - Unblock` : route.page === 'multi' ? `${t('multi_title')} - Unblock` : 'Unblock'
   useEffect(() => { document.title = title }, [title])
   const [isCollapsed, setIsCollapsed] = useState(() => read<number>(SIDEBAR_KEY, 0) === 1)
 
@@ -124,11 +129,11 @@ export default function App() {
     <div className="flex h-dvh flex-col overflow-hidden bg-bg">
       <TopBar current={nav} />
       <div className="flex min-h-0 flex-1">
-        <Sidebar channels={everywhere} twitch={channels} hasKickFailed={kick.hasFailed} login={login} isCollapsed={isCollapsed} onToggle={toggleSidebar} />
+        <Sidebar channels={everywhere} twitch={channels} hasOthersFailed={kick.hasFailed || youtube.hasFailed} login={login} isCollapsed={isCollapsed} onToggle={toggleSidebar} />
         {!isWatching && (
           <main key={isFollowing ? PATHS.following : pageKey(route, href)} className={PAGE}>
             {isFollowing
-              ? <Following channels={everywhere} twitch={channels} kick={kick} />
+              ? <Following channels={everywhere} twitch={channels} kick={kick} youtube={youtube} />
               : <Page route={route} channels={channels} everywhere={everywhere} />}
             {/* so the small video never covers the last cards */}
             {mini && <div className="h-52 max-md:h-32" />}
@@ -170,6 +175,7 @@ function pageKey(route: Route, href: string) {
 function Page({ route, channels, everywhere }: { route: Route; channels: Async<Channel[]>; everywhere: Async<Channel[]> }) {
   if (route.page === 'channel') return <Watch login={route.login} followed={channels} />
   if (route.page === 'kick') return <WatchKick slug={route.slug} />
+  if (route.page === 'youtube') return <WatchYoutube key={route.slug} slug={route.slug} />
   if (route.page === 'videos') return <ChannelPage login={route.login} filter={route.filter} followed={channels} />
   if (route.page === 'clips') return <ChannelPage login={route.login} filter="clips" range={route.range} followed={channels} />
   if (route.page === 'schedule') return <ChannelPage login={route.login} filter="schedule" followed={channels} />

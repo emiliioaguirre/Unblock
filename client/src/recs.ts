@@ -9,8 +9,9 @@ import { askOnce, keep, recall } from './lib/keep'
 import { moveItems } from './lib/moveItems'
 import { useAsync, type Async } from './lib/useAsync'
 import { whileSeen } from './lib/whileSeen'
-import { hasTag, useHiddenCategories, useHiddenChannels, useHiddenTags, useKickSaved } from './lists'
-import { useShownSites } from './site'
+import { hasTag, useHiddenCategories, useHiddenChannels, useHiddenTags, useKickSaved, useYoutubeSaved } from './lists'
+import { useShownSites, useYoutubeOn } from './site'
+import { getYoutubeGames, youtubeLogin } from './youtube'
 
 // the engine keeps each list 5 or 10 minutes, so most checks ask nothing
 const CHECK_EVERY_MS = 60_000
@@ -110,6 +111,20 @@ export function useKickForYou(isShown: boolean): Stream[] {
   if (!isAsked) return []
   const out = new Set([...followed.map((c) => kickLogin(c.slug)), ...channels.map((c) => c.login)])
   return top.filter((s) => !out.has(s.login) && !hasTag(s, tags)).slice(0, sites === 'kick' ? KICK_ONLY_ROWS : KICK_ROWS)
+}
+
+/** games live on YouTube, without what you follow */
+export function useYoutubeForYou(): Stream[] {
+  const areRecsOn = useRecsOn()
+  const isAsked = useYoutubeOn() && areRecsOn
+  const [language] = useState(() => lang().split('-')[0])
+  const load = useCallback(() => getYoutubeGames(language), [language])
+  const games = useAsync(isAsked ? load : null, { key: `top:youtube:${language}` })
+  const followed = useYoutubeSaved()
+  const channels = useHiddenChannels()
+  if (!isAsked || games.status !== 'ready') return []
+  const out = new Set([...followed.map((c) => youtubeLogin(c.slug)), ...channels.map((c) => c.login)])
+  return games.data.filter((s) => !out.has(s.login)).slice(0, CARDS)
 }
 
 /** Twitch recommends 10 at most, so the most watched in the language fill the rows */

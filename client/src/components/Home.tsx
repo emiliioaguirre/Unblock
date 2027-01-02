@@ -7,9 +7,9 @@ import { soon } from '../lib/mixPages'
 import { useAsync, type Async } from '../lib/useAsync'
 import { useTopCategories } from '../lib/useTopCategories'
 import { useHiddenCategories, useVisibleStreams } from '../lists'
-import { kickTopKey, loadKickTop, useRecsOn } from '../recs'
+import { kickTopKey, loadKickTop, useRecsOn, useYoutubeForYou } from '../recs'
 import { PATHS } from '../router'
-import { useShownSites, type AnySite } from '../site'
+import { useShownSites } from '../site'
 import { CategoryGrid } from './CategoryGrid'
 import { ContinueWatching } from './ContinueWatching'
 import { HeroCarousel, HeroSkeleton } from './HeroCarousel'
@@ -21,6 +21,7 @@ import { SkeletonReveal } from './SkeletonReveal'
 const MAX_LIVE_SLIDES = 20
 const MAX_KICK_SLIDES = 10
 const MAX_ROW = 12
+const MIN_ROW = 4
 
 type Props = { channels: Async<Channel[]>; everywhere: Async<Channel[]> }
 
@@ -51,8 +52,9 @@ function KickHome({ followed }: { followed: Async<Channel[]> }) {
   )
 }
 
-function Layout({ site, hero, below, children }: { site: AnySite; hero: HeroState; below?: ReactNode; children: ReactNode }) {
+function Layout({ site, hero, below, children }: { site: 'twitch' | 'kick' | 'all'; hero: HeroState; below?: ReactNode; children: ReactNode }) {
   const categories = useTopCategories(false, site)
+  const onYoutube = useYoutubeForYou()
   return (
     <ScrollMask>
       <div className="mx-auto flex max-w-[1600px] flex-col gap-10 pb-16 pt-4 md:pt-6">
@@ -65,6 +67,7 @@ function Layout({ site, hero, below, children }: { site: AnySite; hero: HeroStat
         </div>
 
         {children}
+        {onYoutube.length >= MIN_ROW && <StreamRow id="youtube" title={ui('youtubeLives')} streams={onYoutube} />}
 
         <section aria-labelledby="trending-title" className="px-4 md:px-14">
           <h2 id="trending-title" className="mb-4 text-balance text-lg font-medium">{ui('trending')}</h2>

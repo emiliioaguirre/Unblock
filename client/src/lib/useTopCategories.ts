@@ -50,7 +50,7 @@ export const LISTS = {
   all: { 'all:categories': mixPages([onTwitch, onKick], mostViewers), 'all:named': (cursor: unknown) => mixPages(named, nameOrder())(cursor) },
 }
 
-export function useTopCategories(isByName = false, site: AnySite = 'twitch'): Pages<Category> {
+export function useTopCategories(isByName = false, site: Exclude<AnySite, 'youtube'> = 'twitch'): Pages<Category> {
   const [key, load] = Object.entries(LISTS[site])[isByName ? 1 : 0]
   return usePages(load, categoryId, key)
 }

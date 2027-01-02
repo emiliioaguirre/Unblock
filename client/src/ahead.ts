@@ -9,26 +9,29 @@ import {
 import { askOnce as get } from './lib/keep'
 import { LIVES, livesKey } from './lib/lives'
 import { LISTS } from './lib/useTopCategories'
-import { routeOf, siteOf, type Route } from './router'
+import { routeOf, type Route } from './router'
 import { shownSites, siteOn } from './site'
 
 const STAY_MS = 70
 
 // the same names the pages use
 async function askFor(route: Route): Promise<unknown> {
-  if (siteOf(route) === 'kick') return
+  if (route.page === 'kick' || route.page === 'youtube' || (route.page === 'category' && route.site === 'kick')) return
   switch (route.page) {
     case 'channel':
       openSource()
       return get(`info:${route.login}`, () => getChannelInfo(route.login))
     case 'explore': {
       const shown = shownSites()
-      const site = shown === 'all' ? siteOn('explore') : shown
-      if (site === 'kick') return
       if (route.tab === 'live') {
+        const site = siteOn('explore')
+        if (site === 'kick' || site === 'youtube') return
         const sort = route.sort as StreamSort
         return get(livesKey(site, sort), () => LIVES[site](sort, null))
       }
+      const asked = siteOn('explore')
+      const site = shown !== 'all' || asked === 'youtube' ? shown : asked
+      if (site === 'kick') return
       const [key, load] = Object.entries(LISTS[site])[0]
       return route.sort === 'VIEWER_COUNT' && get(key, () => load(null))
     }

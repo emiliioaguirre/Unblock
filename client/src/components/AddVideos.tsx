@@ -5,8 +5,9 @@ import { cn } from '../lib/cn'
 import { popoverDropdown, resizeToContent } from '../lib/surface'
 import type { Async } from '../lib/useAsync'
 import { addToMulti, toggleChannel, useMulti } from '../multi/engine-multi'
-import { searchBoth, type Hit } from '../search'
+import { searchAll, type Hit } from '../search'
 import { useShownSites } from '../site'
+import { isYoutube } from '../youtube'
 import { Avatar } from './Avatar'
 import { HitStatus } from './HitStatus'
 import { Icon } from './Icon'
@@ -31,7 +32,7 @@ export function AddVideos({ followed, hasButton }: Props) {
     if (!isName) return
     let isCurrent = true
     const timer = setTimeout(async () => {
-      const { channels, late } = await searchBoth(query, sites)
+      const { channels, late } = await searchAll(query, sites)
       if (!isCurrent) return
       setFound({ q: query, channels })
       const all = await late
@@ -51,7 +52,8 @@ export function AddVideos({ followed, hasButton }: Props) {
     return () => clearTimeout(timer)
   }, [hasButton, isFull])
 
-  const live = followed.status === 'ready' ? followed.data.filter((c) => c.stream) : []
+  // YouTube only lets one of its players start by itself
+  const live = followed.status === 'ready' ? followed.data.filter((c) => c.stream && !isYoutube(c.login)) : []
   const rows: Hit[] = isName ? found.channels : live.map((c) => ({ ...c, viewers: c.stream?.viewers ?? 0 }))
   const isIn = (login: string) => tiles.some((x) => x.key === login)
 

@@ -9,12 +9,13 @@ import { Tabs } from '../components/Tabs'
 import type { Channel, Stream, StreamSort } from '../engine'
 import { t, ui } from '../i18n'
 import type { Async } from '../lib/useAsync'
+import { cn } from '../lib/cn'
 import { LIVES, livesKey } from '../lib/lives'
 import { usePages } from '../lib/usePages'
 import { useTopCategories } from '../lib/useTopCategories'
 import { useHiddenCategories, useVisibleStreams } from '../lists'
 import { PATHS, replaceUrl, sortsOf, type ExploreRoute, type Sort } from '../router'
-import { pickSiteOn, useShownSites, useSiteOn, type AnySite } from '../site'
+import { pickSiteOn, useOpenSites, useShownSites, useSiteOn, type AnySite } from '../site'
 
 type Props = { route: ExploreRoute; followed: Async<Channel[]> }
 
@@ -28,8 +29,11 @@ const sortOption = (id: Sort): SortOption<Sort> => ({
 export function Explore({ route, followed }: Props) {
   const { tab } = route
   const shown = useShownSites()
+  const open = useOpenSites().filter((s) => tab === 'live' || s !== 'youtube')
   const asked = useSiteOn('explore')
-  const site = shown === 'all' ? asked : shown
+  // YouTube has no categories
+  const ofCategories = shown !== 'all' || asked === 'youtube' ? shown : asked
+  const site = tab === 'live' ? asked : ofCategories
   const sorts = sortsOf(tab, site)
   const sort = sorts.includes(route.sort) ? route.sort : sorts[0]
   const pathOf = tab === 'live' ? PATHS.live : PATHS.categories
@@ -48,21 +52,21 @@ export function Explore({ route, followed }: Props) {
         <h1 className="text-2xl font-medium max-md:sr-only @max-md:sr-only">{ui('explore')}</h1>
         {/* wide enough to push the switch to its own row */}
         <div className="min-w-0 flex-1 @max-[56rem]:basis-1/2"><Tabs tabs={tabs} label={ui('explore')} /></div>
-        {shown === 'all' && (
-          <div className="w-64 shrink-0 @max-[56rem]:order-1 @max-md:w-full">
-            <SitePills name="explore-site" ids={['all', 'twitch', 'kick']} value={site} onPick={pickSite} />
+        {open.length > 1 && (
+          <div className={cn('shrink-0 @max-[56rem]:order-1 @max-md:w-full', open.length > 2 ? 'w-88' : 'w-64')}>
+            <SitePills name="explore-site" ids={['all', ...open]} value={site} onPick={pickSite} />
           </div>
         )}
         <SortButton options={sorts.map(sortOption)} value={sort} onPick={(next) => replaceUrl(pathOf(next))} />
       </div>
       {tab === 'live'
         ? <LiveChannels key={`${site}:${sort}`} site={site} sort={sort as StreamSort} followed={followed} />
-        : <Categories key={`${site}:${sort}`} site={site} isByName={sort === 'NAME'} />}
+        : <Categories key={`${site}:${sort}`} site={ofCategories} isByName={sort === 'NAME'} />}
     </div>
   )
 }
 
-const Categories = ({ isByName, site }: { isByName: boolean; site: AnySite }) => <CategoryGrid categories={useTopCategories(isByName, site)} />
+const Categories = ({ isByName, site }: { isByName: boolean; site: Exclude<AnySite, 'youtube'> }) => <CategoryGrid categories={useTopCategories(isByName, site)} />
 
 const streamId = (s: Stream) => s.login
 

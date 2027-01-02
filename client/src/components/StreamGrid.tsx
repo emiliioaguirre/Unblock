@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import type { Stream } from '../engine'
 import { ui } from '../i18n'
-import { isKick } from '../kick'
 import { cn } from '../lib/cn'
 import { viewersLabel } from '../lib/format'
 import { useViewers } from '../lib/viewers'
 import { PATHS } from '../router'
+import { siteOfLogin } from '../youtube'
 import { Avatar } from './Avatar'
 import { LiveBadge, PILL } from './Badge'
 import { LivePreview } from './CardPreview'
@@ -67,11 +67,12 @@ export function CardSkeleton({ hasPhoto = true, className }: { hasPhoto?: boolea
 }
 
 export function StreamCard({ stream: s, button, className }: { stream: Stream; button?: ReactNode; className?: string }) {
+  const site = siteOfLogin(s.login)
   const viewers = useViewers(s.login, s.viewers)
   return (
     <li className={cn('group/item relative', className)}>
       <a href={PATHS.channel(s.login)} className="group block">
-        <span data-accent={isKick(s.login) ? 'kick' : undefined} className="relative block aspect-video overflow-hidden rounded-xl bg-surface ring-2 ring-transparent transition-[box-shadow] duration-150 group-hover:ring-accent">
+        <span data-accent={site === 'twitch' ? undefined : site} className="relative block aspect-video overflow-hidden rounded-xl bg-surface ring-2 ring-transparent transition-[box-shadow] duration-150 group-hover:ring-accent">
           {s.thumb && <Picture src={s.thumb} className="img-edge size-full rounded-xl object-cover" />}
           {s.thumb && <LivePreview thumb={s.thumb} />}
           <LiveBadge className="left-2 top-2" />
